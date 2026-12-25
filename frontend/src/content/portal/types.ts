@@ -10,12 +10,13 @@ interface Empty { empty: string; action: string }
 
 /** Every sentence of the client portal. Both languages must provide all of it. */
 export interface PortalText {
-  nav: { label: string; menu: string; signOut: string; home: string; projects: string; requests: string; appointments: string; remarks: string; documents: string; messages: string; assistant: string; account: string };
+  nav: { label: string; menu: string; signOut: string; home: string; projects: string; requests: string; appointments: string; remarks: string; documents: string; messages: string; assistant: string; account: string; project: string; tabs: string; unread: (n: number) => string };
+  write: { title: string; about: string; whole: string; kind: Record<'project' | 'request' | 'complaint', (title: string) => string> };
   common: { demonstration: string; optional: string; back: string; next: string; change: string; notFoundTitle: string; notFound: string; all: string };
   home: {
     title: (name: string) => string; quiet: string; attention: string; question: (place: string) => string; answer: string; quotation: (place: string) => string; quotationOpen: string; unread: (title: string) => string; read: string;
     built: (title: string, percent: string) => string; milestone: string; latest: string; open: string; noProject: string; finished: (title: string) => string;
-    appointments: string; noAppointments: string; requests: string; noRequests: string; messages: string; noMessages: string; activity: string; noActivity: string;
+    appointments: string; noAppointments: string; requests: string; quick: string; write: string; report: string;
   };
   notices: {
     title: string; unread: (n: number) => string; empty: string; markAll: string; new: string;
@@ -24,7 +25,7 @@ export interface PortalText {
   };
   project: {
     title: string; empty: string; status: Record<ProjectStatus, string>; progress: string; start: string; due: string; manager: string;
-    openModel: string; modelHint: string; modelList: string;
+    jump: string; openModel: string; modelHint: string; modelList: string;
     levels: string; levelsText: string; level: (n: number) => string; ground: string; foundation: string; roof: string;
     updates: string; noUpdates: string; schedule: string; scheduleText: string; now: string; next: string; done: string; milestones: string; reached: string; planned: string; late: string; today: string;
     task: Record<TaskStatus, string>; photos: string; noPhotos: string; documents: string; noDocuments: string; openPhoto: (title: string) => string;

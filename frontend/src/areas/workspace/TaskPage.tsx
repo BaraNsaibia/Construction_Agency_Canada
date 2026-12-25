@@ -30,10 +30,11 @@ export function useTaskFields(project: string | null) {
   ];
 }
 
-export function NewTask({ project, className = 'button' }: { project: string; className?: string }) {
+export function useNewTask(project: string): () => FormSpec {
   const { t, to } = useOffice(), navigate = useNavigate(), fields = useTaskFields(project);
-  return <FormButton className={className} spec={() => ({ title: t.task.new, submit: t.common.add, fields: fields(), send: async (v) => { const made = await api<Schemas['Created']>('POST', '/tasks', { ...numbers(v), project }); navigate(to('officeTask', String(made.id))); } })}>{t.task.new}</FormButton>;
+  return () => ({ title: t.task.new, submit: t.common.add, fields: fields(), send: async (v) => { const made = await api<Schemas['Created']>('POST', '/tasks', { ...numbers(v), project }); navigate(to('officeTask', String(made.id))); } });
 }
+export const NewTask = ({ project, className = 'button' }: { project: string; className?: string }) => <FormButton className={className} spec={useNewTask(project)}>{useOffice().t.task.new}</FormButton>;
 
 /** Changes the status of a task. Two changes need a word first: why it is blocked, and how much of completed work has to be done again. */
 export function useMove() {

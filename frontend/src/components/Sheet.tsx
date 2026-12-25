@@ -4,7 +4,7 @@ import type { FieldName } from '../building/colour.ts';
 import { useLocale } from '../i18n/index.tsx';
 
 interface Props { title: string; hideTitle?: boolean; field: FieldName | 'white'; full?: boolean; className?: string; open: boolean; onOpenChange: (open: boolean) => void;
-  /** Where focus goes on close. By default, back to what opened the panel. */
+  /** Where focus goes on close. By default, back to what opened the panel, or to the page if that is gone. */
   returnTo?: () => HTMLElement | null;
   children: ReactNode }
 
@@ -17,7 +17,7 @@ export function Sheet({ title, hideTitle, field, full, className = '', open, onO
         <Dialog.Overlay className="sheet-overlay" />
         <Dialog.Content className={`sheet field ${full ? 'full' : ''} ${className}`} data-field={field} aria-describedby={undefined}
           onOpenAutoFocus={() => { opener.current = document.activeElement as HTMLElement; }}
-          onCloseAutoFocus={(e) => { e.preventDefault(); (returnTo?.() ?? opener.current)?.focus({ preventScroll: true }); }}>
+          onCloseAutoFocus={(e) => { e.preventDefault(); const back = returnTo?.() ?? opener.current; (back?.isConnected ? back : document.getElementById('content'))?.focus({ preventScroll: true }); }}>
           <div className="flex items-start justify-between gap-6 p-(--gutter) pb-0 max-lg:pt-5">
             <Dialog.Title className={hideTitle ? 'sr-only' : 'title-3'}>{title}</Dialog.Title>
             <Dialog.Close className="button line ml-auto shrink-0">{t.nav.close}</Dialog.Close>

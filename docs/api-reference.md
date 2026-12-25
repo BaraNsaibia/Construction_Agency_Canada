@@ -273,6 +273,13 @@ All addresses begin with `/api/v1`. **Who** says which role may use an address a
 |---|---|---|---|
 | `GET` | `/analytics/overview` | The figures of the overview page, counted in the database for what this person may see. | Staff |
 
+## Desk, staff
+
+| | Address | What it does | Who |
+|---|---|---|---|
+| `GET` | `/desk` | What waits for a decision or an answer, for what this person may see. | Staff |
+| `GET` | `/search` | Records of every kind that match some words, a few of each. Nothing for fewer than two characters. | Staff |
+
 ## Assistant
 
 | | Address | What it does | Who |

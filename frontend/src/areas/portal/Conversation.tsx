@@ -11,7 +11,8 @@ import { usePortal } from './use-portal.ts';
 
 const PLURAL = { project: 'projects', request: 'requests', complaint: 'complaints' } as const;
 
-export function Conversation({ kind, reference, closed }: { kind: keyof typeof PLURAL; reference: string; closed?: boolean }) {
+/** `brief` shows the end of it, in a panel over another page. */
+export function Conversation({ kind, reference, closed, brief }: { kind: keyof typeof PLURAL; reference: string; closed?: boolean; brief?: boolean }) {
   const { t, f } = usePortal(), { named } = useSite(), queries = useQueryClient(), path = `/portal/${PLURAL[kind]}/${reference}/messages`;
   const messages = useQuery({ queryKey: [path], queryFn: () => api<Schemas['MessageOut'][]>('GET', path) });
   const last = messages.data?.at(-1)?.id;
@@ -32,13 +33,13 @@ export function Conversation({ kind, reference, closed }: { kind: keyof typeof P
       await queries.invalidateQueries();
     });
   };
-  return (
-    <Part title={t.talk.title} id="messages">
+  const inside = (
+    <>
       <Loaded query={messages}>{(list) => (
         <>
           {list.length === 0 && !closed && <p className="max-w-[52ch]">{t.talk.empty}</p>}
           <ol className="talk" aria-live="polite">
-            {list.map((m) => (
+            {(brief ? list.slice(-4) : list).map((m) => (
               <li key={m.id} data-mine={m.mine || undefined}>
                 <p className="text-base"><b>{m.mine ? t.talk.you : m.author}</b>{m.from_team && `, ${named(t.talk.team)}`} <time dateTime={m.created_at}>{f.moment(m.created_at)}</time></p>
                 <p className="whitespace-pre-wrap break-words">{m.body}</p>
@@ -47,7 +48,8 @@ export function Conversation({ kind, reference, closed }: { kind: keyof typeof P
           </ol>
         </>
       )}</Loaded>
-      <div className="mt-8">{closed ? <p>{t.talk.closed}</p> : <Form state={form} onSubmit={send} submit={t.talk.send}><Area {...form.bind('body')} label={t.talk.label} hint={t.talk.hint} rows={3} maxLength={4000} /></Form>}</div>
-    </Part>
+      <div className={brief ? 'mt-6' : 'mt-8'}>{closed ? <p>{t.talk.closed}</p> : <Form state={form} onSubmit={send} submit={t.talk.send}><Area {...form.bind('body')} label={t.talk.label} hint={t.talk.hint} rows={3} maxLength={4000} /></Form>}</div>
+    </>
   );
+  return brief ? <div>{inside}</div> : <Part title={t.talk.title} id="messages">{inside}</Part>;
 }

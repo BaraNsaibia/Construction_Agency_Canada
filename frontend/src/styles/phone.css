@@ -30,6 +30,14 @@
     .text-link { padding-block: .6rem; }
   }
 
+  @media (width < 56.25rem) {
+    /* Only the glass: the words are read aloud, and the room is needed. */
+    .finder-button { min-width: 2.75rem; min-height: 2.75rem; justify-content: center; border-color: transparent; color: inherit; }
+    .finder-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .finder { inset: 0; width: 100%; max-height: none; height: 100dvh; border: 0; border-radius: 0; align-content: start; }
+  }
+  @media (pointer: coarse) { .finder-list [role=option] { padding-block: .7rem; } .desk .link { min-height: 2.75rem; } .desk .lines .button { min-height: 2.75rem; } .office-nav h2 button { min-height: 2.75rem; } }
+
   @media (width < 48rem) {
     /* The menu stays in reach however long the page is. */
     .office-header, .portal-header { position: sticky; top: 0; z-index: 10; background: #fff; }
@@ -71,6 +79,21 @@
     .command-head .actions { width: calc(100% + 2 * var(--gutter)); margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
     :is(.command-head .actions, .state-key) > * { flex: none; }
   }
+  /* The bar at the foot of the screen. It keeps clear of the line that some phones draw there. */
+  .tab-bar { position: fixed; z-index: 20; inset: auto 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: #fff; border-top: 2px solid var(--ink); }
+  .tab-bar > * { position: relative; display: grid; justify-items: center; align-content: center; gap: .15rem; min-height: 3.6rem; padding: .3rem .1rem; font-size: .8125rem; font-stretch: 86%; font-weight: 600; line-height: 1.15; text-align: center; }
+  .tab-bar [aria-current=page] { font-weight: 740; }
+  /* The mark that shows a level on a drawing. Here it hangs from the top line. */
+  .tab-bar [aria-current=page]::before { content: ""; position: absolute; top: -2px; width: 18px; height: 8px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  .tab-bar :is(a, button):active { background: var(--color-mist); }
+  .tab-bar :is(a, button):focus-visible { outline-offset: -4px; }
+  .tab-bar .count { position: absolute; left: 65%; top: -.3rem; min-width: 1.35rem; line-height: 1.25; font-size: .8125rem; font-stretch: 86%; }
+  @media (width < 56.25rem) {
+    .portal-body { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+    .office-main { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+    .jump { top: 0; }
+  }
+  @media (width < 48rem) { .jump { top: 3.9rem; } .portal-part[id] { scroll-margin-top: 3rem; } }
   .fold { display: none; }
   @media (width < 48rem) { .office .fold { display: inline-flex; } }
   html:has(.office-header, .portal-header) { scroll-padding-top: 4.5rem; }
@@ -88,7 +111,7 @@
   /* Room for the notch and for the bar at the foot of the screen. */
   .sheet { padding-bottom: env(safe-area-inset-bottom); }
   .say { bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
-  .assistant.alone .ask { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
+  @media (width < 56.25rem) { .say { bottom: calc(4.6rem + env(safe-area-inset-bottom)); } .assistant.alone .ask { bottom: calc(3.7rem + env(safe-area-inset-bottom)); } }
 }
 
 .explorer-picked { display: none; }

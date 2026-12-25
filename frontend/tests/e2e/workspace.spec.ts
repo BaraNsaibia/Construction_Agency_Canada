@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './helpers.ts';
-import { accessible, administrator, another, CLIENT, headers, newClient, office, pick, samples, saved, signIn } from './people.ts';
+import { accessible, administrator, another, change, CLIENT, headers, newClient, office, pick, samples, saved, signIn } from './people.ts';
 
 const dialog = (page: Page) => page.getByRole('dialog');
 
@@ -155,6 +155,82 @@ test('a booking is confirmed by the office and shown to the client', async ({ pa
   await client.end();
 });
 
+test('what waits is handled one after the other, without opening a list', async ({ page, browser }) => {
+  const client = await another(browser), stamp = Date.now(), names = [`Ada Quill ${stamp}`, `Ben Quill ${stamp}`];
+  await newClient(client.page, names[0]);
+  const refs: string[] = [];
+  for (const name of names) {
+    const sent = await client.page.request.post('/api/v1/portal/requests', { headers, data: { contact_name: name, service: 'houses', construction_type: 'Bungalow', location: 'Granby, Quebec', description: `A bungalow for ${name}.` } });
+    expect(sent.ok(), await sent.text()).toBe(true);
+    refs.push((await sent.json()).reference);
+  }
+  const status = (ref: string) => saved(`SELECT status FROM service_requests WHERE reference = '${ref}'`).status;
+  // The oldest come first, so these two have waited longest.
+  change(`UPDATE service_requests SET created_at = '2020-01-01' WHERE reference IN ('${refs.join("','")}')`);
+
+  await office(page);
+  await page.goto('/workspace');
+  await page.getByRole('button', { name: names[0] }).click();
+  const panel = dialog(page).first();
+  await expect(panel.getByText(`A bungalow for ${names[0]}.`)).toBeVisible();
+  await accessible(page);
+  await panel.getByRole('button', { name: 'Start the review' }).click();
+  await expect(panel.getByText('Under review', { exact: true }).first()).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Start the review' })).toHaveCount(0);
+  expect(status(refs[0])).toBe('UNDER_REVIEW');
+  // The next one comes only when it is asked for.
+  await panel.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(panel.getByText(`A bungalow for ${names[1]}.`)).toBeVisible();
+  await panel.getByRole('button', { name: 'Reject' }).click();
+  await dialog(page).last().getByLabel(/^Reason/).fill('We do not build in Granby.');
+  await dialog(page).last().getByRole('button', { name: 'Reject' }).click();
+  await expect(panel.getByText('Rejected', { exact: true }).first()).toBeVisible();
+  expect(status(refs[1])).toBe('REJECTED');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: names[1] })).toHaveCount(0);
+  await client.end();
+});
+
+test('everything is found and started from one box, with the keyboard alone', async ({ page }) => {
+  const { project, remark } = samples(), box = page.getByRole('combobox', { name: 'Find or create' });
+  await office(page);
+  await page.goto('/workspace/clients');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  // Enter counts even when it comes before the answer.
+  await page.keyboard.press('Control+k');
+  await box.fill(project);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`/workspace/projects/${project}`);
+  await page.keyboard.press('Control+k');
+  await box.fill(remark);
+  await expect(page.getByRole('option', { name: new RegExp(remark) })).toBeVisible();
+  await accessible(page);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`/workspace/remarks/${remark}`);
+  await page.keyboard.press('Control+k');
+  await box.fill('price');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/workspace/prices');
+
+  const name = `Sweep the attic ${Date.now()}`;
+  await page.keyboard.press('Control+k');
+  await box.fill('new task');
+  await page.keyboard.press('Enter');
+  await pick(page, 'Project', 'Hillcrest');
+  await dialog(page).getByLabel('Task', { exact: true }).fill(name);
+  await dialog(page).getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+  expect(saved(`SELECT p.reference FROM tasks t JOIN projects p ON p.id = t.project_id WHERE t.name = '${name}'`)).toEqual({ reference: project });
+});
+
+test('a click anywhere in a row opens its record', async ({ page }) => {
+  const { project } = samples();
+  await office(page);
+  await page.goto('/workspace/projects?q=Hillcrest');
+  await page.getByRole('row', { name: /Hillcrest House/ }).getByRole('cell').last().click();
+  await expect(page).toHaveURL(`/workspace/projects/${project}`);
+});
+
 test.describe('roles', () => {
   test.use({ expected: /the server responded with a status of 40[34]/ });
 
@@ -164,6 +240,12 @@ test.describe('roles', () => {
     const menu = page.getByRole('navigation').first();
     await expect(menu.getByRole('link', { name: 'Tasks', exact: true })).toBeVisible();
     for (const hidden of ['Clients', 'Price list', 'Accounts', 'Requests', 'Quotations', 'Ratings', 'Records', 'Assistant actions']) await expect(menu.getByRole('link', { name: hidden, exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Find or create' }).click();
+    await page.getByRole('combobox', { name: 'Find or create' }).fill('c');
+    await expect(page.getByRole('option', { name: 'Command centre' })).toBeVisible();
+    for (const hidden of ['Clients', 'Price list', 'New project']) await expect(page.getByRole('option', { name: hidden, exact: true })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    expect((await (await page.request.get('/api/v1/desk')).json()).requests).toBeNull();
     await page.goto('/workspace/clients');
     await expect(page.getByRole('heading', { name: 'Your account does not open this page' })).toBeVisible();
     for (const path of ['/clients', '/quotations', '/cost-items', '/users', '/activity', '/ratings', '/ratings/summary', '/assistant/actions', '/assistant/reports']) expect((await page.request.get(`/api/v1${path}`)).status(), path).toBe(403);

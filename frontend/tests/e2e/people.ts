@@ -56,9 +56,12 @@ export async function administrator(): Promise<{ post: (path: string, data: unkn
   return { post, end: () => context.dispose() };
 }
 
+const psql = (sql: string) => execFileSync('docker', ['exec', 'corbel-test-db-1', 'psql', '-U', 'corbel_owner', '-d', 'corbel', '-v', 'ON_ERROR_STOP=1', '-Atc', sql], { encoding: 'utf8' }).trim();
+/** Puts a record in a state that takes weeks to reach, such as a date long past. */
+export const change = (sql: string) => void psql(sql);
 /** What the database really holds. One row, as JSON. */
 export function saved(sql: string) {
-  const text = execFileSync('docker', ['exec', 'corbel-test-db-1', 'psql', '-U', 'corbel_owner', '-d', 'corbel', '-Atc', `SELECT row_to_json(r) FROM (${sql}) r`], { encoding: 'utf8' }).trim();
+  const text = psql(`SELECT row_to_json(r) FROM (${sql}) r`);
   expect(text.split('\n')).toHaveLength(1);
   return JSON.parse(text || 'null') as Record<string, unknown>;
 }

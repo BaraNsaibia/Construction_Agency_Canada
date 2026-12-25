@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router';
 import { api, type Schemas } from '../../api/client.ts';
 import { AccountState, AccountSwitch } from './Clients.tsx';
-import { FormButton } from './fields.tsx';
+import { FormButton, type FormSpec } from './fields.tsx';
 import { Facts, Found, Head, Meter, Part, Sample, State, TitleBlock } from './kit.tsx';
 import { List, type Column, type Filter } from './List.tsx';
 import { useGet, useOffice } from './use-office.ts';
@@ -11,19 +11,18 @@ type Detail = Schemas['EmployeeDetail'];
 const STAFF = ['EMPLOYEE', 'PROJECT_MANAGER', 'ADMIN'] as const;
 
 /** Opens an account for a colleague. They choose their own password through the link in the email. */
-export function Invite() {
+export function useInvite(): () => FormSpec {
   const { t, lang } = useOffice(), e = t.employee;
-  return (
-    <FormButton className="button" spec={() => ({
-      title: e.invite, intro: e.inviteText, submit: e.invite, done: t.common.done, send: (v) => api('POST', '/users', v),
-      fields: [
-        { kind: 'text', name: 'full_name', label: e.name, max: 120 }, { kind: 'email', name: 'email', label: t.user.email, max: 254 }, { kind: 'text', name: 'job_title', label: e.job, max: 120 },
-        { kind: 'choice', name: 'role', label: e.role, hint: e.roleText, value: 'EMPLOYEE', options: STAFF.map((r) => [r, t.role[r]]) }, { kind: 'tel', name: 'phone', label: t.request.phone, optional: true, max: 30 },
-        { kind: 'choice', name: 'language', label: t.client.language, value: lang, options: Object.entries(t.client.languages) },
-      ],
-    })}>{e.invite}</FormButton>
-  );
+  return () => ({
+    title: e.invite, intro: e.inviteText, submit: e.invite, done: t.common.done, send: (v) => api('POST', '/users', v),
+    fields: [
+      { kind: 'text', name: 'full_name', label: e.name, max: 120 }, { kind: 'email', name: 'email', label: t.user.email, max: 254 }, { kind: 'text', name: 'job_title', label: e.job, max: 120 },
+      { kind: 'choice', name: 'role', label: e.role, hint: e.roleText, value: 'EMPLOYEE', options: STAFF.map((r) => [r, t.role[r]]) }, { kind: 'tel', name: 'phone', label: t.request.phone, optional: true, max: 30 },
+      { kind: 'choice', name: 'language', label: t.client.language, value: lang, options: Object.entries(t.client.languages) },
+    ],
+  });
 }
+export const Invite = () => <FormButton className="button" spec={useInvite()}>{useOffice().t.employee.invite}</FormButton>;
 export function ChangeRole({ user, name, role, className = 'button line' }: { user: number; name: string; role: Schemas['Me']['role']; className?: string }) {
   const { t } = useOffice(), e = t.employee;
   return <FormButton className={className} label={`${e.changeRole}: ${name}`} spec={() => ({ title: e.changeRole, intro: e.roleText, submit: t.common.save, fields: [{ kind: 'choice', name: 'role', label: name, value: role, options: STAFF.map((r) => [r, t.role[r]]) }], send: (v) => api('POST', `/users/${user}/role`, v) })}>{e.changeRole}</FormButton>;

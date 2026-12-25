@@ -2,7 +2,7 @@ import type { OfficeText } from './en.ts';
 
 export const fr: OfficeText = {
   nav: {
-    label: 'Bureau', menu: 'Menu', signOut: 'Se déconnecter', account: 'Vos coordonnées', site: 'Site web', skip: 'Aller au contenu',
+    label: 'Bureau', menu: 'Menu', home: 'Accueil', tabs: 'Pages les plus utilisées', waiting: (n) => `${n} en attente`, signOut: 'Se déconnecter', account: 'Vos coordonnées', site: 'Site web', skip: 'Aller au contenu',
     groups: { today: 'Aujourd’hui', intake: 'Demandes', delivery: 'Réalisation', people: 'Personnes', business: 'Gestion', setup: 'Réglages' },
     office: 'Vue d’ensemble', officeRequests: 'Demandes', officeQuotations: 'Soumissions', officeAppointments: 'Rendez-vous', officeRemarks: 'Remarques', officeRatings: 'Évaluations', officeEnquiries: 'Messages du site',
     officeProjects: 'Projets', officeTasks: 'Tâches', officeModel: 'Centre de commande', officeDocuments: 'Documents', officeClients: 'Clients', officeEmployees: 'Équipe', officeRecords: 'Registres', officeAgents: 'Actions des assistants', officeActivity: 'Journal',
@@ -30,6 +30,8 @@ export const fr: OfficeText = {
   priority: { LOW: 'Basse', NORMAL: 'Normale', HIGH: 'Haute', URGENT: 'Urgente' },
   role: { ADMIN: 'Administration', PROJECT_MANAGER: 'Charge de projet', EMPLOYEE: 'Équipe', CLIENT: 'Client' },
   memberRole: { MANAGER: 'Dirige le projet', MEMBER: 'Y travaille' },
+  find: { label: 'Trouver ou créer', hint: 'Nom, référence, page…', create: 'Créer', pages: 'Aller à', failed: 'La recherche n’a pas fonctionné. Veuillez réessayer.' },
+  desk: { whole: 'Ouvrir le dossier complet', position: (n, of) => `${n} sur ${of}`, finish: 'Marquer comme terminée', confirmed: 'Confirmé. Le client est averti.' },
   overview: {
     title: 'Vue d’ensemble', needs: 'En attente de quelqu’un', quiet: 'Rien n’attend. Chaque demande, rendez-vous et remarque est pris en charge.',
     first: 'Avant d’ouvrir', firstText: 'Le site et les comptes clients ont besoin de ces trois éléments.', firstCompany: 'Saisir le nom, l’adresse et les coordonnées', firstServices: 'Ajouter les services que l’on peut demander', firstHours: 'Définir les heures où l’on peut prendre rendez-vous', newRequests: 'Nouvelles demandes à lire', unassigned: 'Demandes sans responsable', waiting: 'Rendez-vous à confirmer ou à annuler', remarks: 'Nouvelles remarques', ratings: 'Évaluations à lire pour le site web', enquiries: 'Messages du site sans réponse', late: 'Tâches en retard', approvals: 'Actions des assistants à approuver', review: 'Tâches à vérifier',

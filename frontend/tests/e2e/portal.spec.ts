@@ -71,13 +71,17 @@ test('a request is sent in four steps, stored whole, answered live and followed 
   const office = await administrator();
   await office.post(`/requests/${ref}/status`, { status: 'INFO_REQUESTED', message: 'Is the wall made of brick?' });
   await expect(page.getByText('We have a question about your request for Verdun, Quebec.').first()).toBeVisible();
-  await page.getByRole('link', { name: 'Answer', exact: true }).click();
-  await expect(page).toHaveURL(`/portal/requests/${ref}#messages`);
-  await expect(page.getByText('Is the wall made of brick?').first()).toBeVisible();
+  // It can be answered without leaving the page.
+  await page.getByRole('button', { name: 'Answer: Verdun, Quebec' }).click();
+  await expect(page.getByRole('dialog').getByText('Is the wall made of brick?').first()).toBeVisible();
+  await accessible(page);
   await page.getByLabel('Your message').fill('Yes, brick.');
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.getByRole('list').getByText('Yes, brick.')).toBeVisible();
   await expect(page.getByLabel('Your message')).toHaveValue('');
+  await page.getByRole('link', { name: 'Open the whole conversation' }).click();
+  await expect(page).toHaveURL(`/portal/requests/${ref}#messages`);
+  await expect(page.getByRole('list').getByText('Yes, brick.')).toBeVisible();
   await expect(page.getByText('Under review').first()).toBeVisible();
   expect(saved(`SELECT status FROM service_requests WHERE reference = '${ref}'`)).toEqual({ status: 'UNDER_REVIEW' });
 
@@ -228,6 +232,33 @@ test('every page is accessible and fits a phone, in both languages', async ({ pa
   await page.getByRole('button', { name: /^Notifications/ }).click();
   await expect(page.getByRole('dialog').getByRole('listitem').first()).toBeVisible();
   await accessible(page);
+});
+
+test('from the first page of a phone, a client writes to the team, books and finds the house', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page, 'client@corbel.example', CLIENT);
+  const own = samples(), bar = page.getByRole('navigation', { name: 'Most used pages' }), words = `Which door stays open? ${Date.now()}`;
+  await page.getByRole('button', { name: 'Write to us' }).click();
+  await expect(page.getByLabel('What is it about?')).toHaveValue(`project|${own.project}`);
+  await page.getByLabel('Your message').fill(words);
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByRole('dialog').getByRole('list').getByText(words)).toBeVisible();
+  expect(saved(`SELECT p.reference FROM messages m JOIN projects p ON p.id = m.project_id WHERE m.body = '${words}'`)).toEqual({ reference: own.project });
+  // Another subject shows another conversation.
+  await page.getByLabel('What is it about?').selectOption({ index: 1 });
+  await expect(page.getByRole('dialog').getByText(words)).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  await bar.getByRole('link', { name: 'Appointments' }).click();
+  await expect(page).toHaveURL('/portal/appointments');
+  await expect(bar.getByRole('link', { name: 'Appointments' })).toHaveAttribute('aria-current', 'page');
+  await bar.getByRole('link', { name: 'Project', exact: true }).click();
+  await expect(page).toHaveURL(`/portal/projects/${own.project}`);
+  await page.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'Documents' }).click();
+  await expect(page.getByRole('heading', { name: 'Documents' })).toBeInViewport();
+  await page.goto('/portal');
+  await page.getByRole('link', { name: 'Report a problem' }).click();
+  await expect(page.getByLabel('What is it?')).toHaveValue('PROJECT_PROBLEM');
 });
 
 test('a visitor sends a request and a question from the website', async ({ page }) => {

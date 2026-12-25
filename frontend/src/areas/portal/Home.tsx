@@ -5,26 +5,25 @@ import type { PageKey } from '../../i18n/paths.ts';
 import { Loaded } from '../account/Loaded.tsx';
 import { Elevation } from './Elevation.tsx';
 import { Empty, Page, Part, Row, Status, TONE, useServiceName } from './kit.tsx';
-import { NoticeList } from './Notices.tsx';
-import { isLive, useMe, useNotices, usePortal, useProject, useProjects, useRequests, useReservations, useThreads } from './use-portal.ts';
+import { isLive, useMe, usePortal, useProject, useProjects, useRequests, useReservations, useThreads } from './use-portal.ts';
+import { Quick, useWrite, type Subject } from './Write.tsx';
 
-export const THREAD_PAGE = { project: 'myProject', request: 'request', complaint: 'remark' } as const satisfies Record<string, PageKey>;
-
-function Attention() {
+function Attention({ onWrite }: { onWrite: (subject: Subject) => void }) {
   const { t, to } = usePortal(), requests = useRequests(), threads = useThreads();
   const asked = (requests.data ?? []).filter((r) => r.status === 'INFO_REQUESTED');
   const quoted = (requests.data ?? []).filter((r) => r.quotation_waiting);
   const unread = (threads.data ?? []).filter((x) => x.unread && !asked.some((r) => r.reference === x.reference));
   if (!requests.data || !threads.data) return null;
   if (!asked.length && !quoted.length && !unread.length) return <p className="mb-2 text-xl">{t.home.quiet}</p>;
-  const line = (key: string, text: string, link: string, action: string) => <li key={key}><p>{text}</p><Link to={link} className="button">{action}</Link></li>;
+  const line = (key: string, text: string, action: ReactNode) => <li key={key}><p>{text}</p>{action}</li>;
+  const answer = (subject: Subject, name: string, about: string) => <button type="button" className="button" aria-haspopup="dialog" aria-label={`${name}: ${about}`} onClick={() => onWrite(subject)}>{name}</button>;
   return (
     <section className="attention field" data-field="amber" aria-labelledby="attention">
       <h2 id="attention">{t.home.attention}</h2>
       <ul>
-        {asked.map((r) => line(r.reference, t.home.question(r.location), `${to('request', r.reference)}#messages`, t.home.answer))}
-        {quoted.map((r) => line(`${r.reference}-q`, t.home.quotation(r.location), `${to('request', r.reference)}#quotations`, t.home.quotationOpen))}
-        {unread.map((x) => line(x.reference, t.home.unread(x.title), `${to(THREAD_PAGE[x.kind], x.reference)}#messages`, t.home.read))}
+        {asked.map((r) => line(r.reference, t.home.question(r.location), answer({ kind: 'request', reference: r.reference }, t.home.answer, r.location)))}
+        {quoted.map((r) => line(`${r.reference}-q`, t.home.quotation(r.location), <Link to={`${to('request', r.reference)}#quotations`} className="button">{t.home.quotationOpen}</Link>))}
+        {unread.map((x) => line(x.reference, t.home.unread(x.title), answer(x, t.home.read, x.title)))}
       </ul>
     </section>
   );
@@ -69,33 +68,21 @@ const Half = ({ title, page, children }: { title: string; page: PageKey; childre
   return <Part title={title} action={<Link to={to(page)} className="text-link text-base" aria-label={`${t.common.all}: ${title}`}>{t.common.all}</Link>}>{children}</Part>;
 };
 
+/** Short on purpose: what waits, the four usual steps, the house, and what comes next. The rest has a page of its own. */
 export function HomePage() {
-  const { t, f, lang, to } = usePortal(), me = useMe(), projects = useProjects(), requests = useRequests(), reservations = useReservations(), threads = useThreads(), notices = useNotices(), service = useServiceName();
+  const { t, f, lang, to } = usePortal(), me = useMe(), projects = useProjects(), requests = useRequests(), reservations = useReservations(), service = useServiceName(), { write, panel } = useWrite();
   const running = (projects.data ?? []).filter((p) => !['COMPLETED', 'CANCELLED'].includes(p.status)), finished = (projects.data ?? []).filter((p) => p.status === 'COMPLETED' && p.can_rate && !p.stars);
+  const visits = (reservations.data ?? []).filter(isLive).reverse().slice(0, 3), open = (requests.data ?? []).filter((r) => ['NEW', 'UNDER_REVIEW', 'INFO_REQUESTED', 'APPROVED'].includes(r.status)).slice(0, 3);
   return (
     <Page title={t.home.title(me.data?.full_name ?? '')}>
-      <Attention />
+      <Attention onWrite={write} />
+      <Quick onWrite={write} />
       <Loaded query={projects}>{(all) => (all.length ? <>{running.slice(0, 2).map((p) => <ProjectAtAGlance key={p.reference} reference={p.reference} />)}{finished.slice(0, 2).map((p) => <Finished key={p.reference} project={p} />)}</> : <div className="portal-part"><Empty text={t.home.noProject} /></div>)}</Loaded>
-      <div className="grid gap-x-14 xl:grid-cols-2">
-        <Half title={t.home.appointments} page="appointments">
-          <Loaded query={reservations}>{(all) => {
-            const list = all.filter(isLive).reverse().slice(0, 3);
-            return list.length ? <ul>{list.map((r) => <Row key={r.reference} to={to('appointments')} title={f.moment(r.start)} detail={r.type[`name_${lang}`]} status={<Status tone={TONE.reservation[r.status]}>{t.appointment.status[r.status]}</Status>} />)}</ul> : <Empty text={t.home.noAppointments} to={to('appointmentNew')} action={t.appointment.action} />;
-          }}</Loaded>
-        </Half>
-        <Half title={t.home.requests} page="requests">
-          <Loaded query={requests}>{(all) => {
-            const list = all.filter((r) => ['NEW', 'UNDER_REVIEW', 'INFO_REQUESTED', 'APPROVED'].includes(r.status)).slice(0, 3);
-            return list.length ? <ul>{list.map((r) => <Row key={r.reference} to={to('request', r.reference)} title={r.location} detail={service(r.service_code)} status={<Status tone={TONE.request[r.status]}>{t.request.status[r.status]}</Status>} />)}</ul> : <Empty text={t.home.noRequests} to={to('requestNew')} action={t.request.action} />;
-          }}</Loaded>
-        </Half>
-        <Half title={t.home.messages} page="messages">
-          <Loaded query={threads}>{(all) => (all.length ? <ul>{all.slice(0, 3).map((x) => <Row key={x.kind + x.reference} to={`${to(THREAD_PAGE[x.kind], x.reference)}#messages`} title={x.title} detail={<span className="line-clamp-2">{x.last_message}</span>} status={x.unread && <Status tone="wait">{t.messages.new}</Status>} />)}</ul> : <Empty text={t.home.noMessages} />)}</Loaded>
-        </Half>
-        <Part title={t.home.activity}>
-          <Loaded query={notices}>{(page) => (page.items.length ? <NoticeList items={page.items.slice(0, 5)} /> : <Empty text={t.home.noActivity} />)}</Loaded>
-        </Part>
+      <div className="grid gap-x-14 xl:grid-cols-2 xl:empty:hidden">
+        {visits.length > 0 && <Half title={t.home.appointments} page="appointments"><ul>{visits.map((r) => <Row key={r.reference} to={to('appointments')} title={f.moment(r.start)} detail={r.type[`name_${lang}`]} status={<Status tone={TONE.reservation[r.status]}>{t.appointment.status[r.status]}</Status>} />)}</ul></Half>}
+        {open.length > 0 && <Half title={t.home.requests} page="requests"><ul>{open.map((r) => <Row key={r.reference} to={to('request', r.reference)} title={r.location} detail={service(r.service_code)} status={<Status tone={TONE.request[r.status]}>{t.request.status[r.status]}</Status>} />)}</ul></Half>}
       </div>
+      {panel}
     </Page>
   );
 }

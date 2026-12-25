@@ -20,6 +20,26 @@ Then invite your colleagues under **Accounts**. Each gets an email and chooses a
 
 Under **Team**, open each person to set their weekly hours, skills and whether they take appointments. Nobody can book until at least one person does.
 
+## Every day
+
+**The overview is your desk.** It lists the oldest matters of each kind that wait for someone, and most are dealt with right there:
+
+| What waits | What you do on the overview |
+|---|---|
+| New requests, remarks | Choose the name. The whole matter opens at the side, with its next steps, files and messages |
+| Appointments | *Confirm* with one click, or choose the name to move or reject it |
+| Tasks to review | *Mark as completed* |
+| Ratings that may be shown | Read the words, then publish or keep them for the team |
+| Website messages | Answer by email, then *Mark as handled* |
+
+*Next* and *Previous* at the foot of the side panel lead through everything that waits, without going back to a list. Approving, rejecting and opening a project still ask you to confirm.
+
+**Find or create** at the top of every page, or `Ctrl K`, finds projects, clients, requests, quotations, remarks, tasks and colleagues by name or reference. It also opens any page, and starts a project, a task, an appointment or an invitation. The keyboard alone is enough: type, then press Enter.
+
+**The menu** shows how many matters wait on each page. *Business* and *Setup* open when you choose them. In every list, a click anywhere in a row opens the record. On a phone, the four pages used most are at the bottom of the screen.
+
+A project manager and an employee see the same desk with only what they may handle.
+
 ## From a request to a finished project
 
 1. A new request appears under **Requests**, on the overview and in your notifications.
@@ -33,6 +53,8 @@ Under **Team**, open each person to set their weekly hours, skills and whether t
 If two people change the same record, the second is told and nothing is overwritten.
 
 ## What the client sees
+
+A client can write to you, book, ask for a quotation or report a problem from the first page of their account. They answer your questions there too, without looking for the right record. A message always belongs to a project or a request, so it reaches you in the right place.
 
 A client sees their own projects, requests, appointments, remarks and messages, and nothing about anyone else. Everything else is your choice:
 

@@ -1,7 +1,7 @@
 /** Every sentence of the staff workspace. The French file must provide all of it. */
 export const en = {
   nav: {
-    label: 'Workspace', menu: 'Menu', signOut: 'Sign out', account: 'Your details', site: 'Website', skip: 'Skip to content',
+    label: 'Workspace', menu: 'Menu', home: 'Home', tabs: 'Most used pages', waiting: (n: number) => `${n} waiting`, signOut: 'Sign out', account: 'Your details', site: 'Website', skip: 'Skip to content',
     groups: { today: 'Today', intake: 'Intake', delivery: 'Delivery', people: 'People', business: 'Business', setup: 'Setup' },
     office: 'Overview', officeRequests: 'Requests', officeQuotations: 'Quotations', officeAppointments: 'Appointments', officeRemarks: 'Remarks', officeRatings: 'Ratings', officeEnquiries: 'Website messages',
     officeProjects: 'Projects', officeTasks: 'Tasks', officeModel: 'Command centre', officeDocuments: 'Documents', officeClients: 'Clients', officeEmployees: 'Team', officeRecords: 'Records', officeAgents: 'Assistant actions', officeActivity: 'Activity log',
@@ -29,6 +29,8 @@ export const en = {
   priority: { LOW: 'Low', NORMAL: 'Normal', HIGH: 'High', URGENT: 'Urgent' },
   role: { ADMIN: 'Administrator', PROJECT_MANAGER: 'Project manager', EMPLOYEE: 'Employee', CLIENT: 'Client' },
   memberRole: { MANAGER: 'Runs the project', MEMBER: 'Works on it' },
+  find: { label: 'Find or create', hint: 'Name, reference, page…', create: 'Create', pages: 'Go to', failed: 'The search did not work. Please try again.' },
+  desk: { whole: 'Open the whole record', position: (n: number, of: number) => `${n} of ${of}`, finish: 'Mark as completed', confirmed: 'Confirmed. The client is told.' },
   overview: {
     title: 'Overview', needs: 'Waiting for someone', quiet: 'Nothing is waiting. Every request, appointment and remark has been taken up.',
     first: 'Before you open', firstText: 'The website and the client accounts need these three.', firstCompany: 'Enter the name, address and contact details', firstServices: 'Add the services that people can ask for', firstHours: 'Set the hours in which people can book', newRequests: 'New requests to read', unassigned: 'Requests without a manager', waiting: 'Appointments to confirm or cancel', remarks: 'New remarks', ratings: 'Ratings to read for the website', enquiries: 'Website messages without an answer', late: 'Tasks past their deadline', approvals: 'Assistant actions to approve', review: 'Tasks to check',

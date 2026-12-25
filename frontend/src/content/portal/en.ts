@@ -1,12 +1,13 @@
 import type { PortalText } from './types.ts';
 
 export const en: PortalText = {
-  nav: { label: 'Your account', menu: 'Menu', signOut: 'Sign out', home: 'Home', projects: 'Projects', requests: 'Requests', appointments: 'Appointments', remarks: 'Remarks', documents: 'Documents', messages: 'Messages', assistant: 'Assistant', account: 'Your details' },
+  nav: { label: 'Your account', menu: 'Menu', signOut: 'Sign out', home: 'Home', projects: 'Projects', requests: 'Requests', appointments: 'Appointments', remarks: 'Remarks', documents: 'Documents', messages: 'Messages', assistant: 'Assistant', account: 'Your details', project: 'Project', tabs: 'Most used pages', unread: (n) => (n === 1 ? '1 conversation with something new' : `${n} conversations with something new`) },
+  write: { title: 'Write to us', about: 'What is it about?', whole: 'Open the whole conversation', kind: { project: (x) => `Project: ${x}`, request: (x) => `Request: ${x}`, complaint: (x) => `Remark: ${x}` } },
   common: { demonstration: 'Demonstration account. Its records and pictures are samples.', optional: 'optional', back: 'Back', next: 'Continue', change: 'Change', notFoundTitle: 'We cannot find this page', notFound: 'It may belong to another account, or the address is not complete.', all: 'See all' },
   home: {
     title: (name) => `Hello, ${name}`, quiet: 'Nothing needs your answer today.', attention: 'Waiting for you', question: (place) => `We have a question about your request for ${place}.`, answer: 'Answer', quotation: (place) => `Our quotation for ${place} is ready.`, quotationOpen: 'Read it', unread: (title) => `You have a new message about ${title}.`, read: 'Read',
     built: (title, percent) => `${title} is ${percent} complete`, milestone: 'Next milestone', latest: 'Latest news from the site', open: 'Open project', noProject: 'Once we open a project for you, you will follow it here, level by level.', finished: (title) => `${title} is finished`,
-    appointments: 'Next appointments', noAppointments: 'You have no appointment coming up.', requests: 'Open requests', noRequests: 'You have no open request.', messages: 'Recent messages', noMessages: 'No messages yet.', activity: 'Recent activity', noActivity: 'What happens with your records will be listed here.',
+    appointments: 'Next appointments', noAppointments: 'You have no appointment coming up.', requests: 'Open requests', quick: 'What would you like to do?', write: 'Write to us', report: 'Report a problem',
   },
   notices: {
     title: 'Notifications', unread: () => 'new', empty: 'You have no notifications yet.', markAll: 'Mark all as read', new: 'New',
@@ -16,7 +17,7 @@ export const en: PortalText = {
   },
   project: {
     title: 'Projects', empty: 'You have no project with us yet. It will appear here once we open it.', status: { PLANNING: 'Planning', APPROVED: 'Approved', IN_PROGRESS: 'In progress', ON_HOLD: 'On hold', COMPLETED: 'Completed', CANCELLED: 'Cancelled' }, progress: 'Progress', start: 'Started', due: 'Planned completion', manager: 'Project manager',
-    openModel: 'Look at the house in 3D', modelHint: 'Choose a part of the house to see how far it has come.', modelList: 'All parts as a list',
+    jump: 'On this page', openModel: 'Look at the house in 3D', modelHint: 'Choose a part of the house to see how far it has come.', modelList: 'All parts as a list',
     levels: 'Level by level', levelsText: 'Every level is ten boards high. Each blue board is a tenth of the work planned there.', level: (n) => `Level ${n}`, ground: 'Ground', foundation: 'Foundation', roof: 'Roof',
     updates: 'News from the site', noUpdates: 'Your project manager has not posted any news yet.', schedule: 'Schedule', scheduleText: 'Dates can still move. Your project manager tells you when an important one does.', now: 'Under way', next: 'Coming up', done: 'Completed', milestones: 'Milestones', reached: 'Reached', planned: 'Planned', late: 'Later than planned', today: 'Today',
     task: { TODO: 'Not started', IN_PROGRESS: 'In progress', UNDER_REVIEW: 'Being checked', COMPLETED: 'Completed', BLOCKED: 'On hold' }, photos: 'Progress photos', noPhotos: 'No photos yet.', documents: 'Documents', noDocuments: 'No documents have been shared yet.', openPhoto: (title) => `Enlarge: ${title}`,

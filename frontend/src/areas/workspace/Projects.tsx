@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router';
 import { api, type Schemas } from '../../api/client.ts';
-import { FormButton, PEOPLE, ofClient, ofEmployee, type FieldSpec } from './fields.tsx';
+import { FormButton, PEOPLE, ofClient, ofEmployee, type FieldSpec, type FormSpec } from './fields.tsx';
 import { Head, Meter, Sample, State } from './kit.tsx';
 import { List, type Column, type Filter } from './List.tsx';
 import { useGet, useOffice } from './use-office.ts';
@@ -24,8 +24,17 @@ export function useProjectFields() {
   ];
 }
 
+export function useNewProject(): () => FormSpec {
+  const { t, to } = useOffice(), p = t.project, navigate = useNavigate(), fields = useProjectFields();
+  return () => ({
+    title: p.new, submit: t.common.add,
+    fields: [...fields().slice(0, 5), { kind: 'lookup', name: 'manager_id', label: p.manager, path: `${PEOPLE}&role=PROJECT_MANAGER&role=ADMIN`, map: ofEmployee, optional: true }, ...fields().slice(5)],
+    send: async (v) => { const made = await api<Schemas['Receipt']>('POST', '/projects', { ...v, client_id: v.client_id ? Number(v.client_id) : null, manager_id: v.manager_id ? Number(v.manager_id) : null }); navigate(to('officeProject', made.reference)); },
+  });
+}
+
 export function ProjectsPage() {
-  const { t, f, to, admin, manager } = useOffice(), p = t.project, navigate = useNavigate(), fields = useProjectFields();
+  const { t, f, to, admin, manager } = useOffice(), p = t.project, spec = useNewProject();
   const filters: Filter[] = [
     { kind: 'search', name: 'q', label: p.find }, { kind: 'choice', name: 'status', label: p.status, options: Object.entries(t.status.project) }, { kind: 'choice', name: 'category', label: p.category, options: Object.entries(t.category) },
     { kind: 'flag', name: 'late', label: p.withLate }, ...(admin ? [{ kind: 'flag', name: 'archived', label: p.archived } as const] : []),
@@ -43,11 +52,7 @@ export function ProjectsPage() {
   return (
     <>
       <Head title={p.title}>
-        {admin && <FormButton className="button" spec={() => ({
-          title: p.new, submit: t.common.add,
-          fields: [...fields().slice(0, 5), { kind: 'lookup', name: 'manager_id', label: p.manager, path: `${PEOPLE}&role=PROJECT_MANAGER&role=ADMIN`, map: ofEmployee, optional: true }, ...fields().slice(5)],
-          send: async (v) => { const made = await api<Schemas['Receipt']>('POST', '/projects', { ...v, client_id: v.client_id ? Number(v.client_id) : null, manager_id: v.manager_id ? Number(v.manager_id) : null }); navigate(to('officeProject', made.reference)); },
-        })}>{p.new}</FormButton>}
+        {admin && <FormButton className="button" spec={spec}>{p.new}</FormButton>}
       </Head>
       <List path="/projects" label={p.title} filters={filters} columns={columns} id={(x) => x.reference} empty={p.empty} order="-created_at" />
     </>

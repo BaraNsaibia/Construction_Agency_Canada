@@ -70,7 +70,7 @@ OFFICE = [
     f"/projects/{PLAN}/schedule", f"/projects/{PLAN}/files", f"/projects/{PLAN}/model", f"/projects/{PLAN}/messages",
     "/tasks", "/tasks?q=slab 3599", "/tasks?late=true", "/tasks?mine=true", f"{TASK}&sort=deadline&page_size=100", "/tasks/600",
     "/documents", "/documents?q=plan 299", "/complaints", "/complaints?status=NEW", "/reservations", "/reservations?waiting=true",
-    "/models", "/notifications", "/notifications/unread", "/public/site",
+    "/models", "/notifications", "/notifications/unread", "/public/site", "/desk", "/search?q=house",
 ]  # fmt: skip
 MANAGER = ["/requests", "/requests?q=ana roy 59", "/requests?status=NEW", "/requests/REQ-2024-00505", "/quotations", "/quotations/QUO-2024-00505", "/cost-items?q=concrete", "/clients", "/clients?q=tran", "/clients/2", "/employees", "/employees/20", f"/projects/{PLAN}/costs"]  # fmt: skip
 ADMIN = ["/users", "/users?q=gagnon", "/activity", "/activity?page=200", "/enquiries", "/records/tasks", "/records/notifications?page=300", "/requests?unassigned=true"]  # fmt: skip

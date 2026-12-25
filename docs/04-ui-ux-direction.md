@@ -72,7 +72,7 @@ Status colours: gray `#8A9299`, blue `#3B7DBF`, orange `#E27A1C`, green `#3F9463
 
 **Website:** Home, About, How we build, Services, Projects, 3D house, Contact, Footer. The real version is in `frontend/`. Company details follow the drawing on blueprint, and projects on paper; the house waits behind them. Pointing at a project turns its picture into its line drawing, and opening it makes the picture grow into the project page. Each has a different composition: services as an indexed schedule with a detail pane, projects as an uneven drawing sheet, the 3D house behind the whole page. A published rating stands on its project's page in the owner's own words. The website shows no average: an average of a few chosen ratings would mislead.
 
-**Client portal:** Home, Projects, Requests, Appointments, Remarks, Documents, Messages, Assistant, Your details. Home opens with what needs the client's action, not with counters. Each project is shown as a house seen from the street, with every level filled to the point its work has reached. On a project under way or finished, the client can rate the work.
+**Client portal:** Home, Projects, Requests, Appointments, Remarks, Documents, Messages, Assistant, Your details. Home opens with what needs the client's action, not with counters, and it can be answered there. Four actions follow: write to us, book an appointment, request a quotation, report a problem. On a phone, the main pages are at the bottom of the screen. Each project is shown as a house seen from the street, with every level filled to the point its work has reached. On a project under way or finished, the client can rate the work.
 
 **Workspace:**
 
@@ -84,6 +84,8 @@ Status colours: gray `#8A9299`, blue `#3B7DBF`, orange `#E27A1C`, green `#3F9463
 | People | Clients, team with workload |
 | Business | Records, assistant actions, activity log |
 | Setup | Services, website, availability, price list, accounts |
+
+The overview is a desk: what waits is handled in place, one matter after the other. *Find or create* (`Ctrl K`) finds any record, opens any page and starts new ones. The menu shows how much waits on each page and keeps Business and Setup folded.
 
 The assistant opens in a column beside any workspace page and knows which record is being viewed.
 

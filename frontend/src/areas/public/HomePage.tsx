@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { LAKE_ROOF, ROOF, floorY } from '../../building/measures.ts';
 import { Render } from '../../components/Render.tsx';
 import { useLocale } from '../../i18n/index.tsx';
@@ -12,6 +12,7 @@ import { askFirstPicture } from './first-picture.ts';
 import { SiteFooter } from './SiteFooter.tsx';
 import { SiteHeader } from './SiteHeader.tsx';
 import type { StageControls } from './stage-loop.ts';
+import { Steady } from './Steady.ts';
 import { usePage } from './use-page.ts';
 
 const Chapter = ({ id, side, last, children }: { id: string; side?: 'right'; last?: boolean; children: ReactNode }) => (
@@ -24,7 +25,7 @@ export function HomePage() {
   const stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), labels = useRef<HTMLDivElement>(null);
   const story = useRef<HTMLElement>(null), header = useRef<HTMLElement>(null), controls = useRef<StageControls>(null);
   const [floor, setFloor] = useState(LAKE_ROOF), [fallback, setFallback] = useState(false);
-  const [params, setParams] = useSearchParams(), asked = params.get('service'), { services } = useSite();
+  const [params, setParams] = useSearchParams(), asked = params.get('service'), site = useSite(), { services } = site;
   const open = services.find((s) => s.code === asked) ?? null;
   const [service, setService] = useState('');
 
@@ -60,6 +61,7 @@ export function HomePage() {
           </div>
         ))}
       </div>
+      <Steady by={site} jump={useLocation()} />
       <SiteHeader ref={header} />
       <main className="story" ref={story} id="content" tabIndex={-1}>
         <Chapter id="home">

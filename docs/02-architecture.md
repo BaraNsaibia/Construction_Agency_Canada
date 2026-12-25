@@ -112,7 +112,7 @@ Client responses use **separate schemas** that contain no internal fields. A pri
 
 ## API
 
-All 179 addresses, with their purpose and audience, are in the [API reference](api-reference.md), and the rules they share in [11. API](11-api.md). Status changes are named actions, not a generic field edit, because each has its own rules, history and notifications.
+All 187 addresses, with their purpose and audience, are in the [API reference](api-reference.md), and the rules they share in [11. API](11-api.md). Status changes are named actions, not a generic field edit, because each has its own rules, history and notifications.
 
 ## Real-time updates
 

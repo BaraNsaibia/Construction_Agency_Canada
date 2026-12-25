@@ -40,7 +40,7 @@ function FreeTimes({ type, day, clientId, moving, chosen, onChoose }: { type: st
   );
 }
 
-function Book({ onDone }: { onDone: (reference: string) => void }) {
+export function Book({ onDone }: { onDone: (reference: string) => void }) {
   const { t, f, own } = useOffice(), a = t.appointment, types = (useGet<Schemas['AppointmentTypeRow'][]>('/appointment-types').data ?? []).filter((x) => x.is_active), queries = useQueryClient();
   const form = useForm<Values>({ type: '', day: companyDay(new Date()), location: '', message: '', time: '' }), [client, setClient] = useState<Option | null>(null), [project, setProject] = useState<Option | null>(null), v = form.values;
   const submit = () => {
@@ -83,7 +83,7 @@ function Move({ r, onDone }: { r: Detail; onDone: (reference: string) => void })
   );
 }
 
-function Appointment({ reference, onOpen }: { reference: string; onOpen: (reference: string) => void }) {
+export function Appointment({ reference, onOpen }: { reference: string; onOpen: (reference: string) => void }) {
   const { t, f, to, own, manager } = useOffice(), a = t.appointment, [moving, setMoving] = useState(false), path = `/reservations/${reference}`;
   const decide = (step: 'confirm' | 'reject' | 'cancel' | 'keep', title: string, needed: boolean, className = 'button line', text?: string) => (
     <FormButton className={className} spec={() => ({ title, intro: text, submit: a[step], done: t.common.done, fields: [{ kind: 'area', name: 'message', label: a.message, hint: t.common.messageHint, optional: !needed, max: 1000 }], send: (v) => api('POST', `${path}/${step}`, v) })}>{a[step]}</FormButton>

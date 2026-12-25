@@ -20,6 +20,25 @@
   .portal-nav a[aria-current=page] { font-weight: 720; }
   .portal-nav a[aria-current=page]::before { content: ""; position: absolute; left: 0; top: calc(50% - 5px); width: 15px; height: 11px; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 
+  .portal-nav .count { margin-left: .7rem; font-size: 1rem; }
+
+  /* Four doors in one frame, like the title block of a drawing. */
+  .quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(9.5rem, 22%), 1fr)); margin-top: 1.75rem; border: 1.5px solid var(--ink); border-radius: 3px; overflow: hidden; }
+  .quick li { margin: 0 -1.5px -1.5px 0; border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+  .quick :is(a, button) { display: flex; align-items: center; gap: .8rem; width: 100%; height: 100%; min-height: 4rem; padding: .75rem 1rem; font-weight: 650; line-height: 1.2; text-align: left; }
+  .quick :is(a, button):hover { background: var(--color-mist); }
+  .quick :is(a, button):focus-visible { outline-offset: -4px; }
+
+  .jump { position: sticky; top: 0; z-index: 9; margin: 2rem calc(var(--gutter) * -1) 0; padding-inline: var(--gutter); background: #fff; border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .jump ul { display: flex; gap: 1.6rem; }
+  .jump a { display: inline-flex; align-items: center; min-height: 3rem; font-weight: 600; white-space: nowrap; }
+  .jump a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; }
+  .portal-part[id] { scroll-margin-top: 3.25rem; }
+
+  @media (width < 48rem) { .quick { font-size: 1rem; } }
+  .portal-write { display: grid; gap: 1.5rem; padding: var(--gutter); }
+  .portal-write .attention { padding: 1rem 1.25rem; }
+
   .portal-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem 2rem; margin-bottom: 2.25rem; }
   .portal-part { margin-top: 3.25rem; padding-top: 1.5rem; border-top: 2px solid var(--ink); }
   .portal-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem 1.75rem; padding: 1rem 0; border-top: 1.5px solid color-mix(in srgb, var(--ink) 18%, transparent); }

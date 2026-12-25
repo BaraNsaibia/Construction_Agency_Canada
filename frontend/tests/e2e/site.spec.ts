@@ -82,6 +82,27 @@ test('the phone menu keeps focus inside and returns it', async ({ page }) => {
   await expect(button).toBeFocused();
 });
 
+test('when the projects arrive late, the section a visitor chose stays in place', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  const top = () => page.locator('#building').evaluate((el) => Math.round(el.getBoundingClientRect().top) + 0);
+  for (const settled of [true, false]) {
+    let release = () => {};
+    const gate = new Promise<void>((done) => { release = done; });
+    await page.route('**/api/v1/public/site', async (route) => { await gate; await route.continue(); });
+    await page.goto('/');
+    await page.evaluate(() => sessionStorage.clear());
+    await page.reload();
+    await stageReady(page);
+    if (settled) await goTo(page, '#building', 0.3);
+    else await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: '3D house' }).click();
+    const before = await top(), height = await page.evaluate(() => document.documentElement.scrollHeight);
+    release();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(height + 500);
+    await expect.poll(top).toBe(settled ? before : 0);
+    await page.unroute('**/api/v1/public/site');
+  }
+});
+
 test('floors open in the scroll story, and close again', async ({ page }) => {
   await page.goto('/');
   await stageReady(page);

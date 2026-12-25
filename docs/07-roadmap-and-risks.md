@@ -260,6 +260,7 @@ The film weighed about 25 MB for a computer and 9 MB for a phone. [8. Testing](0
 | Scroll story | The picture jumped when the browser hid its address bar | The stage keeps one height |
 | Scroll story, 3D | After a visit to another app the house could stay blank: phones take graphics memory back | Both are made again as soon as the phone allows it |
 | Scroll story | On a weak connection, or when the phone's video chip stopped, the film stayed away without a word | Every download is asked for again, and a silent decoder is replaced. The still pictures show meanwhile |
+| Website | On a slow connection the chosen section slid away when the projects arrived | It stays in its place |
 | Held sideways | Text lay on the house | Text on the left, house on the right |
 | Pictures | A phone loaded the pictures made for a desk | Smaller copies, about half the weight (`frontend/scripts/small-images.ts`) |
 | Forms | An iPhone zooms into fields with small type | All fields have type of 16 pixels |
@@ -268,6 +269,20 @@ The film weighed about 25 MB for a computer and 9 MB for a phone. [8. Testing](0
 | 3D explorer | The help spoke of a mouse, and the details of a part were out of sight | Help for fingers, and a button with the name of the part that leads to its details |
 
 The film for phones weighs 9.7 MB. A visitor who does not scroll loads less than 4 MB of it.
+
+## Simpler accounts
+
+| Seen in the accounts | Fix |
+|---|---|
+| Client: answering a question took three pages | The question and the answer open on the first page |
+| Client: no way to simply write to the company | *Write to us*, about a project or a request |
+| Client: the project page was long | Links at the top lead to each part |
+| Administrator: the overview counted what waits, and each number led to a list, then to a record | The matters are on the overview and are handled there, one after the other |
+| Administrator: no search across records | *Find or create*, `Ctrl K` |
+| Administrator: 21 pages in one menu | Counts beside the pages. What is needed once a month is folded away |
+| Lists: only the reference could be clicked | The whole row opens the record |
+| Phones: every page was behind the menu | The main pages at the bottom of the screen |
+| Overview: eight questions to the server | One |
 
 ## Still open
 

@@ -23,6 +23,7 @@ from app.modules.catalog import router as catalog
 from app.modules.clients.router import router as clients
 from app.modules.complaints import router as complaints
 from app.modules.conversations import router as conversations
+from app.modules.desk.router import router as desk
 from app.modules.documents import router as documents
 from app.modules.employees.router import router as employees
 from app.modules.notifications.router import router as notifications
@@ -104,6 +105,7 @@ def create_app() -> FastAPI:
         employees,
         catalog.staff,
         analytics,
+        desk,
         assistant,
         users,
         records,

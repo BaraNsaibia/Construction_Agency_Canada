@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { api, type Schemas } from '../../api/client.ts';
 import type { RemarkCategory } from '../../content/portal/types.ts';
 import { Loaded } from '../account/Loaded.tsx';
@@ -24,7 +24,8 @@ export function RemarksPage() {
 
 function NewRemark({ projects }: { projects: Schemas['ClientProjectRow'][] }) {
   const { t, to } = usePortal(), r = t.remark, queries = useQueryClient(), [files, setFiles] = useState<File[]>([]), [sent, setSent] = useState('');
-  const form = useForm({ category: 'REMARK', project: projects.length === 1 ? projects[0].reference : '', subject: '', description: '' });
+  const [params] = useSearchParams(), about = params.get('about') ?? '';
+  const form = useForm({ category: about in r.category ? about : 'REMARK', project: projects.length === 1 ? projects[0].reference : '', subject: '', description: '' });
   if (sent) return (
     <Page title={r.receivedTitle} intro={<p role="status">{r.received(sent)}</p>}>
       {files.length > 0 && <div className="mb-9 max-w-[36rem]"><Uploads path={`/portal/complaints/${sent}/files`} initial={files} canAdd={false} keepDone /></div>}

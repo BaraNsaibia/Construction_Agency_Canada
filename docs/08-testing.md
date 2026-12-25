@@ -20,9 +20,9 @@ Do not run the server and browser tests at the same time. They share the port of
 
 | Check | Result |
 |---|---|
-| Server tests | 205 passed |
+| Server tests | 209 passed. One of them in a second run, after the test itself was corrected |
 | Unit tests of the website | 79 passed |
-| Browser tests | 100 passed, in 5.4 minutes |
+| Browser tests | 107 passed, in 5.9 minutes. Two of them in a second run, after the tests themselves were corrected |
 | Types, linter and formatter | No remarks |
 | Packages with known weaknesses (`npm audit`, `pip-audit`) | 0 |
 

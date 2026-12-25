@@ -42,26 +42,31 @@ function Photos({ list }: { list: Schemas['ClientDocument'][] }) {
   );
 }
 
+/** The page is long. These lead to its parts, and stay in sight while it scrolls. */
+const Jump = ({ label, parts }: { label: string; parts: [string, string][] }) => <nav className="jump" aria-label={label}><ul>{parts.map(([id, name]) => <li key={id}><a href={`#${id}`}>{name}</a></li>)}</ul></nav>;
+
 export function ProjectPage() {
   const { slug = '' } = useParams(), { t, f, to } = usePortal(), project = useProject(slug), p = t.project;
   return (
     <Found query={project}>{(d) => {
-      const photos = d.documents.filter((x) => x.category === 'PHOTOGRAPH' && x.mime_type !== 'image/heic'), papers = d.documents.filter((x) => !photos.includes(x));
+      const photos = d.documents.filter((x) => x.category === 'PHOTOGRAPH' && x.mime_type !== 'image/heic'), papers = d.documents.filter((x) => !photos.includes(x)), planned = d.tasks.length > 0 || d.milestones.length > 0;
+      const parts = ([d.levels.length > 0 && ['levels', p.levels], ['news', p.updates], planned && ['schedule', p.schedule], ['photos', p.photos], ['documents', p.documents], ['messages', t.talk.title]] as const).filter((x) => x !== false).map(([id, name]): [string, string] => [id, name]);
       return (
-        <Page title={d.title} back={{ to: to('projects'), label: p.title }} intro={<><p>{d.description}</p><p>{d.location}. {d.reference}</p></>}>
+        <Page title={d.title} back={{ to: to('projects'), label: p.title }} intro={<><p>{d.description}</p><p>{d.location}. {d.reference}</p></>} action={<a href="#messages" className="button">{t.home.write}</a>}>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <div className="progress max-w-md" role="progressbar" aria-label={p.progress} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Number(d.progress_pct))}><span style={{ width: `${d.progress_pct}%` }} /></div>
             <p className="font-semibold tabular-nums">{f.percent(d.progress_pct)}</p><Status tone={TONE.project[d.status]}>{p.status[d.status]}</Status>
           </div>
           <div className="mt-7"><Facts items={[[p.start, d.start_date && f.day(d.start_date)], [p.due, d.deadline && f.day(d.deadline)], [p.manager, d.manager_name]]} /></div>
+          <Jump label={p.jump} parts={parts} />
           {d.status === 'COMPLETED' && <Rating project={d} />}
-          {d.levels.length > 0 && <Part title={p.levels}><Elevation levels={d.levels} /><BuildingModel reference={d.reference} /></Part>}
-          <Part title={p.updates}>
+          {d.levels.length > 0 && <Part title={p.levels} id="levels"><Elevation levels={d.levels} /><BuildingModel reference={d.reference} /></Part>}
+          <Part title={p.updates} id="news">
             {d.updates.length ? <ol className="grid max-w-[64ch] gap-7">{d.updates.map((u) => <li key={u.released_at}><h3>{u.title}</h3><p className="text-base">{f.day(u.released_at)}</p><p className="mt-1 whitespace-pre-wrap">{u.body}</p></li>)}</ol> : <Empty text={p.noUpdates} />}
           </Part>
-          {(d.tasks.length > 0 || d.milestones.length > 0) && <Part title={p.schedule}><Schedule project={d} /></Part>}
-          <Part title={p.photos}><Photos list={photos} /></Part>
-          <Part title={p.documents}>{papers.length ? <FileList files={papers} /> : <Empty text={p.noDocuments} />}</Part>
+          {planned && <Part title={p.schedule} id="schedule"><Schedule project={d} /></Part>}
+          <Part title={p.photos} id="photos"><Photos list={photos} /></Part>
+          <Part title={p.documents} id="documents">{papers.length ? <FileList files={papers} /> : <Empty text={p.noDocuments} />}</Part>
           {d.status !== 'COMPLETED' && <Rating project={d} />}
           <Conversation kind="project" reference={d.reference} />
         </Page>

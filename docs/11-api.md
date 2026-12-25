@@ -22,6 +22,10 @@ Lists take `page` (from 1), `page_size` (up to 100, usually 25), `q` for words a
 { "items": [], "page": 1, "page_size": 25, "total": 0 }
 ```
 
+## Desk and search
+
+`GET /desk` answers with everything that waits for the person who asks: the first six of each kind and how many there are. `GET /search?q=` looks through all kinds of records at once, four of each. Both ask the same functions as the full lists, so nobody finds a record they may not open. What a role has no access to is `null` on the desk and missing from the search.
+
 ## Two people at once
 
 A record that can be edited carries a `version`. Send back the one you read. If somebody changed the record since, the answer is `409 CHANGED_MEANWHILE` and nothing is written.

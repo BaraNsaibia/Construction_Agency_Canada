@@ -18,7 +18,8 @@ test('a client registers, confirms by email, signs out and signs in again', asyn
   await page.getByRole('button', { name: 'Confirm and sign in' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Hello, Inès Fortin' })).toBeVisible();
   await expect(page.getByText('Once we open a project for you')).toBeVisible();
-  await expect(page.getByText('You have no open request.')).toBeVisible();
+  // With nothing going on yet, the four ways to begin are there.
+  for (const way of ['Write to us', 'Book an appointment', 'Request a quote', 'Report a problem']) await expect(page.getByRole('navigation', { name: 'What would you like to do?' }).getByRole('link', { name: way })).toBeVisible();
 
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Hello, Inès Fortin' })).toBeVisible();

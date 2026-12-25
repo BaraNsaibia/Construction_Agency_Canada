@@ -9,6 +9,7 @@ import { useGet, useOffice } from './use-office.ts';
 
 type Row = Schemas['StaffComplaint'];
 type Detail = Schemas['StaffComplaintDetail'];
+export type { Detail as RemarkDetail };
 
 export function RemarksPage() {
   const { t, f, to, manager } = useOffice(), r = t.remark;
@@ -23,6 +24,18 @@ export function RemarksPage() {
     { name: 'received', label: r.received, sort: 'created_at', nowrap: true, hide: 'far', cell: (x) => f.brief(x.created_at) }, { name: 'status', label: r.status, sort: 'status', cell: (x) => <State of="complaint" is={x.status} /> },
   ];
   return <><Head title={r.title} /><List path="/complaints" label={r.title} filters={filters} columns={columns} id={(x) => x.reference} empty={r.empty} order="-created_at" /></>;
+}
+
+/** The next steps of a remark, as the server lists them. */
+export function RemarkSteps({ x, row }: { x: Detail; row?: boolean }) {
+  const { t } = useOffice(), r = t.remark, path = `/complaints/${x.reference}`;
+  if (!x.next.length && !x.can_sort) return null;
+  return (
+    <div className={row ? 'actions' : 'action-list'}>
+      {x.next.map((s, i) => <Do key={s} className={i ? 'button line' : 'button'} step={() => api('POST', `${path}/status`, { status: s, version: x.version })}>{['RESOLVED', 'CLOSED'].includes(x.status) && s !== 'CLOSED' ? r.reopen : r.step[s]}</Do>)}
+      {x.can_sort && <FormButton spec={() => ({ title: r.sortTitle, submit: t.common.save, fields: [{ kind: 'lookup', name: 'assignee_id', label: r.assignee, path: PEOPLE, map: ofEmployee, value: x.assignee_id ? String(x.assignee_id) : '', shown: x.assignee_name ?? undefined, optional: true }, { kind: 'choice', name: 'category', label: r.category, value: x.category, options: Object.entries(t.complaintCategory) }], send: (v) => api('PATCH', path, { ...v, assignee_id: v.assignee_id ? Number(v.assignee_id) : null, version: x.version }) })}>{r.sort}</FormButton>}
+    </div>
+  );
 }
 
 export function RemarkPage() {
@@ -40,14 +53,7 @@ export function RemarkPage() {
             <Talk kind="complaints" reference={x.reference} closed={x.status === 'CLOSED'} />
           </div>
           <aside>
-            {(x.next.length > 0 || x.can_sort) && (
-              <Part title={r.next}>
-                <div className="action-list">
-                  {x.next.map((s, i) => <Do key={s} className={i ? 'button line' : 'button'} step={() => api('POST', `${path}/status`, { status: s, version: x.version })}>{['RESOLVED', 'CLOSED'].includes(x.status) && s !== 'CLOSED' ? r.reopen : r.step[s]}</Do>)}
-                  {x.can_sort && <FormButton spec={() => ({ title: r.sortTitle, submit: t.common.save, fields: [{ kind: 'lookup', name: 'assignee_id', label: r.assignee, path: PEOPLE, map: ofEmployee, value: x.assignee_id ? String(x.assignee_id) : '', shown: x.assignee_name ?? undefined, optional: true }, { kind: 'choice', name: 'category', label: r.category, value: x.category, options: Object.entries(t.complaintCategory) }], send: (v) => api('PATCH', path, { ...v, assignee_id: v.assignee_id ? Number(v.assignee_id) : null, version: x.version }) })}>{r.sort}</FormButton>}
-                </div>
-              </Part>
-            )}
+            {(x.next.length > 0 || x.can_sort) && <Part title={r.next}><RemarkSteps x={x} /></Part>}
             <Part title={r.client}><Facts items={[[t.client.name, manager ? <Link className="text-link" to={to('officeClient', String(x.client_id))}>{x.client_name}</Link> : x.client_name], [t.request.email, <a className="text-link" href={`mailto:${x.client_email}`}>{x.client_email}</a>], [t.request.phone, x.client_phone]]} /></Part>
             <Part title={r.history}><ol className="lines">{x.history.map((h, i) => <li key={i}><div><State of="complaint" is={h.status} /><p className="quiet small">{f.briefMoment(h.created_at)}{h.changed_by && `, ${h.changed_by}`}</p></div></li>)}</ol></Part>
           </aside>

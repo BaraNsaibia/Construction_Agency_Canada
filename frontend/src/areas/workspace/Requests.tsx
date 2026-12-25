@@ -9,6 +9,7 @@ import { useGet, useOffice } from './use-office.ts';
 
 type Row = Schemas['StaffRequest'];
 type Detail = Schemas['StaffRequestDetail'];
+export type { Detail as RequestDetail };
 const pairs = <K extends string>(names: Record<K, string>) => Object.entries(names) as [string, string][];
 
 export function RequestsPage() {
@@ -33,13 +34,13 @@ export function RequestsPage() {
 }
 
 /** The steps that this person may take now. The server lists them, so the page never offers one that would be refused. */
-function Steps({ r }: { r: Detail }) {
+export function Steps({ r, row }: { r: Detail; row?: boolean }) {
   const { t, own, to } = useOffice(), x = t.request, navigate = useNavigate(), path = `/requests/${r.reference}`, version = r.version;
   const words = (name: string, label: string, optional = false): FieldSpec => ({ kind: 'area', name, label, hint: t.common.messageHint, optional, max: 2000 });
   const can = (step: Detail['actions'][number]) => r.actions.includes(step);
   const main = can('convert') ? 'convert' : can('approve') ? 'approve' : 'review', look = (step: string) => (step === main ? 'button' : 'button line');
   return (
-    <div className="action-list">
+    <div className={row ? 'actions' : 'action-list'}>
       {can('review') && <Do className={look('review')} step={() => api('POST', `${path}/status`, { status: 'UNDER_REVIEW' })}>{x.review}</Do>}
       {can('approve') && <FormButton className={look('approve')} spec={() => ({ title: x.approveTitle, intro: x.approveText, submit: x.approve, fields: [words('message', t.common.message, true)], send: (v) => api('POST', `${path}/approve`, { ...v, version }) })}>{x.approve}</FormButton>}
       {can('convert') && (

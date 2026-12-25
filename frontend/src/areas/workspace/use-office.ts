@@ -27,8 +27,9 @@ export function useOffice() {
 export function useGet<T>(path: string | null): UseQueryResult<T> {
   return useQuery({ queryKey: [path], queryFn: () => api<T>('GET', path!), enabled: path !== null });
 }
+/** What waits for somebody, for the overview and for the numbers in the menu. */
+export const useDesk = () => useGet<Schemas['Desk']>('/desk');
 export interface PageOf<T> { items: T[]; page: number; page_size: number; total: number }
-export const useTotal = (path: string | null) => useGet<PageOf<unknown>>(path && `${path}${path.includes('?') ? '&' : '?'}page_size=1`).data?.total;
 
 /** Runs one step on the server, refreshes the screen, and says what happened. Returns whether it worked. */
 export function useAct() {

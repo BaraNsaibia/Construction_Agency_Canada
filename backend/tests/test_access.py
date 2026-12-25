@@ -87,6 +87,8 @@ STAFF = {
     ("GET", "/appointment-types"),
     ("GET", "/services"),
     ("GET", "/analytics/overview"),
+    ("GET", "/desk"),
+    ("GET", "/search"),
     ("GET", "/models"),
     ("GET", "/projects/{reference}/model"),
     ("GET", "/projects/{reference}/model/revisions/{revision}/file"),

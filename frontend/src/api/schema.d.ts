@@ -2676,6 +2676,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/desk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Desk
+         * @description What waits for a decision or an answer, for what this person may see.
+         */
+        get: operations["desk_api_v1_desk_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search
+         * @description Records of every kind that match some words, a few of each. Nothing for fewer than two characters.
+         */
+        get: operations["search_api_v1_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assistant": {
         parameters: {
             query?: never;
@@ -4293,6 +4333,24 @@ export interface components {
             /** Version */
             version: number;
         };
+        /**
+         * Desk
+         * @description What waits for a decision or an answer: the first of each kind, and how many there are in all.
+         */
+        Desk: {
+            requests: components["schemas"]["Page_StaffRequest_"] | null;
+            reservations: components["schemas"]["Page_StaffReservation_"];
+            complaints: components["schemas"]["Page_StaffComplaint_"];
+            reviews: components["schemas"]["Page_TaskRow_"] | null;
+            ratings: components["schemas"]["Page_StaffRating_"] | null;
+            enquiries: components["schemas"]["Page_Enquiry_"] | null;
+            /** Unassigned */
+            unassigned: number | null;
+            /** Approvals */
+            approvals: number | null;
+            /** Late Tasks */
+            late_tasks: number;
+        };
         /** DocumentEdit */
         DocumentEdit: {
             /** Title */
@@ -4509,6 +4567,20 @@ export interface components {
         HandledInput: {
             /** Handled */
             handled: boolean;
+        };
+        /** Hit */
+        Hit: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "project" | "request" | "quotation" | "client" | "employee" | "complaint" | "task";
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Detail */
+            detail: string;
         };
         /** HostStarts */
         HostStarts: {
@@ -12476,6 +12548,67 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Overview"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    desk_api_v1_desk_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Desk"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    search_api_v1_search_get: {
+        parameters: {
+            query?: {
+                /** @description Words to look for */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Hit"][];
                 };
             };
             /** @description Client Error */

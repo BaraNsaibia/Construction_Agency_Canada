@@ -1,12 +1,13 @@
 import type { PortalText } from './types.ts';
 
 export const fr: PortalText = {
-  nav: { label: 'Votre compte', menu: 'Menu', signOut: 'Se déconnecter', home: 'Accueil', projects: 'Projets', requests: 'Demandes', appointments: 'Rendez-vous', remarks: 'Remarques', documents: 'Documents', messages: 'Messages', assistant: 'Assistant', account: 'Vos coordonnées' },
+  nav: { label: 'Votre compte', menu: 'Menu', signOut: 'Se déconnecter', home: 'Accueil', projects: 'Projets', requests: 'Demandes', appointments: 'Rendez-vous', remarks: 'Remarques', documents: 'Documents', messages: 'Messages', assistant: 'Assistant', account: 'Vos coordonnées', project: 'Projet', tabs: 'Pages les plus utilisées', unread: (n) => (n === 1 ? '1 conversation avec du nouveau' : `${n} conversations avec du nouveau`) },
+  write: { title: 'Nous écrire', about: 'De quoi s’agit-il?', whole: 'Ouvrir toute la conversation', kind: { project: (x) => `Projet : ${x}`, request: (x) => `Demande : ${x}`, complaint: (x) => `Remarque : ${x}` } },
   common: { demonstration: 'Compte de démonstration. Ses dossiers et ses images sont des exemples.', optional: 'facultatif', back: 'Retour', next: 'Continuer', change: 'Modifier', notFoundTitle: 'Page introuvable', notFound: 'Elle appartient peut-être à un autre compte, ou l’adresse est incomplète.', all: 'Tout voir' },
   home: {
     title: (name) => `Bonjour ${name}`, quiet: 'Rien n’attend votre réponse aujourd’hui.', attention: 'En attente de votre réponse', question: (place) => `Nous avons une question sur votre demande pour ${place}.`, answer: 'Répondre', quotation: (place) => `Notre soumission pour ${place} est prête.`, quotationOpen: 'La lire', unread: (title) => `Vous avez un nouveau message au sujet de ${title}.`, read: 'Lire',
     built: (title, percent) => `${title} est réalisé à ${percent}`, milestone: 'Prochaine étape clé', latest: 'Dernières nouvelles du chantier', open: 'Ouvrir le projet', noProject: 'Dès que nous ouvrirons un projet pour vous, vous le suivrez ici, niveau par niveau.', finished: (title) => `${title} est terminé`,
-    appointments: 'Prochains rendez-vous', noAppointments: 'Vous n’avez aucun rendez-vous à venir.', requests: 'Demandes en cours', noRequests: 'Vous n’avez aucune demande en cours.', messages: 'Messages récents', noMessages: 'Aucun message pour l’instant.', activity: 'Activité récente', noActivity: 'Ce qui se passe dans vos dossiers sera indiqué ici.',
+    appointments: 'Prochains rendez-vous', noAppointments: 'Vous n’avez aucun rendez-vous à venir.', requests: 'Demandes en cours', quick: 'Que souhaitez-vous faire?', write: 'Nous écrire', report: 'Signaler un problème',
   },
   notices: {
     title: 'Notifications', unread: (n) => (n > 1 ? 'nouvelles' : 'nouvelle'), empty: 'Vous n’avez aucune notification pour l’instant.', markAll: 'Tout marquer comme lu', new: 'Nouveau',
@@ -16,7 +17,7 @@ export const fr: PortalText = {
   },
   project: {
     title: 'Projets', empty: 'Vous n’avez pas encore de projet avec nous. Il apparaîtra ici dès son ouverture.', status: { PLANNING: 'En préparation', APPROVED: 'Approuvé', IN_PROGRESS: 'En cours', ON_HOLD: 'En pause', COMPLETED: 'Terminé', CANCELLED: 'Annulé' }, progress: 'Avancement', start: 'Début', due: 'Fin prévue', manager: 'Chargé de projet',
-    openModel: 'Voir la maison en 3D', modelHint: 'Choisissez une partie de la maison pour voir où elle en est.', modelList: 'Toutes les parties en liste',
+    jump: 'Sur cette page', openModel: 'Voir la maison en 3D', modelHint: 'Choisissez une partie de la maison pour voir où elle en est.', modelList: 'Toutes les parties en liste',
     levels: 'Niveau par niveau', levelsText: 'Chaque niveau compte dix planches. Une planche bleue représente un dixième du travail prévu à ce niveau.', level: (n) => `Niveau ${n}`, ground: 'RDC', foundation: 'Fondations', roof: 'Toit',
     updates: 'Nouvelles du chantier', noUpdates: 'Votre chargé de projet n’a pas encore publié de nouvelles.', schedule: 'Calendrier', scheduleText: 'Les dates peuvent encore changer. Votre chargé de projet vous avertit lorsqu’une date importante est déplacée.', now: 'En cours', next: 'À venir', done: 'Terminé', milestones: 'Étapes clés', reached: 'Atteinte', planned: 'Prévue', late: 'Plus tard que prévu', today: 'Aujourd’hui',
     task: { TODO: 'Pas commencé', IN_PROGRESS: 'En cours', UNDER_REVIEW: 'En vérification', COMPLETED: 'Terminé', BLOCKED: 'En pause' }, photos: 'Photos du chantier', noPhotos: 'Aucune photo pour l’instant.', documents: 'Documents', noDocuments: 'Aucun document n’a encore été partagé.', openPhoto: (title) => `Agrandir : ${title}`,

@@ -18,14 +18,14 @@ function Shown({ x }: { x: OfProject }) {
 }
 
 /** Only an administrator decides, and only when the client allowed it. The server checks both again. */
-function Decide({ x, ready = true, className }: { x: OfProject; ready?: boolean; className?: string }) {
+export function Decide({ x, ready = true, className }: { x: OfProject; ready?: boolean; className?: string }) {
   const { t, admin } = useOffice(), r = t.rating, state = stateOf(x);
   if (!admin || state === 'private') return null;
   if (state === 'published') return <Do className={className} done={r.nowPrivate} step={() => api('POST', `/ratings/${x.id}/withhold?version=${x.version}`)}>{r.withhold}</Do>;
   return ready ? <Do className={className} done={r.nowPublic} step={() => api('POST', `/ratings/${x.id}/publish?version=${x.version}`)}>{r.publish}</Do> : <span className="quiet small">{r.notPublic}</span>;
 }
 
-function Words({ x }: { x: OfProject }) {
+export function Words({ x }: { x: OfProject }) {
   const r = useOffice().t.rating;
   return x.comment ? <p lang={x.language} className="max-w-[56ch] py-1 whitespace-pre-wrap break-words">{x.comment}</p> : <span className="quiet block">{r.noComment}</span>;
 }

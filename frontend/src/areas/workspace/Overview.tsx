@@ -5,9 +5,10 @@ import { loadSite, useSite } from '../../content/live-site.ts';
 import type { PageKey } from '../../i18n/paths.ts';
 import { Loaded } from '../account/Loaded.tsx';
 import { Bars, Months, Split, TASK_TONES, paceTone } from './charts.tsx';
+import { Desk } from './Desk.tsx';
 import { Head, Meter, Part, State } from './kit.tsx';
 import { TASK_STATUSES, type Task } from './TaskPage.tsx';
-import { useGet, useOffice, useTotal, type PageOf } from './use-office.ts';
+import { useGet, useOffice, type PageOf } from './use-office.ts';
 
 type Data = Schemas['Overview'];
 type Count = keyof Schemas['Counts'];
@@ -21,24 +22,6 @@ function FirstSteps() {
   const open = ([[o.firstCompany, to('officeWebsite'), site.company], [o.firstServices, to('officeServices'), site.services.length], [o.firstHours, to('officeHours'), site.hours.length]] as const).filter(([, , there]) => !there);
   if (!site.loaded || !open.length) return null;
   return <Part title={o.first}><p className="quiet mb-3">{o.firstText}</p><ul className="lines">{open.map(([name, link]) => <li key={link}><Link to={link}>{name}</Link></li>)}</ul></Part>;
-}
-
-/** What waits for a decision or an answer. Lines without a number are left out. */
-function Needs({ late }: { late: number }) {
-  const { t, to, admin, manager } = useOffice(), o = t.overview;
-  const lines: [string, string, number | undefined][] = [
-    [o.newRequests, `${to('officeRequests')}?status=NEW`, useTotal(manager ? '/requests?status=NEW' : null)],
-    [o.unassigned, `${to('officeRequests')}?unassigned=true&status=NEW,UNDER_REVIEW,INFO_REQUESTED`, useTotal(admin ? '/requests?unassigned=true&status=NEW&status=UNDER_REVIEW&status=INFO_REQUESTED' : null)],
-    [o.waiting, `${to('officeAppointments')}?view=list&waiting=true`, useTotal('/reservations?waiting=true')],
-    [o.remarks, `${to('officeRemarks')}?status=NEW`, useTotal('/complaints?status=NEW')],
-    [o.ratings, `${to('officeRatings')}?state=waiting`, useTotal(admin ? '/ratings?state=waiting' : null)],
-    [o.enquiries, `${to('officeEnquiries')}?handled=false`, useTotal(admin ? '/enquiries?handled=false' : null)],
-    [o.approvals, to('officeAgents'), useTotal(admin ? '/assistant/actions?waiting=true' : null)],
-    [o.review, `${to('officeTasks')}?view=table&status=UNDER_REVIEW`, useTotal(manager ? '/tasks?status=UNDER_REVIEW' : null)],
-    [o.late, `${to('officeTasks')}?view=table&late=true`, late],
-  ];
-  const open = lines.filter(([, , n]) => n);
-  return <Part title={o.needs}>{open.length ? <ul className="needs">{open.map(([name, link, n]) => <li key={name}><Link to={link}><b>{n}</b><span>{name}</span></Link></li>)}</ul> : <p>{o.quiet}</p>}</Part>;
 }
 
 function Mine() {
@@ -72,7 +55,7 @@ function Content({ d }: { d: Data }) {
       <div className="overview">
         <div>
           {admin && <FirstSteps />}
-          <Needs late={d.counts.overdue_tasks} />
+          <Desk />
           <Mine />
           <Part title={o.deadlines}>
             {d.deadlines.length ? <ul className="lines">{d.deadlines.map((x, i) => <li key={i}><div><Link to={x.task_id ? to('officeTask', String(x.task_id)) : `${to('officeProject', x.project_reference)}?tab=schedule`}>{x.title}</Link><p className="quiet small">{o.kind[x.kind]}{x.kind !== 'project' && `, ${x.project_title}`}</p></div><span className={x.due_on < d.today ? 'font-bold' : ''}>{f.brief(x.due_on)}</span></li>)}</ul> : <p className="quiet">{o.noDeadlines}</p>}

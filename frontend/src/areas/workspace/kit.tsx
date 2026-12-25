@@ -86,7 +86,13 @@ export const Panel = ({ title, open, onClose, broad, children }: { title: string
 /** A button that does something on the server. While it works it cannot be pressed twice. */
 export function Do({ step, done, children, className = 'button line', label }: { step: () => Promise<unknown>; done?: string; children: ReactNode; className?: string; label?: string }) {
   const act = useAct(), [busy, setBusy] = useState(false);
-  return <button type="button" className={className} aria-label={label} aria-disabled={busy || undefined} onClick={async () => { if (busy) return; setBusy(true); await act(step, done); setBusy(false); }}>{children}</button>;
+  return <button type="button" className={className} aria-label={label} aria-disabled={busy || undefined} onClick={async (e) => {
+    if (busy) return;
+    const button = e.currentTarget, part = button.closest<HTMLElement>('section.part');
+    setBusy(true); await act(step, done); setBusy(false);
+    // The matter is handled and its button gone: the keyboard goes on from the same part of the page.
+    requestAnimationFrame(() => { if (part && !button.isConnected && document.activeElement === document.body) { part.tabIndex = -1; part.focus({ preventScroll: true }); } });
+  }}>{children}</button>;
 }
 
 /** A button that first asks, for steps that cannot be taken back at once. */

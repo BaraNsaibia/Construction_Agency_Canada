@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { api } from '../../api/client.ts';
 import { errorText, useAccountText } from '../account/text.ts';
@@ -39,7 +39,7 @@ function Search({ label, value, onValue }: { label: string; value: string; onVal
   useEffect(() => { if (value !== sent.current) { sent.current = value; setText(value); } }, [value]);
   // Whoever follows a link must not be brought back by a search that is still waiting, not even while the next page is being opened.
   useEffect(() => {
-    const follow = (e: MouseEvent) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && (e.target as Element).closest('a[href]')) clearTimeout(wait.current); };
+    const follow = (e: globalThis.MouseEvent) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && (e.target as Element).closest('a[href]')) clearTimeout(wait.current); };
     document.addEventListener('click', follow, true);
     return () => { document.removeEventListener('click', follow, true); clearTimeout(wait.current); };
   }, []);
@@ -67,6 +67,13 @@ export function Filters({ filters, children }: { filters: Filter[]; children?: R
   );
 }
 
+/** A click anywhere in a row opens its record. Links, buttons and marked text keep their own meaning. */
+function openRow(e: MouseEvent<HTMLTableRowElement>) {
+  if ((e.target as Element).closest('a, button, input, select, label') || getSelection()?.toString()) return;
+  const main = e.currentTarget.querySelector<HTMLElement>('td:first-child :is(a[href^="/"], button.link)');
+  if (main && (e.ctrlKey || e.metaKey) && main instanceof HTMLAnchorElement) open(main.href, '_blank', 'noopener'); else main?.click();
+}
+
 export function Table<T>({ columns, rows, id, label, sort, onSort, busy }: { columns: Column<T>[]; rows: T[]; id: (row: T) => string | number; label: string; sort?: string; onSort?: (sort: string) => void; busy?: boolean }) {
   const { t } = useOffice();
   return (
@@ -76,7 +83,7 @@ export function Table<T>({ columns, rows, id, label, sort, onSort, busy }: { col
           const name = c.sort, by = onSort && name && sort?.replace('-', '') === name;
           return <th key={c.name} scope="col" className={`${c.end ? 'end' : ''} ${c.hide ?? ''}`} aria-sort={by ? (sort!.startsWith('-') ? 'descending' : 'ascending') : undefined}>{onSort && name ? <button type="button" title={t.common.sortBy(c.label)} onClick={() => onSort(sort === name ? `-${name}` : name)}>{c.label}</button> : c.label}</th>;
         })}</tr></thead>
-        <tbody>{rows.map((row) => <tr key={id(row)}>{columns.map((c) => <td key={c.name} className={`${c.end ? 'end' : ''} ${c.nowrap ? 'nowrap' : ''} ${c.hide ?? ''}`}>{c.cell(row)}</td>)}</tr>)}</tbody>
+        <tbody>{rows.map((row) => <tr key={id(row)} onClick={openRow}>{columns.map((c) => <td key={c.name} className={`${c.end ? 'end' : ''} ${c.nowrap ? 'nowrap' : ''} ${c.hide ?? ''}`}>{c.cell(row)}</td>)}</tr>)}</tbody>
       </table>
     </div>
   );
