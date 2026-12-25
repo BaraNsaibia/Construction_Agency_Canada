@@ -259,6 +259,7 @@ The film weighed about 25 MB for a computer and 9 MB for a phone. [8. Testing](0
 | Scroll story | Nothing moved until a whole part of the film had arrived | It plays while it arrives. Two parts load at first, the rest after the visitor scrolls |
 | Scroll story | The picture jumped when the browser hid its address bar | The stage keeps one height |
 | Scroll story, 3D | After a visit to another app the house could stay blank: phones take graphics memory back | Both are made again as soon as the phone allows it |
+| Scroll story | On a weak connection, or when the phone's video chip stopped, the film stayed away without a word | Every download is asked for again, and a silent decoder is replaced. The still pictures show meanwhile |
 | Held sideways | Text lay on the house | Text on the left, house on the right |
 | Pictures | A phone loaded the pictures made for a desk | Smaller copies, about half the weight (`frontend/scripts/small-images.ts`) |
 | Forms | An iPhone zooms into fields with small type | All fields have type of 16 pixels |

@@ -134,6 +134,42 @@ test('the 3D view is made anew after the phone took its memory for another app',
   await expect(async () => expect((await view.screenshot()).equals(before)).toBe(true)).toPass({ timeout: 15_000 });
 });
 
+test('a decoder that falls silent is replaced', async ({ page }) => {
+  await page.addInitScript(() => {
+    const Original = window.VideoDecoder, pictures: number[] = [];
+    window.VideoDecoder = class extends Original {
+      constructor(init: VideoDecoderInit) {
+        const mine = pictures.push(0) - 1;
+        // The first one takes everything and answers nothing.
+        super({ ...init, output: (f) => { if (mine === 0) { f.close(); return; } pictures[mine]++; init.output(f); } });
+      }
+    };
+    Object.assign(window, { pictures });
+  });
+  await page.goto('/');
+  await stageReady(page);
+  const pictures = () => page.evaluate(() => (window as unknown as { pictures: number[] }).pictures);
+  await expect(async () => {
+    await page.evaluate(() => scrollBy(0, 90));
+    expect((await pictures())[1] ?? 0).toBeGreaterThan(5);
+  }).toPass();
+  expect(await pictures()).toHaveLength(2);
+});
+
+test.describe('on a bad connection', () => {
+  test.use({ expected: /Failed to load resource/ });
+  test('the film is asked for again when its list or a part does not arrive', async ({ page }) => {
+    let lists = 0, parts = 0;
+    await page.route('**/film/film.json*', (route) => (++lists === 1 ? route.abort() : route.continue()));
+    // The first download never ends, as when a phone leaves one network for another.
+    await page.route('**/film/tall-0.bin*', (route) => { if (++parts > 1) return route.continue(); });
+    await page.goto('/');
+    await stageReady(page);
+    await expect(async () => expect([lists, parts]).toEqual([2, 2])).toPass({ timeout: 25_000 });
+    await expect(page.locator('.stage')).not.toHaveAttribute('data-moving');
+  });
+});
+
 test('scrolling loads the film step by step', async ({ page }) => {
   const films: string[] = [];
   page.on('request', (r) => { const part = /film\/(\w+-\d)\.bin/.exec(r.url()); if (part) films.push(part[1]); });

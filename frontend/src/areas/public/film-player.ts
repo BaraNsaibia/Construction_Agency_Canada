@@ -27,6 +27,12 @@ const TOO_FAST = 4.5;
 const PIXELS = 5e6;
 /** Story position in the middle of each part, for fetching the nearest one first. The last is the floors. */
 const MIDDLE = [0.67, 1.67, 2.67, 4.67, 4.3];
+/** Milliseconds without a sign of life after which a download, or a decoder with a full desk, is started again. */
+const SILENCE = { download: 8000, decoder: 1200 };
+/** Milliseconds everything has to stand still before a large picture is handed to the graphics chip, which holds the rest up. */
+const QUIET = 150;
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+const late = (ms: number) => wait(ms).then(() => { throw new Error('no answer'); });
 const name = (p: Pick) => ('rest' in p ? `rest-${p.rest}` : 'floor' in p ? `floor-${p.floor}` : `${p.part}/${p.frame}`);
 
 const VERTEX = 'attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }';
@@ -68,17 +74,17 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
   }
   prepare();
 
-  const stills = new Map<string, WebGLTexture>(), asked = new Set<string>();
+  const stills = new Map<string, WebGLTexture>(), asked = new Set<string>(), urgent = new Set<string>();
   const frames = new Map<string, { texture: WebGLTexture; part: number; frame: number }>(), spare: WebGLTexture[] = [];
   let layout: Layout | null = null, reel: Reel | null = null, sheets: Promise<Record<Layout, Sheet>> | null = null, round = 0, stopped = false, ratio = 1;
-  let decoder: VideoDecoder | null = null, fed: { part: number; frame: number } | null = null, stamp = 0, place = 0, moved = false, supplying = false, broken = 0;
+  let decoder: VideoDecoder | null = null, fed: { part: number; frame: number } | null = null, stamp = 0, place = 0, moved = false, supplying = false, broken = 0, silent = 0, software = false, heard = 0, moving = 0;
   const flying = new Map<number, { part: number; frame: number }>();
   let aim = { part: -1, frame: 0, step: 1 };
 
   function load(source: TexImageSource | VideoFrame, texture: WebGLTexture) {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source as TexImageSource);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source as TexImageSource);
   }
   function texture() {
     const t = gl.createTexture();
@@ -93,22 +99,28 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
     asked.add(which);
     const mine = round;
     try {
-      const response = await fetchPicture(media(`film/${layout}-${which}.webp`));
-      if (!response.ok) throw new Error(response.statusText);
-      const picture = await createImageBitmap(await response.blob());
-      if (mine !== round || stopped) return;
+      const blob = await Promise.race([late(20_000), fetchPicture(media(`film/${layout}-${which}.webp`)).then((r) => { if (!r.ok) throw new Error(r.statusText); return r.blob(); })]);
+      const picture = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+      while (performance.now() - moving < QUIET && !urgent.has(which) && !stopped) await wait(50);
+      if (mine !== round || stopped) { picture.close(); return; }
       const t = texture();
       load(picture, t);
       picture.close();
       stills.set(which, t);
       changed();
-    } catch { if (mine === round) asked.delete(which); }
+    } catch {
+      // Whoever still wants the picture asks for it again.
+      await wait(3000);
+      if (mine === round && !stopped) { asked.delete(which); changed(); }
+    }
   }
 
-  /** Very slow or metered connections get the chapter pictures only. */
-  function wantsFilm() {
-    const link = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    return 'VideoDecoder' in window && !link?.saveData && !/2g/.test(link?.effectiveType ?? '');
+  /** Visitors who save data get the chapter pictures only. */
+  const wantsFilm = () => 'VideoDecoder' in window && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+  /** Did a picture come in at less than 50 kB a second? What the browser says of the connection also counts a server that had to wake up. */
+  function crawled(which: string) {
+    const known = performance.getEntriesByName(new URL(media(`film/${layout}-${which}.webp`), location.href).href).at(-1) as PerformanceResourceTiming | undefined;
+    return !!known?.transferSize && known.encodedBodySize / Math.max(1, known.responseEnd - known.responseStart) < 50;
   }
 
   const near = (part: number, frame: number) => (part !== aim.part ? 1e6 : (frame - aim.frame) * aim.step >= 0 ? Math.abs(frame - aim.frame) : 2 * Math.abs(frame - aim.frame) + 1);
@@ -116,6 +128,8 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
   function received(picture: VideoFrame) {
     const which = flying.get(picture.timestamp);
     flying.delete(picture.timestamp);
+    heard = performance.now();
+    silent = 0;
     if (which && !stopped && !frames.has(name(which))) {
       const wanted = near(which.part, which.frame);
       // On the way to the wanted picture, one that is further off than what is already here is not worth copying.
@@ -156,12 +170,19 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
         changed();
       },
     });
-    decoder.configure({ codec: 'vp09.00.50.08', codedWidth: reel.width, codedHeight: reel.height, optimizeForLatency: true });
+    decoder.configure({ codec: 'vp09.00.50.08', codedWidth: reel.width, codedHeight: reel.height, optimizeForLatency: true, hardwareAcceleration: software ? 'prefer-software' : 'no-preference' });
     return decoder;
   }
 
   /** Keep the decoder a few pictures ahead of the scroll, in the direction of travel. */
   function decode() {
+    // Some phones have decoders that fall silent without an error. A new one, in software, takes over.
+    if (decoder && flying.size >= IN_FLIGHT && performance.now() - heard > SILENCE.decoder) {
+      if (decoder.state !== 'closed') decoder.close();
+      decoder = null; fed = null; flying.clear();
+      software = true;
+      if (++silent > 2) { giveUp(); return; }
+    }
     const part = reel?.parts[aim.part];
     if (!part?.data || !part.ready || flying.size >= IN_FLIGHT) return;
     const last = part.ready - 1, way = Math.sign(aim.step) || 1, busy = new Set([...flying.values()].map(name));
@@ -175,6 +196,7 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
     if (next < 0) return;
     const key = next - (next % KEY), from = fed?.part === aim.part && fed.frame < next && fed.frame >= key ? fed.frame + 1 : key, machine = ready();
     if (!machine) return;
+    if (!flying.size) heard = performance.now();
     for (let frame = from; frame <= next; frame++) {
       const timestamp = (stamp += 1000);
       flying.set(timestamp, { part: aim.part, frame });
@@ -188,53 +210,73 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
     const mine = round, part = reel?.parts[index];
     if (!part) return;
     part.asked = true;
+    // A download can hang for good when a phone changes from one network to another.
+    const hung = new AbortController();
+    let sign = performance.now();
+    const watch = setInterval(() => { if (performance.now() - sign > SILENCE.download) hung.abort(); }, 1000);
     try {
-      const response = await fetch(media(`film/${layout}-${index}.bin`));
+      const response = await fetch(media(`film/${layout}-${index}.bin`), { signal: hung.signal });
       if (!response.ok || !response.body) throw new Error(response.statusText);
-      const last = part.sizes.length - 1, data = new Uint8Array(part.offsets[last] + part.sizes[last]), reader = response.body.getReader();
+      const last = part.sizes.length - 1, data = (part.data ??= new Uint8Array(part.offsets[last] + part.sizes[last])), reader = response.body.getReader();
       for (let got = 0; ;) {
         const { done, value } = await reader.read();
+        sign = performance.now();
         if (mine !== round || stopped) { void reader.cancel(); return; }
         if (done) { if (part.ready <= last) throw new Error('cut short'); break; }
         data.set(value, got);
         got += value.length;
-        part.data = data;
         while (part.ready <= last && part.offsets[part.ready] + part.sizes[part.ready] <= got) part.ready++;
         if (index === aim.part || part.ready > last) changed();
       }
-    } catch { Object.assign(part, { asked: false, ready: 0, data: undefined, again: performance.now() + 4000 }); }
+    } catch {
+      // The pictures that did arrive stay in use.
+      Object.assign(part, { asked: false, again: performance.now() + 4000 });
+      void wait(4100).then(() => { if (mine === round && !stopped) void supply(); });
+    } finally { clearInterval(watch); }
   }
 
-  /** Fetches one part after another, the nearest first. Only what comes next, until the visitor starts to scroll. */
-  async function supply() {
-    if (supplying) return;
+  /** Fetches one part after another, the nearest first. Only what comes next, until the visitor starts to scroll. `then` runs after the first. */
+  async function supply(then = () => {}) {
+    if (supplying) { then(); return; }
     supplying = true;
     for (;;) {
       const away = (i: number) => (MIDDLE[i] >= place ? MIDDLE[i] - place : 2.5 * (place - MIDDLE[i]));
       const next = (reel?.parts ?? []).map((part, i) => ({ part, i })).filter(({ part, i }) => !part.asked && part.again < performance.now() && (moved || away(i) < 1.8)).sort((a, b) => away(a.i) - away(b.i))[0];
       if (!next || stopped) break;
       await fetchPart(next.i);
+      then();
+      then = () => {};
     }
     supplying = false;
+    then();
+  }
+
+  /** Learns where the pictures of the film lie. False where this browser or connection has no use for them. */
+  async function findReel(gone: () => boolean) {
+    for (let tries = 0; wantsFilm() && tries < 6 && !gone(); tries++) {
+      try {
+        sheets ??= fetch(media('film/film.json')).then((r) => r.json() as Promise<Record<Layout, Sheet>>);
+        const { width, height, parts } = (await Promise.race([late(10_000), sheets]))[layout!];
+        if (gone() || !(await VideoDecoder.isConfigSupported({ codec: 'vp09.00.50.08', codedWidth: width, codedHeight: height })).supported || gone()) return false;
+        reel = { width, height, parts: parts.map((sizes) => { let sum = 0; return { sizes, offsets: sizes.map((s) => (sum += s) - s), ready: 0, again: 0 }; }) };
+        return true;
+      } catch { sheets = null; await wait(3000); }
+    }
+    return false;
   }
 
   async function open(chapter: number) {
     const mine = round, gone = () => mine !== round || stopped;
     place = chapter;
     // The list of pictures is small and travels beside the first picture.
-    if (wantsFilm()) sheets ??= fetch(media('film/film.json')).then((r) => r.json() as Promise<Record<Layout, Sheet>>);
-    sheets?.catch(() => { sheets = null; });
+    const found = findReel(gone);
     await fetchStill(`rest-${chapter}`);
-    if (gone()) return;
     const others = [chapter + 1, chapter - 1, chapter + 2, 0, 1, 2, 3, 4, 5].filter((c) => c >= 0 && c <= 5);
-    void (async () => { for (const c of others) if (!gone()) await fetchStill(`rest-${c}`); })();
-    if (!wantsFilm() || !sheets) return;
-    try {
-      const sheet = (await sheets)[layout!];
-      if (gone() || !(await VideoDecoder.isConfigSupported({ codec: 'vp09.00.50.08', codedWidth: sheet.width, codedHeight: sheet.height })).supported || gone()) return;
-      reel = { width: sheet.width, height: sheet.height, parts: sheet.parts.map((sizes) => { let sum = 0; return { sizes, offsets: sizes.map((s) => (sum += s) - s), ready: 0, again: 0 }; }) };
-    } catch { sheets = null; return; }
-    void supply();
+    const rest = async () => { for (const c of others) if (!gone()) await fetchStill(`rest-${c}`); };
+    // The first move matters most: its film comes before the pictures of later chapters.
+    if (crawled(`rest-${chapter}`)) void rest();
+    else if (await Promise.race([found, wait(1500)])) void supply(() => void rest());
+    else { void rest(); if (await found) void supply(); }
   }
 
   function forget() {
@@ -242,7 +284,7 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
     for (const t of stills.values()) gl.deleteTexture(t);
     for (const f of frames.values()) gl.deleteTexture(f.texture);
     for (const t of spare) gl.deleteTexture(t);
-    stills.clear(); frames.clear(); asked.clear(); flying.clear(); spare.length = 0;
+    stills.clear(); frames.clear(); asked.clear(); urgent.clear(); flying.clear(); spare.length = 0;
     if (decoder && decoder.state !== 'closed') decoder.close();
     decoder = null; reel = null; fed = null;
   }
@@ -267,13 +309,14 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
     },
     /** Tells where in the story the visitor is, so that what comes next is fetched next. */
     follow(position: number, scrolled: boolean) {
-      place = position; moved ||= scrolled;
+      place = position; moved ||= scrolled; moving = performance.now();
       if (reel) void supply();
     },
     /** Has this part of the film begun to arrive? */
     has: (part: number) => !!reel?.parts[part]?.ready,
     stillReady: (which: Pick) => stills.has(name(which)),
-    wantStill: (which: Pick) => { void fetchStill(name(which)); },
+    /** `now`: there is no film to show meanwhile. */
+    wantStill: (which: Pick, now = false) => { if (now) urgent.add(name(which)); void fetchStill(name(which)); },
     /** The picture closest to the wanted one. `step` is the number of pictures per sixtieth of a second, signed. */
     nearest(part: number, frame: number, step: number): { part: number; frame: number } | null {
       aim = { part, frame: Math.min(framesIn(part) - 1, Math.max(0, frame)), step: Math.abs(step) < 0.01 ? Math.sign(aim.step) || 1 : step };

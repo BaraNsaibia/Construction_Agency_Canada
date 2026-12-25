@@ -94,7 +94,7 @@ export function startStage({ stage, canvas, labels, story, header, onFallback }:
       dissolved = 1;
       return { base: film, over: sharp ? rest : null, mix: settled, state: stateAt(positionOf(film.part, film.frame)) };
     }
-    if (!player.stillReady(rest)) { player.wantStill(rest); rest = { rest: chapter }; }
+    if (!player.stillReady(rest)) { player.wantStill(rest, true); rest = { rest: chapter }; if (!player.stillReady(rest)) player.wantStill(rest, true); }
     if (!player.stillReady(rest)) return null;
     if (!same(rest, still)) { earlier = still; still = rest; dissolved = earlier && !calm.matches && player.stillReady(earlier) ? 0 : 1; }
     dissolved = Math.min(1, dissolved + dt / DISSOLVE);
