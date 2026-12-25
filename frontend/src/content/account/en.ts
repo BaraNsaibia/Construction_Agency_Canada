@@ -16,6 +16,7 @@ export const en: AccountText = {
     devices: 'Where you are signed in', devicesText: 'End any session you do not recognize, then change your password.', thisDevice: 'This device', unknownDevice: 'Unknown device', lastSeen: 'Last used', end: 'End session', endLabel: (device) => `End session: ${device}`,
   },
   errors: {
+    NO_EMAIL: 'This demonstration sends no emails, so this does not work here. Please use one of the demonstration accounts.',
     WRONG_CREDENTIALS: 'The email address or password is not correct.', EMAIL_NOT_VERIFIED: 'Confirm your email address first. Use the link in the latest message we sent you.', ACCOUNT_CLOSED: 'This account has been deactivated. Please contact us.',
     LINK_INVALID: 'This link has expired or was already used. Ask for a new one.', WRONG_PASSWORD: 'This is not the password chosen for this account.', VALIDATION_FAILED: 'Please correct the marked fields.',
     UNREACHABLE: 'We cannot reach our server right now. Please try again in a moment.', OTHER: 'Something went wrong on our side. Nothing was saved. Please try again.',

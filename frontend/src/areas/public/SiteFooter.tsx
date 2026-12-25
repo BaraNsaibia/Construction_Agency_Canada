@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Logo } from '../../components/Logo.tsx';
+import { NoEmail } from '../../components/NoEmail.tsx';
 import { useSite } from '../../content/live-site.ts';
 import { useSignedIn } from '../../api/signed-in.ts';
 import { useLocale } from '../../i18n/index.tsx';
@@ -32,7 +33,7 @@ export function SiteFooter() {
           </> : <li><Link className={item} to={section('request')}>{t.nav.quote}</Link></li>}
         </Group>
         <div className="rule flex flex-wrap gap-x-8 gap-y-2 pt-5 text-base sm:col-span-full sm:justify-end">
-          {company?.is_demonstration && <p className="w-full sm:mr-auto sm:w-auto">{t.sample.site}</p>}
+          {company?.is_demonstration && <div className="w-full sm:mr-auto sm:w-auto"><p>{t.sample.site}</p><NoEmail /></div>}
           <Link className="text-link" to={to('privacy')}>{t.footer.privacy}</Link>
           <Link className="text-link" to={to('legal')}>{t.footer.terms}</Link>
         </div>

@@ -201,7 +201,7 @@ async def main() -> int:
         return 1
     if await fill(email, admin_password, demo_password):
         print(
-            f"Done. Administrator: {email}. Others: manager@, site@ and client@corbel.example. Passwords are in your .env file."
+            f"Done. Administrator: {email}. Others: manager@, site@ and client@corbel.example. Passwords: the SEED_ settings."
         )
     else:
         print("This database already has records. Nothing was changed.")

@@ -5,6 +5,7 @@ import { api, type Schemas } from '../../api/client.ts';
 import { useLive } from '../../api/live.ts';
 import { forgetSignIn } from '../../api/signed-in.ts';
 import { Logo } from '../../components/Logo.tsx';
+import { NoEmail } from '../../components/NoEmail.tsx';
 import { Sheet } from '../../components/Sheet.tsx';
 import { translatePath, type PageKey } from '../../i18n/paths.ts';
 import { Elsewhere, Session } from '../account/Session.tsx';
@@ -81,7 +82,7 @@ function Frame() {
         <main ref={main} id="content" tabIndex={-1} className="office-main">
           {signOut.isError && <p role="alert" className="form-message mb-4" data-bad>{errorText(texts, signOut.error)}</p>}
           {allowed ? <Outlet /> : <><Head title={t.common.forbiddenTitle} /><p>{t.common.forbidden}</p></>}
-          {me.is_demonstration && <p className="quiet small mt-12">{t.common.demonstration}</p>}
+          {me.is_demonstration && <div className="quiet small mt-12"><p>{t.common.demonstration}</p><NoEmail /></div>}
         </main>
         {manager && <AssistantColumn column={assistant} />}
       </div>

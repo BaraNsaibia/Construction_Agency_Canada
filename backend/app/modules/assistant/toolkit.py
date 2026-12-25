@@ -6,7 +6,6 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Literal
 
-from anthropic import transform_schema
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -75,6 +74,8 @@ class Tool:
 
     def definition(self) -> dict[str, Any]:
         """Inputs are short, so the API may check each one before it reaches us. We validate them again anyway."""
+        from anthropic import transform_schema
+
         return {"name": self.name, "description": self.description, "input_schema": transform_schema(self.input)}
 
 

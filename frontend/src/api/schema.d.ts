@@ -6213,6 +6213,8 @@ export interface components {
             services: components["schemas"]["PublicService"][];
             /** Projects */
             projects: components["schemas"]["PublicProject"][];
+            /** Sends Email */
+            sends_email: boolean;
         };
         /** SocialLink */
         SocialLink: {

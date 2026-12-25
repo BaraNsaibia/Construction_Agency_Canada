@@ -167,6 +167,8 @@ class Site(BaseModel):
     hours: list[OpenHours]
     services: list[PublicService]
     projects: list[PublicProject]
+    # A demonstration without a mail service says so on its pages.
+    sends_email: bool
 
 
 class PublishingInput(Input):

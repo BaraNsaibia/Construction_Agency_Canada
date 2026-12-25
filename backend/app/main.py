@@ -2,6 +2,7 @@
 
 import asyncio
 import contextlib
+import importlib
 import logging
 from collections.abc import AsyncIterator
 
@@ -13,6 +14,7 @@ from app.core.config import get_settings
 from app.core.db import Db
 from app.core.guard import RequestGuard
 from app.modules.analytics.router import router as analytics
+from app.modules.assistant.claude import configured
 from app.modules.assistant.router import router as assistant
 from app.modules.audit.router import router as activity
 from app.modules.auth.router import router as auth
@@ -42,6 +44,9 @@ DOCS = "/api/docs"
 @contextlib.asynccontextmanager
 async def running(_: FastAPI) -> AsyncIterator[None]:
     listening = asyncio.create_task(hub.listen())
+    if configured():
+        # Now, so that the first question does not wait for it.
+        await asyncio.to_thread(importlib.import_module, "anthropic")
     yield
     listening.cancel()
 
@@ -49,7 +54,7 @@ async def running(_: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     settings = get_settings()
-    documented = settings.app_env != "production"
+    documented = not settings.is_online
     app = FastAPI(
         title="Corbel API",
         version="1",

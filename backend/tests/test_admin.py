@@ -92,9 +92,48 @@ def test_production_refuses_unsafe_settings() -> None:
         {"public_url": "http://a.ca"},
         {"app_origins": ["http://localhost:5173"]},
         {"mail_from": "no-reply@corbel.example"},
+        {"smtp_host": ""},
     ):
         with pytest.raises(ValidationError, match="unsafe production settings"):
             Settings(**(safe | unsafe))
+
+
+def test_a_demonstration_is_as_careful_as_production_but_needs_no_mail_service() -> None:
+    shown = {
+        "app_env": "demonstration", "database_url": "postgresql+psycopg://x", "app_origins": ["https://a.ca"],
+        "public_url": "https://a.ca", "cookie_secure": True, "smtp_host": "", "mail_from": "",
+    }  # fmt: skip
+    settings = Settings(**shown)
+    assert settings.is_online and not settings.sends_email
+    for unsafe in (
+        {"cookie_secure": False},
+        {"public_url": "http://a.ca"},
+        {"smtp_host": "mail.a.ca", "smtp_tls": "none"},
+    ):
+        with pytest.raises(ValidationError, match="unsafe demonstration settings"):
+            Settings(**(shown | unsafe))
+    with pytest.raises(ValidationError, match="SMTP_HOST is missing"):
+        Settings(**(shown | {"app_env": "development"}))
+
+
+def test_without_a_mail_service_nothing_pretends_to_send(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.core.config import get_settings
+    from app.worker.mailer import send_email
+
+    monkeypatch.setattr(get_settings(), "smtp_host", "")
+    visitor, admin = world.visitor(), world.person("ADMIN").signed_in()
+    known = world.sql("SELECT count(*) FROM users")
+    new = {"full_name": "New Person", "email": "nobody.here@corbel.example"}
+    for refused in (
+        visitor.post("/auth/register", new | {"password": PASSWORD, "language": "en"}),
+        visitor.post("/auth/forgot-password", {"email": new["email"]}),
+        admin.post("/users", new | {"role": "EMPLOYEE", "job_title": "Carpenter", "language": "en"}),
+    ):
+        assert (refused.status_code, error(refused)) == (503, "NO_EMAIL")
+    assert world.sql("SELECT count(*) FROM users") == known
+    assert visitor.get("/public/site").json()["sends_email"] is False
+    # A notice in the account still arrives. Only its email is left out, and the job does not fail for it.
+    world.loop.run_until_complete(send_email("a@corbel.example", "Subject", "Text"))
 
 
 def test_the_first_administrator_of_a_new_installation(

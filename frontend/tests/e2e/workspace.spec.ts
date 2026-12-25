@@ -201,7 +201,7 @@ test.use({ expected: /the server responded with a status of 422/ });
 test('a new installation says what is missing, and what is entered is confirmed in plain sight', async ({ page }) => {
   await office(page);
   // The database of these tests is full. An empty one answers like this.
-  await page.route('**/api/v1/public/site', (route) => route.fulfill({ json: { company: null, services: [], hours: [], projects: [] } }));
+  await page.route('**/api/v1/public/site', (route) => route.fulfill({ json: { company: null, services: [], hours: [], projects: [], sends_email: true } }));
   await page.route('**/api/v1/company', (route) => (route.request().method() === 'GET' ? route.fulfill({ json: null }) : route.continue()));
   await page.goto('/workspace');
   const steps = page.getByRole('region', { name: 'Before you open' }).or(page.locator('section', { hasText: 'Before you open' }));

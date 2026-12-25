@@ -2,6 +2,11 @@
 # Caddy gets and renews the certificate for SITE_ADDRESS by itself.
 {
 	admin off
+	servers {
+		# Who is believed about where a visitor comes from. This server faces the internet itself, so nobody else is.
+		trusted_proxies static {$TRUSTED_PROXIES:127.0.0.1/32}
+		client_ip_headers {$CLIENT_IP_HEADER:X-Forwarded-For}
+	}
 }
 
 {$SITE_ADDRESS} {
@@ -12,14 +17,15 @@
 		request_body {
 			max_size 101MB
 		}
-		reverse_proxy api-inside:8000 {
+		reverse_proxy {$API_ADDRESS:api-inside:8000} {
+			header_up X-Forwarded-For {client_ip}
 			# Live updates and answers of the assistant must not wait in a buffer.
 			flush_interval -1
 		}
 	}
 
 	handle {
-		root * /srv
+		root * {$SITE_ROOT:/srv}
 
 		header {
 			# The browser tests run under this same policy: vite.config.ts reads it from this line.

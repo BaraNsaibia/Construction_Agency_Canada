@@ -10,6 +10,7 @@ export const fr: Dictionary = {
     contact: 'Coordonnées fictives.',
     site: 'Site en préparation. L’entreprise, les projets, les chiffres et les coordonnées sont fictifs.',
     model: 'Maquette de démonstration',
+    noEmail: 'Cette démonstration n’envoie aucun courriel.',
   },
   home: { title: 'Fidèle au plan.', text: 'Nous concevons, construisons et entretenons des maisons. Faites défiler la page pour en voir une prendre forme.', request: 'Parlez-nous de votre maison', projects: 'Voir nos projets', scene: 'Maquette 3D d’une maison blanche avec un garage en bois. Au défilement, elle devient un dessin au trait, puis une charpente, puis des étages séparés. Une maison au bord d’un lac suit, d’abord de jour, puis éclairée de nuit.' },
   about: { title: 'Tout part d’un trait.', text: 'Architectes, ingénieurs et chefs de chantier règlent ensemble chaque dimension avant le premier coup de pelle.' },

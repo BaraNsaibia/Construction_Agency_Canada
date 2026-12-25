@@ -10,6 +10,7 @@ export const en: Dictionary = {
     contact: 'Sample contact details.',
     site: 'Preview site. The company, projects, figures and contact details are samples.',
     model: 'Demonstration model',
+    noEmail: 'This demonstration sends no emails.',
   },
   home: { title: 'Built to the drawing.', text: 'We design, build and look after houses. Scroll to watch one come together.', request: 'Tell us about your house', projects: 'Explore our projects', scene: 'Three-dimensional model of a white house with a wooden garage. As you scroll it becomes a line drawing, then a timber frame, then separated floors. A house by a lake follows, first by day and then lit at night.' },
   about: { title: 'It starts as a line.', text: 'Architects, engineers and site managers settle every dimension together before anyone starts digging.' },

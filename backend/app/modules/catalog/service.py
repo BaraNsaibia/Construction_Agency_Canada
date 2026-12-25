@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.changes import expect
 from app.core.clock import now
+from app.core.config import get_settings
 from app.core.db import fetch_page
 from app.core.errors import AppError, not_found
 from app.core.paging import Page, PageQuery, like, ordered
@@ -193,6 +194,7 @@ async def site(db: AsyncSession) -> Site:
     )
     details = await db.scalar(select(CompanySettings))
     return Site(
+        sends_email=get_settings().sends_email,
         hours=[OpenHours.model_validate(h, from_attributes=True) for h in hours],
         company=details and CompanyFacts.model_validate(details, from_attributes=True),
         services=[PublicService.model_validate(s, from_attributes=True) for s in services],

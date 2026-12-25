@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { Link } from 'react-router';
 import { ApiError, api, type Schemas } from '../../../api/client.ts';
 import { useSignedIn } from '../../../api/signed-in.ts';
+import { NoEmail } from '../../../components/NoEmail.tsx';
 import { useSite } from '../../../content/live-site.ts';
 import { useLocale } from '../../../i18n/index.tsx';
 import { useForm, type Values } from '../../account/use-form.ts';
@@ -114,6 +115,7 @@ export function Request({ service, onService }: { service: string; onService: (c
           <h2 className="title-3">{t.nav.contact}</h2>
           <dl className="mt-6">{details.map(([name, value]) => <div key={name} className="rule grid grid-cols-[7.5rem_1fr] gap-4 py-3"><dt className="font-semibold">{name}</dt><dd>{value}</dd></div>)}</dl>
           {company?.is_demonstration && <p className="sample mt-2">{t.sample.contact}</p>}
+          <NoEmail className="sample mt-2" />
           {company?.latitude && company.longitude && <div className="mt-6"><MapBox lat={Number(company.latitude)} lon={Number(company.longitude)} /></div>}
         </div>
       </div>

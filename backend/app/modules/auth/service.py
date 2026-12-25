@@ -17,6 +17,7 @@ from app.modules.auth.actor import Actor, session_length
 from app.modules.auth.models import UserSession
 from app.modules.auth.schemas import LinkPasswordInput, LoginInput, Me, ProfileInput, RegisterInput, SessionOut
 from app.modules.users.models import Client, Employee, Role, User
+from app.worker.mailer import require_email
 from app.worker.queue import enqueue
 from app.worker.tasks import account_email
 
@@ -52,6 +53,7 @@ async def role_id(db: AsyncSession, code: str) -> int:
 
 async def register(db: AsyncSession, data: RegisterInput, origin: Origin) -> None:
     """The caller learns nothing about whether the address was known. The email says what happened."""
+    require_email()
     check_password_rules(data.password, data.email)
     await limit("register-ip", origin.ip, 20, HOUR)
     await limit("register-email", data.email, 5, HOUR)
@@ -169,6 +171,7 @@ async def verify_email(db: AsyncSession, data: LinkPasswordInput, origin: Origin
 
 
 async def forgot_password(db: AsyncSession, email: str, origin: Origin) -> None:
+    require_email()
     await limit("forgot-ip", origin.ip, 20, HOUR)
     await limit("forgot-email", email, 5, HOUR)
     user = await db.scalar(select(User).where(User.email == email, User.is_active))

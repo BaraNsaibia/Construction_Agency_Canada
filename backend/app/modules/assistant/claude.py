@@ -1,15 +1,21 @@
-"""The only place that talks to Claude. Everything else works with plain messages."""
+"""The only place that talks to Claude. Everything else works with plain messages.
+
+Its library takes as long to load as the rest of the API together, so an installation without a key never loads it.
+"""
+
+from __future__ import annotations
 
 import logging
 from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import Any
-
-import anthropic
+from typing import TYPE_CHECKING, Any
 
 from app.core.config import get_settings
 from app.modules.assistant.models import AiMessage
+
+if TYPE_CHECKING:
+    import anthropic
 
 log = logging.getLogger("corbel.assistant")
 MAX_TOKENS = 16_000
@@ -52,6 +58,8 @@ def configured() -> bool:
 
 @lru_cache
 def client() -> anthropic.AsyncAnthropic:
+    import anthropic
+
     return anthropic.AsyncAnthropic(api_key=get_settings().anthropic_api_key, timeout=120, max_retries=2)
 
 
@@ -75,6 +83,8 @@ def _spent(usage: Any) -> dict[str, int]:
 async def ask(
     system: str, tools: list[dict[str, Any]], messages: list[dict[str, Any]], on_text: Callable[[str], Awaitable[None]]
 ) -> Reply:
+    import anthropic
+
     settings = get_settings()
     try:
         async with client().beta.messages.stream(

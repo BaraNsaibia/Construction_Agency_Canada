@@ -7,6 +7,7 @@ Construction management platform: public website, client portal, staff workspace
 | This page | Running it on your computer |
 | [Administrator guide](docs/10-administrator-guide.md) | The first day and daily work in the office |
 | [Deployment](docs/09-deployment.md) | Putting it on a server, backups, updates |
+| [Demonstration on Render](docs/12-render.md) | Showing it to somebody online, free of charge |
 | [Testing](docs/08-testing.md) | What is tested, the evidence for each requirement, what is not tested |
 | [API](docs/11-api.md) and its [reference](docs/api-reference.md) | Connecting other software |
 | [Architecture](docs/02-architecture.md), [database](docs/03-database.md), [design](docs/04-ui-ux-direction.md), [assistants](docs/05-ai-agents.md), [3D and BIM](docs/06-3d-bim-strategy.md) | How it is made and why |
@@ -19,6 +20,7 @@ Construction management platform: public website, client portal, staff workspace
 | `infra/` | Web server, database account, backup and restore, settings for production |
 | `compose.yaml` | Development services |
 | `compose.test.yaml` | Throwaway services for automated tests |
+| `render.yaml` | The demonstration on Render. See [Demonstration on Render](docs/12-render.md) |
 | `compose.production.yaml` | Production services. See [Deployment](docs/09-deployment.md) |
 | `prototypes/` | The first draft of the home page, kept for reference |
 

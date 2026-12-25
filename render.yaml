@@ -1,0 +1,36 @@
+# The demonstration on Render, free of charge: docs/12-render.md
+# In Render: New > Blueprint > this repository > Apply. The passwords of the accounts are then under Environment.
+services:
+  - type: web
+    name: construction-agency-canada-app
+    runtime: docker
+    plan: free
+    region: ohio
+    dockerfilePath: ./infra/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: OWNER_DATABASE_URL
+        fromDatabase: { name: construction-agency-canada-db, property: connectionString }
+      # Render makes these up once and keeps them.
+      - key: APP_DATABASE_PASSWORD
+        generateValue: true
+      - key: SEED_ADMIN_PASSWORD
+        generateValue: true
+      - key: SEED_CLIENT_PASSWORD
+        generateValue: true
+      - key: SEED_ADMIN_EMAIL
+        value: admin@corbel.example
+      # The older static site may pass /api on to this service.
+      - key: OTHER_SITES
+        value: https://construction-agency-canada.onrender.com
+
+databases:
+  - name: construction-agency-canada-db
+    plan: free
+    region: ohio
+    databaseName: corbel
+    user: corbel_owner
+    postgresMajorVersion: "18"
+    # Only services of this account reach it, never the internet.
+    ipAllowList: []

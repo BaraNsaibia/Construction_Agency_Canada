@@ -5,6 +5,7 @@ import { api } from '../../api/client.ts';
 import { useLive } from '../../api/live.ts';
 import { forgetSignIn } from '../../api/signed-in.ts';
 import { Logo } from '../../components/Logo.tsx';
+import { NoEmail } from '../../components/NoEmail.tsx';
 import { Sheet } from '../../components/Sheet.tsx';
 import { translatePath, type PageKey } from '../../i18n/paths.ts';
 import { Elsewhere, Session } from '../account/Session.tsx';
@@ -58,7 +59,7 @@ function ClientFrame({ name, demonstration }: { name: string; demonstration: boo
         <aside className="max-lg:hidden"><p className="mb-5 font-semibold">{name}</p><Nav /></aside>
         <main ref={main} id="content" tabIndex={-1} className="min-w-0 outline-none">
           {signOut.isError && <p role="alert" className="form-message mb-6" data-bad>{errorText(texts, signOut.error)}</p>}
-          {demonstration && <p className="mb-6 text-base">{t.common.demonstration}</p>}
+          {demonstration && <div className="mb-6 text-base"><p>{t.common.demonstration}</p><NoEmail /></div>}
           <Outlet />
         </main>
       </div>

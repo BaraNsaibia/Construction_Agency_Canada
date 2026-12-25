@@ -16,6 +16,7 @@ export const fr: AccountText = {
     devices: 'Appareils connectés', devicesText: 'Mettez fin à toute session que vous ne reconnaissez pas, puis changez votre mot de passe.', thisDevice: 'Cet appareil', unknownDevice: 'Appareil inconnu', lastSeen: 'Dernière utilisation', end: 'Mettre fin', endLabel: (device) => `Mettre fin à la session : ${device}`,
   },
   errors: {
+    NO_EMAIL: 'Cette démonstration n’envoie aucun courriel : cette action n’y fonctionne donc pas. Utilisez l’un des comptes de démonstration.',
     WRONG_CREDENTIALS: 'L’adresse courriel ou le mot de passe est incorrect.', EMAIL_NOT_VERIFIED: 'Confirmez d’abord votre adresse courriel avec le lien de notre dernier message.', ACCOUNT_CLOSED: 'Ce compte a été désactivé. Veuillez communiquer avec nous.',
     LINK_INVALID: 'Ce lien est expiré ou a déjà servi. Demandez-en un nouveau.', WRONG_PASSWORD: 'Ce n’est pas le mot de passe choisi pour ce compte.', VALIDATION_FAILED: 'Veuillez corriger les champs indiqués.',
     UNREACHABLE: 'Notre serveur ne répond pas pour le moment. Réessayez dans un instant.', OTHER: 'Un problème est survenu de notre côté. Rien n’a été enregistré. Veuillez réessayer.',

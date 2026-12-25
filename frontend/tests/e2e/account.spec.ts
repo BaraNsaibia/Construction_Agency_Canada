@@ -40,6 +40,18 @@ test('an administrator arrives in the workspace, also in French', async ({ page 
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr-CA');
 });
 
+test('a demonstration without a mail service offers no form that needs an email', async ({ page }) => {
+  await page.route('**/api/v1/public/site', async (route) => { const answer = await route.fetch(); await route.fulfill({ json: { ...await answer.json(), sends_email: false } }); });
+  for (const [address, sentence, back] of [['/register', 'This demonstration sends no emails', 'Sign in'], ['/fr/mot-de-passe-oublie', 'Cette démonstration n’envoie aucun courriel', 'Se connecter']]) {
+    await page.goto(address);
+    await expect(page.getByRole('main').getByText(sentence)).toBeVisible();
+    await expect(page.getByRole('main').getByRole('textbox')).toHaveCount(0);
+    await accessible(page);
+    await page.getByRole('main').getByRole('link', { name: back }).click();
+    await expect(page.getByRole('main').getByRole('textbox').first()).toBeVisible();
+  }
+});
+
 test('details, password and other devices', async ({ page, browser }) => {
   const email = fresh('devices');
   await page.request.post('/api/v1/auth/register', { headers: { 'X-Corbel-Request': '1', Origin: 'http://localhost:4173' }, data: { full_name: 'Theo Lam', email, password: PASSWORD } });

@@ -1,0 +1,15 @@
+*
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!frontend/public
+!frontend/src
+!backend/requirements.lock
+!backend/alembic.ini
+!backend/migrations
+!backend/app
+!infra/web/Caddyfile
+!infra/render/start.py
+**/__pycache__/

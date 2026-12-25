@@ -52,7 +52,7 @@ export function RegisterPage() {
     { ...f.newPassword, label: all.labels.password },
   ];
   return (
-    <AuthLayout title={t.title} text={t.text}>
+    <AuthLayout title={t.title} text={t.text} needsEmail>
       <AccountForm fields={fields} submit={t.submit} send={async ({ phone, ...values }) => {
         await api('POST', '/auth/register', { ...values, phone: phone || null, language: lang });
         setSent(true);
@@ -87,7 +87,7 @@ export function ForgotPage() {
   const t = useAccountText().forgot, f = useFields(), [sent, setSent] = useState(false);
   if (sent) return <AuthLayout key="sent" title={t.sentTitle} text={t.sent}><Go page="login">{t.back}</Go></AuthLayout>;
   return (
-    <AuthLayout title={t.title} text={t.text}>
+    <AuthLayout title={t.title} text={t.text} needsEmail>
       <AccountForm fields={[f.email]} submit={t.submit} send={async (values) => { await api('POST', '/auth/forgot-password', values); setSent(true); }} />
       <Aside><Go page="login">{t.back}</Go></Aside>
     </AuthLayout>

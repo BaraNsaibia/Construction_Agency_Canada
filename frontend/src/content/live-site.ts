@@ -54,6 +54,6 @@ export function useSite() {
     }
     const hours = spans.map((s) => ({ days: s.from === s.to ? day(s.from) : t.contact.daySpan(day(s.from), day(s.to)), hours: s.hours }));
     const name = site?.company?.name ?? COMPANY.name;
-    return { failed, loaded: site !== null, hours, company: site?.company ?? null, name, /** The texts are written with the working name. */ named: (text: string) => text.replaceAll(COMPANY.name, name), services, projects: projects ?? null, serviceName: (code: string) => services.find((s) => s.code === code)?.name ?? t.services.items[code as ServiceId]?.name ?? code };
+    return { failed, loaded: site !== null, sendsEmail: site?.sends_email ?? true, hours, company: site?.company ?? null, name, /** The texts are written with the working name. */ named: (text: string) => text.replaceAll(COMPANY.name, name), services, projects: projects ?? null, serviceName: (code: string) => services.find((s) => s.code === code)?.name ?? t.services.items[code as ServiceId]?.name ?? code };
   }, [site, failed, lang, t]);
 }

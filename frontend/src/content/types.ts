@@ -15,7 +15,7 @@ export interface Dictionary {
   meta: { title: string; description: string };
   skip: string;
   nav: { home: string; about: string; structure: string; services: string; projects: string; building: string; contact: string; login: string; account: string; quote: string; menu: string; close: string; main: string; switchTo: string; switchLabel: string };
-  sample: { figures: string; projects: string; contact: string; site: string; model: string };
+  sample: { figures: string; projects: string; contact: string; site: string; model: string; noEmail: string };
   home: { title: string; text: string; request: string; projects: string; scene: string };
   about: { title: string; text: string };
   company: {

@@ -13,6 +13,7 @@ from app.modules.auth.service import end_sessions, role_id
 from app.modules.auth.tokens import cancel
 from app.modules.users.models import Employee, Role, User
 from app.modules.users.schemas import StaffInput, StaffRole, UserFilter, UserOut
+from app.worker.mailer import require_email
 from app.worker.queue import enqueue
 from app.worker.tasks import account_email
 
@@ -45,6 +46,7 @@ async def list_users(db: AsyncSession, where: UserFilter, paging: PageQuery) -> 
 async def invite(db: AsyncSession, actor: Actor | None, data: StaffInput) -> UserOut:
     """Nobody but the employee ever knows the password: they choose it through an emailed link. Without an actor the
     invitation comes from the server itself: app/first_admin.py."""
+    require_email()
     user = User(
         email=data.email, full_name=data.full_name, language=data.language, role_id=await role_id(db, data.role)
     )

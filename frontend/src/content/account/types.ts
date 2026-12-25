@@ -16,6 +16,6 @@ export interface AccountText {
     password: string; savePassword: string; passwordSaved: string;
     devices: string; devicesText: string; thisDevice: string; unknownDevice: string; lastSeen: string; end: string; endLabel: (device: string) => string;
   };
-  errors: Record<'WRONG_CREDENTIALS' | 'EMAIL_NOT_VERIFIED' | 'ACCOUNT_CLOSED' | 'LINK_INVALID' | 'WRONG_PASSWORD' | 'VALIDATION_FAILED' | 'UNREACHABLE' | 'SLOT_TAKEN' | 'REQUEST_DECIDED' | 'CONVERSATION_CLOSED' | 'APPOINTMENT_FIXED' | 'FILE_TYPE_REFUSED' | 'FILE_TOO_LARGE' | 'TOO_MANY_FILES' | 'NOT_RATEABLE_YET' | 'NOT_FOUND' | 'OTHER', string> & { TOO_MANY_ATTEMPTS: (minutes: number) => string };
+  errors: Record<'NO_EMAIL' | 'WRONG_CREDENTIALS' | 'EMAIL_NOT_VERIFIED' | 'ACCOUNT_CLOSED' | 'LINK_INVALID' | 'WRONG_PASSWORD' | 'VALIDATION_FAILED' | 'UNREACHABLE' | 'SLOT_TAKEN' | 'REQUEST_DECIDED' | 'CONVERSATION_CLOSED' | 'APPOINTMENT_FIXED' | 'FILE_TYPE_REFUSED' | 'FILE_TOO_LARGE' | 'TOO_MANY_FILES' | 'NOT_RATEABLE_YET' | 'NOT_FOUND' | 'OTHER', string> & { TOO_MANY_ATTEMPTS: (minutes: number) => string };
   fields: Record<'missing' | 'in_the_past' | 'email' | 'phone' | 'password_too_short' | 'password_too_long' | 'password_too_common' | 'password_contains_email' | 'wrong_password' | 'invalid', string>;
 }
