@@ -17,7 +17,6 @@ x-backend: &backend
     SMTP_TLS: none
     MAIL_FROM: Corbel <no-reply@corbel.example>
   read_only: true
-  volumes: ["files:/data"]
   tmpfs: [/tmp]
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
@@ -56,14 +55,6 @@ services:
     <<: *backend
     command: [uvicorn, app.main:create_app, --factory, --host, 0.0.0.0, --port, "8000", --no-server-header, --timeout-graceful-shutdown, "3"]
     ports: ["127.0.0.1:8000:8000"]
-    environment:
-      <<: *backend-env
-      # Only the API talks to Claude. Without a key the assistants say that they are not set up.
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      ASSISTANT_MODEL: ${ASSISTANT_MODEL:-claude-opus-5-6}
-      ASSISTANT_EFFORT: ${ASSISTANT_EFFORT:-medium}
-      ASSISTANT_DAILY_TOKENS: ${ASSISTANT_DAILY_TOKENS:-500000}
-      ASSISTANT_DAILY_TOKENS_ALL: ${ASSISTANT_DAILY_TOKENS_ALL:-5000000}
     depends_on: { migrate: { condition: service_completed_successfully } }
     healthcheck: &api-health
       test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
@@ -87,9 +78,7 @@ services:
       <<: *backend-env
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
-      SEED_CLIENT_PASSWORD: ${SEED_CLIENT_PASSWORD:-}
     depends_on: { migrate: { condition: service_completed_successfully } }
 
 volumes:
   db-data:
-  files:

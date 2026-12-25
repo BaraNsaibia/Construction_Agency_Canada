@@ -103,8 +103,7 @@
    "category": "house",
    "status": "IN_PROGRESS",
    "start": "2026-03-02",
-   "end": "2027-04-23",
-   "progress": 60
+   "end": "2027-04-23"
   },
   {
    "slug": "lakeside",
@@ -116,7 +115,14 @@
    "status": "COMPLETED",
    "start": "2024-04-08",
    "end": "2025-06-13",
-   "progress": 100
+   "rating": {
+    "client": "Julien Caron",
+    "email": "julien@corbel.example",
+    "shown": "Julien C.",
+    "stars": 5,
+    "language": "fr",
+    "comment": "Le chantier est resté propre et nous savions chaque semaine où en étaient les travaux. Le salon ouvert sur le lac est encore plus beau que sur les plans."
+   }
   },
   {
    "slug": "fieldstone",
@@ -128,7 +134,14 @@
    "status": "COMPLETED",
    "start": "2023-09-11",
    "end": "2025-02-28",
-   "progress": 100
+   "rating": {
+    "client": "Marc-André Gagnon",
+    "email": "marc-andre@corbel.example",
+    "shown": "Marc-André G.",
+    "stars": 5,
+    "language": "fr",
+    "comment": "Ils ont réparé les murs de pierre sans rien leur enlever de leur caractère. L’agrandissement est lumineux, et la maison est enfin chaude en hiver."
+   }
   },
   {
    "slug": "maple-row",
@@ -140,7 +153,14 @@
    "status": "COMPLETED",
    "start": "2023-04-03",
    "end": "2024-08-23",
-   "progress": 100
+   "rating": {
+    "client": "Priya Nair",
+    "email": "priya@corbel.example",
+    "shown": "Priya N.",
+    "stars": 4,
+    "language": "en",
+    "comment": "The houses were ready a month later than planned, but we were told early and we knew why. The work itself is excellent."
+   }
   },
   {
    "slug": "orchard",
@@ -152,7 +172,14 @@
    "status": "COMPLETED",
    "start": "2024-09-09",
    "end": "2025-08-29",
-   "progress": 100
+   "rating": {
+    "client": "Helen Whitmore",
+    "email": "helen@corbel.example",
+    "shown": "Helen W.",
+    "stars": 5,
+    "language": "en",
+    "comment": "We wanted everything on one floor for later in life. They listened, and the kitchen looks straight out at the apple trees."
+   }
   },
   {
    "slug": "summit",
@@ -163,520 +190,7 @@
    "category": "cottage",
    "status": "IN_PROGRESS",
    "start": "2026-04-13",
-   "end": "2027-05-28",
-   "progress": 55
-  }
- ],
- "hillcrest": [
-  {
-   "key": "F-HOUSE",
-   "category": "foundation",
-   "level": -1
-  },
-  {
-   "key": "F-HALL",
-   "category": "foundation",
-   "level": -1
-  },
-  {
-   "key": "F-GARAGE",
-   "category": "foundation",
-   "level": -1
-  },
-  {
-   "key": "PLINTH",
-   "category": "walls",
-   "level": 0
-  },
-  {
-   "key": "J-HOUSE-0",
-   "category": "slab",
-   "level": 0
-  },
-  {
-   "key": "FR-HOUSE-0-FRONT",
-   "category": "structure",
-   "level": 0
-  },
-  {
-   "key": "W-HOUSE-0-FRONT",
-   "category": "walls",
-   "level": 0
-  },
-  {
-   "key": "G-HOUSE-0-FRONT",
-   "category": "glazing",
-   "level": 0
-  },
-  {
-   "key": "FR-HOUSE-0-RIGHT",
-   "category": "structure",
-   "level": 0
-  },
-  {
-   "key": "W-HOUSE-0-RIGHT",
-   "category": "walls",
-   "level": 0
-  },
-  {
-   "key": "G-HOUSE-0-RIGHT",
-   "category": "glazing",
-   "level": 0
-  },
-  {
-   "key": "FR-HOUSE-0-BACK",
-   "category": "structure",
-   "level": 0
-  },
-  {
-   "key": "W-HOUSE-0-BACK",
-   "category": "walls",
-   "level": 0
-  },
-  {
-   "key": "D-HOUSE-0-BACK",
-   "category": "door",
-   "level": 0
-  },
-  {
-   "key": "FR-HOUSE-0-LEFT",
-   "category": "structure",
-   "level": 0
-  },
-  {
-   "key": "W-HOUSE-0-LEFT",
-   "category": "walls",
-   "level": 0
-  },
-  {
-   "key": "G-HOUSE-0-LEFT",
-   "category": "glazing",
-   "level": 0
-  },
-  {
-   "key": "J-HOUSE-1",
-   "category": "slab",
-   "level": 1
-  },
-  {
-   "key": "FR-HOUSE-1-FRONT",
-   "category": "structure",
-   "level": 1
-  },
-  {
-   "key": "W-HOUSE-1-FRONT",
-   "category": "walls",
-   "level": 1
-  },
-  {
-   "key": "G-HOUSE-1-FRONT",
-   "category": "glazing",
-   "level": 1
-  },
-  {
-   "key": "FR-HOUSE-1-RIGHT",
-   "category": "structure",
-   "level": 1
-  },
-  {
-   "key": "W-HOUSE-1-RIGHT",
-   "category": "walls",
-   "level": 1
-  },
-  {
-   "key": "G-HOUSE-1-RIGHT",
-   "category": "glazing",
-   "level": 1
-  },
-  {
-   "key": "FR-HOUSE-1-BACK",
-   "category": "structure",
-   "level": 1
-  },
-  {
-   "key": "W-HOUSE-1-BACK",
-   "category": "walls",
-   "level": 1
-  },
-  {
-   "key": "G-HOUSE-1-BACK",
-   "category": "glazing",
-   "level": 1
-  },
-  {
-   "key": "FR-HOUSE-1-LEFT",
-   "category": "structure",
-   "level": 1
-  },
-  {
-   "key": "W-HOUSE-1-LEFT",
-   "category": "walls",
-   "level": 1
-  },
-  {
-   "key": "D-HOUSE-1-LEFT",
-   "category": "door",
-   "level": 1
-  },
-  {
-   "key": "G-HOUSE-1-LEFT",
-   "category": "glazing",
-   "level": 1
-  },
-  {
-   "key": "J-HOUSE-2",
-   "category": "slab",
-   "level": 2
-  },
-  {
-   "key": "FR-HOUSE-2-FRONT",
-   "category": "structure",
-   "level": 2
-  },
-  {
-   "key": "W-HOUSE-2-FRONT",
-   "category": "walls",
-   "level": 2
-  },
-  {
-   "key": "G-HOUSE-2-FRONT",
-   "category": "glazing",
-   "level": 2
-  },
-  {
-   "key": "FR-HOUSE-2-BACK",
-   "category": "structure",
-   "level": 2
-  },
-  {
-   "key": "W-HOUSE-2-BACK",
-   "category": "walls",
-   "level": 2
-  },
-  {
-   "key": "G-HOUSE-2-BACK",
-   "category": "glazing",
-   "level": 2
-  },
-  {
-   "key": "FR-HOUSE-2-LEFT",
-   "category": "structure",
-   "level": 2
-  },
-  {
-   "key": "W-HOUSE-2-LEFT",
-   "category": "walls",
-   "level": 2
-  },
-  {
-   "key": "FR-HOUSE-2-RIGHT",
-   "category": "structure",
-   "level": 2
-  },
-  {
-   "key": "W-HOUSE-2-RIGHT",
-   "category": "walls",
-   "level": 2
-  },
-  {
-   "key": "B-HOUSE",
-   "category": "beam",
-   "level": 1
-  },
-  {
-   "key": "C-HOUSE",
-   "category": "column",
-   "level": 0
-  },
-  {
-   "key": "RF-HOUSE",
-   "category": "structure",
-   "level": 3
-  },
-  {
-   "key": "R-HOUSE",
-   "category": "roof",
-   "level": 3
-  },
-  {
-   "key": "CANOPY",
-   "category": "roof",
-   "level": 0
-  },
-  {
-   "key": "J-HALL-0",
-   "category": "slab",
-   "level": 0
-  },
-  {
-   "key": "FR-HALL-0-FRONT",
-   "category": "structure",
-   "level": 0
-  },
-  {
-   "key": "W-HALL-0-FRONT",
-   "category": "walls",
-   "level": 0
-  },
-  {
-   "key": "D-HALL-0-FRONT",
-   "category": "door",
-   "level": 0
-  },
-  {
-   "key": "D-ENTRANCE",
-   "category": "door",
-   "level": 0
-  },
-  {
-   "key": "FR-HALL-0-BACK",
-   "category": "structure",
-   "level": 0
-  },
-  {
-   "key": "W-HALL-0-BACK",
-   "category": "walls",
-   "level": 0
-  },
-  {
-   "key": "D-HALL-0-BACK",
-   "category": "door",
-   "level": 0
-  },
-  {
-   "key": "RF-HALL",
-   "category": "structure",
-   "level": 1
-  },
-  {
-   "key": "R-HALL",
-   "category": "roof",
-   "level": 1
-  },
-  {
-   "key": "B-HALL",
-   "category": "balustrade",
-   "level": 1
-  },
-  {
-   "key": "PORCH",
-   "category": "structure",
-   "level": 0
-  },
-  {
-   "key": "PORCH-FLOOR",
-   "category": "site",
-   "level": 0
-  },
-  {
-   "key": "S-GARAGE",
-   "category": "slab",
-   "level": 0
-  },
-  {
-   "key": "FR-GARAGE-0-FRONT",
-   "category": "structure",
-   "level": 0
-  },
-  {
-   "key": "W-GARAGE-0-FRONT",
-   "category": "walls",
-   "level": 0
-  },
-  {
-   "key": "D-GARAGE",
-   "category": "door",
-   "level": 0
-  },
-  {
-   "key": "FR-GARAGE-0-BACK",
-   "category": "structure",
-   "level": 0
-  },
-  {
-   "key": "W-GARAGE-0-BACK",
-   "category": "walls",
-   "level": 0
-  },
-  {
-   "key": "G-GARAGE-0-BACK",
-   "category": "glazing",
-   "level": 0
-  },
-  {
-   "key": "FR-GARAGE-0-LEFT",
-   "category": "structure",
-   "level": 0
-  },
-  {
-   "key": "W-GARAGE-0-LEFT",
-   "category": "walls",
-   "level": 0
-  },
-  {
-   "key": "G-GARAGE-0-LEFT",
-   "category": "glazing",
-   "level": 0
-  },
-  {
-   "key": "FR-GARAGE-0-RIGHT",
-   "category": "structure",
-   "level": 0
-  },
-  {
-   "key": "W-GARAGE-0-RIGHT",
-   "category": "walls",
-   "level": 0
-  },
-  {
-   "key": "J-STUDIO",
-   "category": "slab",
-   "level": 1
-  },
-  {
-   "key": "FR-STUDIO-FRONT",
-   "category": "structure",
-   "level": 1
-  },
-  {
-   "key": "W-STUDIO-FRONT",
-   "category": "walls",
-   "level": 1
-  },
-  {
-   "key": "G-STUDIO-FRONT",
-   "category": "glazing",
-   "level": 1
-  },
-  {
-   "key": "FR-STUDIO-BACK",
-   "category": "structure",
-   "level": 1
-  },
-  {
-   "key": "W-STUDIO-BACK",
-   "category": "walls",
-   "level": 1
-  },
-  {
-   "key": "G-STUDIO-BACK",
-   "category": "glazing",
-   "level": 1
-  },
-  {
-   "key": "FR-STUDIO-LEFT",
-   "category": "structure",
-   "level": 1
-  },
-  {
-   "key": "W-STUDIO-LEFT",
-   "category": "walls",
-   "level": 1
-  },
-  {
-   "key": "FR-STUDIO-RIGHT",
-   "category": "structure",
-   "level": 1
-  },
-  {
-   "key": "W-STUDIO-RIGHT",
-   "category": "walls",
-   "level": 1
-  },
-  {
-   "key": "RF-GARAGE",
-   "category": "structure",
-   "level": 2
-  },
-  {
-   "key": "R-GARAGE",
-   "category": "roof",
-   "level": 2
-  },
-  {
-   "key": "CHIMNEY",
-   "category": "structure",
-   "level": 0
-  },
-  {
-   "key": "ST-0",
-   "category": "stair",
-   "level": 0
-  },
-  {
-   "key": "ST-1",
-   "category": "stair",
-   "level": 1
-  },
-  {
-   "key": "FO-0",
-   "category": "fitout",
-   "level": 0
-  },
-  {
-   "key": "FO-1",
-   "category": "fitout",
-   "level": 1
-  },
-  {
-   "key": "FO-2",
-   "category": "fitout",
-   "level": 2
-  },
-  {
-   "key": "SITE",
-   "category": "site",
-   "level": 0
-  },
-  {
-   "key": "GARDEN",
-   "category": "planting",
-   "level": 0
-  },
-  {
-   "key": "PL-0",
-   "category": "plumbing",
-   "level": 0
-  },
-  {
-   "key": "PL-1",
-   "category": "plumbing",
-   "level": 1
-  },
-  {
-   "key": "PL-2",
-   "category": "plumbing",
-   "level": 2
-  },
-  {
-   "key": "EL-0",
-   "category": "electrical",
-   "level": 0
-  },
-  {
-   "key": "EL-1",
-   "category": "electrical",
-   "level": 1
-  },
-  {
-   "key": "EL-2",
-   "category": "electrical",
-   "level": 2
-  },
-  {
-   "key": "VE-0",
-   "category": "ventilation",
-   "level": 0
-  },
-  {
-   "key": "VE-1",
-   "category": "ventilation",
-   "level": 1
-  },
-  {
-   "key": "VE-2",
-   "category": "ventilation",
-   "level": 2
+   "end": "2027-05-28"
   }
  ]
 }

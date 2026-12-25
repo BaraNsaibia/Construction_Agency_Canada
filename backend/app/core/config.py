@@ -14,7 +14,6 @@ class Settings(BaseSettings):
     app_origins: list[str]
     public_url: str
     cookie_secure: bool = True
-    files_dir: str = "/data"
 
     # Only a demonstration may go without a mail service. It then says so and refuses what needs an email.
     smtp_host: str = ""
@@ -23,14 +22,6 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     mail_from: str = ""
-
-    # Without a key the assistants say that they are not set up, and everything else works as usual.
-    anthropic_api_key: str = ""
-    assistant_model: str = "claude-opus-5-6"
-    assistant_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
-    # Tokens per day, for one person and for the whole company. What the cache serves is not counted.
-    assistant_daily_tokens: int = 500_000
-    assistant_daily_tokens_all: int = 5_000_000
 
     @property
     def is_online(self) -> bool:

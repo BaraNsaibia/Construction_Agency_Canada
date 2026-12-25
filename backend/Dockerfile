@@ -6,7 +6,6 @@ RUN pip install --no-deps -r requirements.lock
 COPY alembic.ini ./
 COPY migrations ./migrations
 COPY app ./app
-RUN useradd --system --uid 10001 --no-create-home corbel && mkdir /data && chown corbel /data
-VOLUME /data
+RUN useradd --system --uid 10001 --no-create-home corbel
 USER corbel
 CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-server-header"]

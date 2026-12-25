@@ -7,7 +7,6 @@ import asyncio
 import os
 import re
 import sys
-import tempfile
 from collections.abc import Iterator
 from itertools import count
 from pathlib import Path
@@ -30,7 +29,6 @@ os.environ.update(
     SMTP_HOST="nowhere.invalid",
     SMTP_TLS="none",
     MAIL_FROM="Corbel <no-reply@corbel.example>",
-    FILES_DIR=tempfile.mkdtemp(prefix="corbel-files-"),
 )
 
 from alembic import command  # noqa: E402
@@ -94,7 +92,7 @@ class World:
         n = next(self._numbers)
         return Browser(self, ip or f"10.{n >> 16 & 255}.{n >> 8 & 255}.{n & 255}")
 
-    def person(self, role: str, **columns: Any) -> "Person":
+    def person(self, role: str = "ADMIN", **columns: Any) -> "Person":
         from app.core.security import _hasher
 
         n = next(self._numbers)
@@ -105,56 +103,12 @@ class World:
             "SELECT id, %s, %s, %s, CASE WHEN %s THEN now() END FROM roles WHERE code = %s RETURNING id",
             email, f"Person {n}", _hasher.hash(PASSWORD), verified, role,
         )  # fmt: skip
-        if role == "CLIENT":
-            profile = self.sql("INSERT INTO clients (user_id) VALUES (%s) RETURNING id", user)
-        else:
-            profile = self.sql("INSERT INTO employees (user_id, job_title) VALUES (%s, 'Tester') RETURNING id", user)
-        return Person(self, user, profile, email)
-
-    def project(
-        self, client: "Person | None" = None, manager: "Person | None" = None, member: "Person | None" = None
-    ) -> str:
-        project = self.sql(
-            "INSERT INTO projects (client_id, title, category, location, status, budget) "
-            "VALUES (%s, 'Test project', 'house', 'Ottawa', 'IN_PROGRESS', 500000) RETURNING id",
-            client and client.profile_id,
-        )
-        for person, role in ((manager, "MANAGER"), (member, "MEMBER")):
-            if person:
-                self.sql(
-                    "INSERT INTO project_members (project_id, employee_id, role) VALUES (%s, %s, %s)",
-                    project,
-                    person.profile_id,
-                    role,
-                )
-        return self.sql("SELECT reference FROM projects WHERE id = %s", project)
-
-    def request(self, client: "Person | None" = None, manager: "Person | None" = None, status: str = "NEW") -> str:
-        """A request as if it had been sent earlier."""
-        reference = self.sql(
-            "INSERT INTO service_requests (client_id, manager_id, service_id, contact_name, contact_email, location, description, status) "
-            "SELECT %s, %s, id, 'Ana Roy', %s, 'Laval', 'A garage', %s FROM services WHERE code = %s RETURNING reference",
-            client and client.profile_id, manager and manager.profile_id, client.email if client else "ana@corbel.example",
-            status, self.service(),
-        )  # fmt: skip
-        self.sql(
-            "INSERT INTO request_status_history (request_id, to_status) SELECT id, status FROM service_requests WHERE reference = %s",
-            reference,
-        )
-        return reference
+        return Person(self, user, email)
 
     def service(self) -> str:
         code = "service-" + "".join(chr(97 + int(d)) for d in str(next(self._numbers)))
-        self.sql("INSERT INTO services (code, name_en, name_fr) VALUES (%s, 'S', 'S')", code)
+        self.sql("INSERT INTO services (code, name_en, name_fr) VALUES (%s, 'Garages', 'Garages neufs')", code)
         return code
-
-    def together(self, *calls: Any) -> list[httpx.Response]:
-        """Sends several requests at the same moment."""
-
-        async def send() -> list[httpx.Response]:
-            return await asyncio.gather(*(b.http.request("POST", path, json=body) for b, path, body in calls))
-
-        return self.loop.run_until_complete(send())
 
     def run_jobs(self) -> None:
         from app.worker.queue import queue
@@ -195,19 +149,16 @@ class Browser:
     def post(self, path: str, json: Any = None, **options: Any) -> httpx.Response:
         return self.call("POST", path, json=json, **options)
 
-    def patch(self, path: str, json: Any = None) -> httpx.Response:
-        return self.call("PATCH", path, json=json)
-
-    def delete(self, path: str) -> httpx.Response:
-        return self.call("DELETE", path)
+    def put(self, path: str, json: Any = None) -> httpx.Response:
+        return self.call("PUT", path, json=json)
 
     def login(self, email: str, password: str = PASSWORD) -> httpx.Response:
         return self.post("/auth/login", {"email": email, "password": password})
 
 
 class Person:
-    def __init__(self, world: World, user_id: int, profile_id: int, email: str):
-        self.world, self.user_id, self.profile_id, self.email = world, user_id, profile_id, email
+    def __init__(self, world: World, user_id: int, email: str):
+        self.world, self.user_id, self.email = world, user_id, email
 
     def signed_in(self) -> Browser:
         browser = self.world.visitor()
@@ -227,14 +178,6 @@ def world(database: str, loop: asyncio.AbstractEventLoop, monkeypatch: pytest.Mo
 
     monkeypatch.setattr(tasks, "send_email", capture)
     return World(loop, create_app(), outbox)
-
-
-@pytest.fixture
-def script(monkeypatch: pytest.MonkeyPatch) -> Any:
-    """Claude's side of a conversation, reply by reply."""
-    from talk import scripted
-
-    return scripted(monkeypatch)
 
 
 def error(response: httpx.Response) -> str:

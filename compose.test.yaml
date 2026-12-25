@@ -7,7 +7,6 @@ x-backend: &backend
   image: corbel-backend
   init: true
   profiles: [e2e]
-  volumes: ["files:/data"]
   environment: &backend-env
     APP_ENV: test
     DATABASE_URL: postgresql+psycopg://corbel_app:test-app@db:5432/corbel
@@ -21,7 +20,6 @@ x-backend: &backend
     MAIL_FROM: Corbel <no-reply@corbel.example>
     SEED_ADMIN_EMAIL: admin@corbel.example
     SEED_ADMIN_PASSWORD: test-only-administrator
-    SEED_CLIENT_PASSWORD: test-only-client
 
 services:
   db:
@@ -45,14 +43,6 @@ services:
     image: axllent/mailpit:v1.30.1
     ports: ["127.0.0.1:8026:8025"]
 
-  # Stands in for the Claude API and answers from a script, so the browser tests need no key and cost nothing.
-  claude:
-    image: python:3.13-slim
-    profiles: [e2e]
-    init: true
-    command: [python, /tests/scripted_claude.py]
-    volumes: ["./backend/tests/scripted_claude.py:/tests/scripted_claude.py:ro"]
-
   setup:
     <<: *backend
     command: [sh, -c, "alembic upgrade head && python -m app.seed"]
@@ -62,23 +52,14 @@ services:
     <<: *backend
     command: [uvicorn, app.main:create_app, --factory, --host, 0.0.0.0, --port, "8000", --no-server-header, --timeout-graceful-shutdown, "3"]
     ports: ["127.0.0.1:8001:8000"]
-    environment:
-      <<: *backend-env
-      ANTHROPIC_API_KEY: test-key-that-opens-nothing
-      ANTHROPIC_BASE_URL: http://claude:9100
     healthcheck:
       test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
       interval: 1s
       timeout: 4s
       retries: 40
-    depends_on:
-      setup: { condition: service_completed_successfully }
-      claude: { condition: service_started }
+    depends_on: { setup: { condition: service_completed_successfully } }
 
   worker:
     <<: *backend
     command: [python, -m, app.worker]
     depends_on: { setup: { condition: service_completed_successfully } }
-
-volumes:
-  files:

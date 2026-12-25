@@ -5,7 +5,7 @@ test('navigation reaches every section and marks the current one', async ({ page
   await stageReady(page);
   await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
   const nav = page.getByRole('navigation', { name: 'Main' });
-  for (const name of ['About', 'How we build', 'Services', 'Projects', '3D house', 'Contact', 'Home']) {
+  for (const name of ['About', 'Services', 'Projects', 'Contact', 'Home']) {
     await nav.getByRole('link', { name, exact: true }).click();
     await expect(nav.locator('[aria-current]')).toHaveText(name);
   }
@@ -20,7 +20,7 @@ test('a service can be read and then requested', async ({ page }) => {
   await expect(sheet.getByText('Structural repairs')).toBeVisible();
   await sheet.getByRole('button', { name: 'Request this service' }).click();
   await expect(sheet).toBeHidden();
-  await expect(page.locator('#request')).toBeInViewport();
+  await expect(page.locator('#contact')).toBeInViewport();
   await expect(page.locator('#request-title')).toBeFocused();
   await expect(page.getByLabel('Service')).toHaveValue('renovation');
 });
@@ -84,7 +84,7 @@ test('the phone menu keeps focus inside and returns it', async ({ page }) => {
 
 test('when the projects arrive late, the section a visitor chose stays in place', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 800 });
-  const top = () => page.locator('#building').evaluate((el) => Math.round(el.getBoundingClientRect().top) + 0);
+  const top = () => page.locator('#contact').evaluate((el) => Math.round(el.getBoundingClientRect().top) + 0);
   for (const settled of [true, false]) {
     let release = () => {};
     const gate = new Promise<void>((done) => { release = done; });
@@ -93,31 +93,15 @@ test('when the projects arrive late, the section a visitor chose stays in place'
     await page.evaluate(() => sessionStorage.clear());
     await page.reload();
     await stageReady(page);
-    if (settled) await goTo(page, '#building', 0.3);
-    else await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: '3D house' }).click();
+    if (settled) await goTo(page, '#contact');
+    else await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Contact' }).click();
     const before = await top(), height = await page.evaluate(() => document.documentElement.scrollHeight);
     release();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(height + 500);
-    await expect.poll(top).toBe(settled ? before : 0);
+    // Under the header, which is 72 pixels high.
+    await expect.poll(top).toBe(settled ? before : 72);
     await page.unroute('**/api/v1/public/site');
   }
-});
-
-test('floors open in the scroll story, and close again', async ({ page }) => {
-  await page.goto('/');
-  await stageReady(page);
-  await goTo(page, '#building', 0.3);
-  const shot = () => page.locator('.stage').screenshot();
-  const whole = await shot();
-  const level = page.getByRole('button', { name: 'Upper floor', exact: true });
-  await level.click();
-  await expect(level).toHaveAttribute('aria-pressed', 'true');
-  await page.waitForTimeout(1500);
-  const cut = await shot();
-  expect(cut.equals(whole)).toBe(false);
-  await page.getByRole('button', { name: 'Whole house' }).click();
-  await page.waitForTimeout(1500);
-  expect((await shot()).equals(whole)).toBe(true);
 });
 
 test('reduced motion snaps to a settled chapter', async ({ page }) => {
@@ -144,16 +128,21 @@ test('without WebGL the page and the explorer still work', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 2, name: 'Post' })).toBeVisible();
 });
 
-test('on a phone the closing text can be read and used until it has left the screen', async ({ page }) => {
+test('the button at the top leads to the form, also on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/fr');
   await stageReady(page);
-  const copy = page.locator('#contact .copy'), button = copy.getByRole('link', { name: 'Demander une soumission' });
-  for (const screens of [0, 0.1, 0.2]) {
-    await goTo(page, '#contact', screens);
-    await expect(copy).toHaveCSS('opacity', '1');
-    await expect(button).toBeInViewport({ ratio: 1 });
+  await page.locator('.copy').first().getByRole('link').first().click();
+  await expect(page.locator('#request-title')).toBeInViewport();
+});
+
+test('the whole page is short: at most seven screens on a phone, six on a desk', async ({ page }) => {
+  for (const [width, height, most] of [[390, 844, 7], [1440, 860, 6]]) {
+    await page.setViewportSize({ width, height });
+    for (const home of ['/', '/fr']) {
+      await page.goto(home);
+      await expect(page.locator('.project-card')).toHaveCount(6);
+      expect(await page.evaluate(() => document.documentElement.scrollHeight / innerHeight), home).toBeLessThan(most);
+    }
   }
-  await button.click();
-  await expect(page.getByRole('heading', { name: 'Demander une soumission' })).toBeInViewport();
 });

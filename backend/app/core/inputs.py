@@ -1,6 +1,6 @@
 """Shapes shared by every form. The database repeats the length limits."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
@@ -24,14 +24,11 @@ def _text(most: int, check=one_line):  # type: ignore[no-untyped-def]
 
 
 Name = _text(120)
-Company = _text(160)
-Title = _text(160)
 Place = _text(200)
-Note = _text(1000, several_lines)
 Body = _text(4000, several_lines)
 Phone = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^\+?[0-9 ().x-]{7,30}$")]
 Email = Annotated[EmailStr, Field(max_length=254)]
-Reference = Annotated[str, StringConstraints(pattern=r"^[A-Z]{3}-\d{4}-\d{4,}$")]
+Language = Literal["en", "fr"]
 
 
 class Input(BaseModel):

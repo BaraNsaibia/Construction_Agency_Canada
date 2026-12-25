@@ -39,7 +39,7 @@ function Explorer({ slug, back }: { slug: ModelId; back: 'project' | 'home' }) {
   const model = useMemo(() => MODELS[slug](), [slug]);
   const [textures] = useState(loadTextures);
   const parts = useMemo(() => describeComponents(model), [model]);
-  const levelName = useCallback((level: number) => (level < 0 ? e.below : level === model.roof ? t.building.levels.at(-1)! : t.building.levels[level]), [e, t, model]);
+  const levelName = useCallback((level: number) => (level < 0 ? e.below : level === model.roof ? t.explorer.levels.at(-1)! : t.explorer.levels[level]), [e, t, model]);
   const levels = useMemo(() => [...new Set(parts.map((p) => p.level))].filter((l) => l >= 0).sort((a, b) => b - a), [parts]);
   const [selected, setSelected] = useState<string | null>(null), [maxLevel, setMaxLevel] = useState(levels[0]), [separate, setSeparate] = useState(false);
   const [camera, setCamera] = useState<CameraRequest>({ name: 'axonometric', id: 0 }), [webgl] = useState(hasWebGL);

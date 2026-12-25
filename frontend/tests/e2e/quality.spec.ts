@@ -11,8 +11,8 @@ for (const home of ['/', '/fr']) {
   test(`accessibility of every chapter at ${home}`, async ({ page }) => {
     await page.goto(home);
     await stageReady(page);
-    for (const id of ['#home', '#about', '#structure', '#services', '#projects', '#building', '#contact', '#request']) {
-      await goTo(page, id, id === '#projects' || id === '#request' ? 0 : 0.05);
+    for (const id of ['#home', '#about', '#services', '#projects', '#contact']) {
+      await goTo(page, id, id === '#projects' || id === '#contact' ? 0 : 0.05);
       await audit(page, id);
     }
   });
@@ -31,7 +31,7 @@ for (const [width, height] of [[1024, 768], [1280, 800], [1366, 768], [1440, 860
       await page.setViewportSize({ width, height });
       await page.goto(home);
       await stageReady(page);
-      for (const [id, copy] of [['#about', '#about .copy > *'], ['#services', '#services .copy > *']]) {
+      for (const [id, copy] of [['#about', '.copy:nth-of-type(2) > *'], ['#services', '.copy:nth-of-type(3) > *']]) {
         await goTo(page, id, 0.2);
         const clashes = await page.evaluate((selector) => {
           const labels = [...document.querySelectorAll('.labels > div')].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0);
@@ -40,8 +40,6 @@ for (const [width, height] of [[1024, 768], [1280, 800], [1366, 768], [1440, 860
         }, copy);
         expect(clashes, id).toBe(0);
       }
-      const lines = await page.evaluate(() => { const el = document.querySelector('#building .title-2')!; return Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)); });
-      expect(lines).toBeLessThanOrEqual(2);
     });
   }
 }
@@ -58,7 +56,7 @@ for (const [width, height] of [[360, 740], [390, 844], [768, 1024], [1024, 768],
         const head = document.querySelector('header')!.offsetHeight, own = el.getBoundingClientRect();
         const top = el.firstElementChild!.getBoundingClientRect().top - own.top, bottom = el.lastElementChild!.getBoundingClientRect().bottom - own.top;
         return top < head - 4 || bottom > innerHeight + 1;
-      }).map((el) => el.parentElement!.id));
+      }).map((el) => el.firstElementChild!.textContent));
       expect(tooTall, path).toEqual([]);
       const squeezed = await page.evaluate(() => [...document.querySelectorAll('.copy > p')].filter((p) => p.getBoundingClientRect().width < 280).map((p) => p.textContent));
       expect(squeezed, path).toEqual([]);
@@ -81,11 +79,11 @@ test.describe('when the code of a page cannot be loaded', () => {
   test('a clear page appears, and loading it again brings the page back', async ({ page }) => {
     await page.goto('/fr');
     await page.route(/\/assets\/pages-.*\.js/, (route) => route.abort());
-    await page.getByRole('link', { name: 'Espace client' }).first().click();
+    await page.getByRole('link', { name: 'Administration' }).click();
     await expect(page.getByRole('heading', { name: 'Cette page n’a pas pu s’afficher.' })).toBeVisible();
     await expect(page.getByText('Unexpected Application Error')).toHaveCount(0);
     await page.unrouteAll();
     await page.getByRole('button', { name: 'Recharger la page' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/connexion|connecter/i);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Administration');
   });
 });

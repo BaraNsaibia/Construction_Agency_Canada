@@ -22,7 +22,7 @@ export function ServiceSheet({ service: s, onClose, onRequest }: Props) {
           <h3 className="mt-8 mb-2 text-xl">{t.services.includes}</h3>
           <ul>{more.includes.map((x) => <li key={x} className="rule py-2.5">{x}</li>)}</ul>
         </>}
-        <button type="button" className="button mt-8" onClick={() => { requested.current = true; onRequest(s.code); void navigate({ pathname: to('home'), hash: '#request' }); }}>{t.services.request}</button>
+        <button type="button" className="button mt-8" onClick={() => { requested.current = true; onRequest(s.code); void navigate({ pathname: to('home'), hash: '#contact' }); }}>{t.services.request}</button>
       </div>
     </Sheet>
   );

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, goTo, stageReady, test } from './helpers.ts';
-import { CLIENT, office, samples, saved, signIn } from './people.ts';
+import { office, question } from './people.ts';
 
 test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 
@@ -18,47 +18,14 @@ const problems = (page: Page) => page.evaluate(() => {
   return found;
 });
 
-test('the workspace can be used with a thumb', async ({ page }) => {
-  test.slow();
+test('the inbox can be used with a thumb', async ({ page }) => {
   await office(page);
-  const { project, request } = samples(), quotation = saved('SELECT reference FROM quotations ORDER BY id LIMIT 1').reference as string;
-  for (const path of ['', '/projects', `/projects/${project}`, '/tasks', '/appointments', `/requests/${request}`, `/quotations/${quotation}`, '/prices', `/command-centre/${project}`]) {
+  const [name, reference] = question('Thumb');
+  for (const [path, text] of [['', 'Messages'], [`/messages/${reference}`, name], ['/account', 'Password']]) {
     await page.goto(`/workspace${path}`);
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.locator('main [aria-busy=true]')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: text, exact: true })).toBeVisible();
     expect(await problems(page), path).toEqual([]);
   }
-});
-
-test('the portal can be used with a thumb', async ({ page }) => {
-  await signIn(page, 'client@corbel.example', CLIENT);
-  await expect(page).toHaveURL(/portal/);
-  for (const path of ['', `/projects/${samples().project}`, '/requests/new', '/appointments/new', '/messages']) {
-    await page.goto(`/portal${path}`);
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    expect(await problems(page), path).toEqual([]);
-  }
-});
-
-test('filters wait behind a button that counts the ones in use', async ({ page }) => {
-  await office(page);
-  await page.goto('/workspace/tasks?view=table&late=true');
-  const button = page.getByRole('button', { name: 'Filters', exact: false }).first(), status = page.getByLabel('Priority');
-  await expect(button).toContainText('1');
-  await expect(status).toBeHidden();
-  await button.click();
-  await expect(status).toBeVisible();
-  await expect(page.getByRole('searchbox')).toBeVisible();
-});
-
-test('a week of appointments is a list of days', async ({ page }) => {
-  await office(page);
-  await page.goto('/workspace/appointments');
-  const start = await page.evaluate(async () => (await (await fetch('/api/v1/reservations?sort=start&page_size=100')).json()).items.find((r: { status: string }) => r.status === 'CONFIRMED').start as string);
-  await page.goto(`/workspace/appointments?week=${start.slice(0, 10)}`);
-  const days = page.getByRole('region', { name: 'Week' });
-  await days.getByRole('button').first().click();
-  await expect(page.getByRole('dialog', { name: 'Appointment' })).toBeVisible();
 });
 
 test('touching a part of the house says what it is, and leads to the details', async ({ page }) => {
@@ -114,7 +81,7 @@ test('the film comes back after the phone took its memory for another app', asyn
     last.init.error(new DOMException('Codec reclaimed due to inactivity.', 'QuotaExceededError'));
     return made.length;
   });
-  await goTo(page, '#structure', 0.1);
+  await goTo(page, '#services', 0.1);
   expect(await page.evaluate(() => (window as unknown as { made: unknown[] }).made.length)).toBeGreaterThan(count);
 });
 
@@ -170,7 +137,7 @@ test.describe('on a bad connection', () => {
   });
 });
 
-test('scrolling loads the film step by step', async ({ page }) => {
+test('a phone loads its own film once, and nothing of the wide one', async ({ page }) => {
   const films: string[] = [];
   page.on('request', (r) => { const part = /film\/(\w+-\d)\.bin/.exec(r.url()); if (part) films.push(part[1]); });
   await page.goto('/');
@@ -178,8 +145,6 @@ test('scrolling loads the film step by step', async ({ page }) => {
   await expect(() => expect(films).toEqual(['tall-0', 'tall-1'])).toPass();
   await page.waitForTimeout(1500);
   expect(films).toEqual(['tall-0', 'tall-1']);
-  await goTo(page, '#about', 0.1);
-  await expect(() => expect(films).toContain('tall-2')).toPass();
 });
 
 for (const [width, height] of [[844, 390], [667, 375], [932, 430]]) {
@@ -190,8 +155,8 @@ for (const [width, height] of [[844, 390], [667, 375], [932, 430]]) {
       await stageReady(page);
       const badly = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.copy')].filter((copy) => {
         const own = copy.getBoundingClientRect(), head = document.querySelector('header')!.offsetHeight;
-        return [...copy.children].some((e) => { const r = e.getBoundingClientRect(); return r.right > innerWidth * 0.56 || r.top - own.top < head - 8 || r.bottom - own.top > innerHeight; });
-      }).map((copy) => copy.parentElement!.id));
+        return [...copy.children].filter((e) => e.getClientRects().length).some((e) => { const r = e.getBoundingClientRect(); return r.right > innerWidth * 0.56 || r.top - own.top < head - 8 || r.bottom - own.top > innerHeight; });
+      }).map((copy) => copy.firstElementChild!.textContent));
       expect(badly, path).toEqual([]);
     }
   });

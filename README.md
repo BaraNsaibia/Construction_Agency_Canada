@@ -1,22 +1,23 @@
 # Corbel
 
-Construction management platform: public website, client portal, staff workspace, 3D command centre and AI assistants, in English and French. PostgreSQL holds everything.
+Website of a house builder, in English and French, with one form and one inbox. Visitors ask for a quote or ask a question; administrators read and answer.
+
+Until commit `64f6795` this was a complete platform with a client portal, a project workspace, a 3D command centre and AI assistants. It was reduced on 25 December 2026, and all of it is kept in the history.
 
 | Guide | For |
 |---|---|
 | This page | Running it on your computer |
-| [Administrator guide](docs/10-administrator-guide.md) | The first day and daily work in the office |
+| [Administrator guide](docs/10-administrator-guide.md) | Reading and answering messages |
 | [Deployment](docs/09-deployment.md) | Putting it on a server, backups, updates |
 | [Demonstration on Render](docs/12-render.md) | Showing it to somebody online, free of charge |
-| [Testing](docs/08-testing.md) | What is tested, the evidence for each requirement, what is not tested |
+| [Testing](docs/08-testing.md) | What is tested, and what is not |
 | [API](docs/11-api.md) and its [reference](docs/api-reference.md) | Connecting other software |
-| [Architecture](docs/02-architecture.md), [database](docs/03-database.md), [design](docs/04-ui-ux-direction.md), [assistants](docs/05-ai-agents.md), [3D and BIM](docs/06-3d-bim-strategy.md) | How it is made and why |
-| [Roadmap, results and open matters](docs/07-roadmap-and-risks.md) | What was decided, found and left open |
+| [Architecture](docs/02-architecture.md), [database](docs/03-database.md), [design](docs/04-ui-ux-direction.md) | How it is made and why |
 
 | Folder | Contents |
 |---|---|
-| `frontend/` | Website, client portal and workspace: React, TypeScript, Vite |
-| `backend/` | API, background worker, database migrations and seed: FastAPI, SQLAlchemy, Alembic |
+| `frontend/` | Website and inbox: React, TypeScript, Vite |
+| `backend/` | API, email worker, database migrations and sample content: FastAPI, SQLAlchemy, Alembic |
 | `infra/` | Web server, database account, backup and restore, settings for production |
 | `compose.yaml` | Development services |
 | `compose.test.yaml` | Throwaway services for automated tests |
@@ -40,7 +41,7 @@ You need Docker Desktop and Node.js 24. Run these from this folder in PowerShell
    docker compose up -d --build --wait db api worker mail
    ```
 
-3. Add the local administrator and labelled demonstration records. Running it again adds samples from newer versions and changes nothing that exists.
+3. Add the local administrator and the sample content of the website. Running it again changes nothing.
 
    ```powershell
    docker compose run --rm seed
@@ -63,32 +64,9 @@ You need Docker Desktop and Node.js 24. Run these from this folder in PowerShell
 | http://localhost:8000/api/docs | API reference, development only |
 | `127.0.0.1:5433` | PostgreSQL. A server you already have on port 5432 is not used |
 
-Uploaded files are kept in the Docker volume `corbel_files`. They are only served through the API, after a permission check.
+### Sign in
 
-### Accounts
-
-| Person | Address | Password in `.env` |
-|---|---|---|
-| Administrator | value of `SEED_ADMIN_EMAIL` | `SEED_ADMIN_PASSWORD` |
-| Client | `client@corbel.example` | `SEED_CLIENT_PASSWORD` |
-| Project manager | `manager@corbel.example` | `SEED_CLIENT_PASSWORD` |
-| Site supervisor | `site@corbel.example` | `SEED_CLIENT_PASSWORD` |
-
-The seed refuses to run when `APP_ENV` is `production`.
-
-### The assistants
-
-They need a Claude API key. Without one they say that they are not set up, and everything else works.
-
-1. Create a key in the [Claude Console](https://platform.claude.com). Questions are billed to that account.
-2. Add it to `.env` as `ANTHROPIC_API_KEY=…`. Never commit it or send it to anybody.
-3. Restart the API:
-
-   ```powershell
-   docker compose up -d api worker
-   ```
-
-Optional: `ASSISTANT_MODEL`, `ASSISTANT_EFFORT`, `ASSISTANT_DAILY_TOKENS` for each person and `ASSISTANT_DAILY_TOKENS_ALL` for everyone.
+Choose **Administration** at the foot of the website. The address is the value of `SEED_ADMIN_EMAIL` in `.env`, the password that of `SEED_ADMIN_PASSWORD`. The seed refuses to run when `APP_ENV` is `production`. A `.env` from an earlier version may hold settings that nothing reads any more.
 
 ### Everyday commands
 
@@ -104,7 +82,7 @@ Read the API's messages:
 docker compose logs -f api worker
 ```
 
-`docker compose down -v` also **deletes the local database and uploaded files**. Use it only to start again from nothing.
+`docker compose down -v` also **deletes the local database**. Use it only to start again from nothing.
 
 ## Tests
 
@@ -140,4 +118,4 @@ After changing the API, refresh the types the website uses with `npm --prefix fr
 
 ## Production
 
-Follow [Deployment](docs/09-deployment.md). The API refuses to start with `APP_ENV=production` while cookies, addresses or email are not secure, and the demonstration records cannot be added there.
+Follow [Deployment](docs/09-deployment.md). The API refuses to start with `APP_ENV=production` while cookies, addresses or email are not secure, and the sample content cannot be added there.

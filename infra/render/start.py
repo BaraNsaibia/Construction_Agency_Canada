@@ -2,7 +2,7 @@
 
 The first start of a new release prepares the database, because the free plan has no other moment for it. Later starts
 skip that, so a sleeping service wakes up sooner. The programs that visitors reach never see the password of the owner
-of the tables, nor those of the demonstration accounts.
+of the tables, nor that of the administrator.
 """
 
 # Every command below is written in this file.
@@ -11,7 +11,6 @@ of the tables, nor those of the demonstration accounts.
 import contextlib
 import json
 import os
-import shutil
 import signal
 import subprocess
 import sys
@@ -25,8 +24,9 @@ from psycopg import sql
 
 ROLE = "corbel_app"
 HEALTH = "http://127.0.0.1:8000/api/v1/health"
-SEEDS = ("SEED_ADMIN_EMAIL", "SEED_ADMIN_PASSWORD", "SEED_CLIENT_PASSWORD")
-SECRET = ("OWNER_DATABASE_URL", "APP_DATABASE_PASSWORD", *SEEDS)
+SEEDS = ("SEED_ADMIN_EMAIL", "SEED_ADMIN_PASSWORD")
+# A service made while there was a client portal still has the last one.
+SECRET = ("OWNER_DATABASE_URL", "APP_DATABASE_PASSWORD", *SEEDS, "SEED_CLIENT_PASSWORD")
 CADDY = ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
 API = ["uvicorn", "app.main:create_app", "--factory", "--port", "8000", "--no-server-header"]
 
@@ -122,8 +122,6 @@ def main() -> int:
                         sql.Identifier(database.info.dbname), sql.Literal(release)
                     )
                 )
-    # The free plan forgets every file when the service sleeps, while the database still knows them.
-    shutil.copytree("app/seed_data/files", f"{env.get('FILES_DIR', '/data')}/seed", dirs_exist_ok=True)
 
     running: list[subprocess.Popen[bytes]] = []
     asked = False

@@ -1,9 +1,9 @@
-import { FILM_ZOOM, FLOORS, FLOOR_CHAPTER, FOV, REACH, cutIn, lineAt, positionOf } from '../src/building/film.ts';
+import { FILM_ZOOM, FOV, REACH, lineAt, positionOf } from '../src/building/film.ts';
 import { loadTextures } from '../src/building/materials.ts';
 import { MODELS, type ModelId } from '../src/building/models/index.ts';
 import type { BuildingModel } from '../src/building/types.ts';
 import { createScene, type BuildingScene, type SceneState } from '../src/building/scene.ts';
-import { HOUSE_IN, stateAt } from '../src/building/timeline.ts';
+import { stateAt } from '../src/building/timeline.ts';
 
 /** A photograph of one house, outside the film. */
 export interface Shot {
@@ -97,14 +97,13 @@ const halton = (i: number, base: number) => { let f = 1, r = 0; for (let n = i +
 const rgb = (css: string) => (css.startsWith('#') ? [1, 3, 5].map((i) => parseInt(css.slice(i, i + 2), 16)) : css.match(/\d+/g)!.map(Number)).map((v) => v / 255) as [number, number, number];
 
 /** What to show: the house, its state, and how the picture is framed. */
-function plan(q: Picture): { model: ModelId; s: SceneState; shift: number; full: boolean; y: number; floor?: number } {
+function plan(q: Picture): { model: ModelId; s: SceneState; shift: number; full: boolean; y: number } {
   if (q.shot) {
     const { model, look = 'day', view = {}, x = 0, y = 0 } = q.shot, own = MODELS[model]().view;
     const s: SceneState = { skin: 1, life: 1, base: 0, explode: 0, night: 0, shadow: 0.3, city: 1, works: 0, swing: 0.6, ...own, sunAzimuth: own.sun ?? own.azimuth - 1.15, sunHeight: 0.66, sunPower: 5.6, ambient: 0.6, cut: 90, drawing: false, ...LOOKS[look], ...view };
     return { model, s, shift: x, y, full: look !== 'drawing' && look !== 'frame' };
   }
-  const floor = q.part === FLOORS, p = q.rest ?? (floor ? FLOOR_CHAPTER : positionOf(q.part!, q.frame!)), s = stateAt(p);
-  return { model: HOUSE_IN(p), s: floor ? { ...s, cut: cutIn(q.frame!) } : s, shift: 0, y: 0, full: false };
+  return { model: 'hillcrest', s: stateAt(q.rest ?? positionOf(q.part!, q.frame!)), shift: 0, y: 0, full: false };
 }
 
 async function shoot(q: Picture) {
@@ -120,7 +119,7 @@ async function shoot(q: Picture) {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   }
-  const story = q.shot ? null : stateAt(q.rest ?? (q.part === FLOORS ? FLOOR_CHAPTER : positionOf(q.part!, q.frame!)));
+  const story = q.shot ? null : stateAt(q.rest ?? positionOf(q.part!, q.frame!));
   const side = story && q.layout !== 'tall' ? Math.sign(story.shift) * Math.min(1, Math.max(0, (Math.abs(story.shift) - 0.04) / 0.08)) : 0;
   const zoom = story ? FILM_ZOOM : 1, haze = story?.below ?? (s.night > 0.5 ? '#4d4a56' : '#dbe3e4');
   gl.viewport(0, 0, width, height);

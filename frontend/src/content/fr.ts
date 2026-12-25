@@ -3,7 +3,7 @@ import type { Dictionary } from './types.ts';
 export const fr: Dictionary = {
   meta: { title: 'Corbel | Conception et construction', description: 'Corbel conçoit, construit, rénove et entretient des maisons.' },
   skip: 'Aller au contenu',
-  nav: { home: 'Accueil', about: 'À propos', structure: 'Notre méthode', services: 'Services', projects: 'Projets', building: 'Maison 3D', contact: 'Contact', login: 'Espace client', account: 'Mon compte', quote: 'Demander une soumission', menu: 'Menu', close: 'Fermer', main: 'Navigation principale', switchTo: 'English', switchLabel: 'Read this page in English' },
+  nav: { home: 'Accueil', about: 'À propos', services: 'Services', projects: 'Projets', contact: 'Contact', quote: 'Demander une soumission', menu: 'Menu', close: 'Fermer', main: 'Navigation principale', switchTo: 'English', switchLabel: 'Read this page in English' },
   sample: {
     figures: 'Chiffres fictifs, à remplacer par ceux de l’entreprise.',
     projects: 'Projets fictifs, illustrés par des rendus originaux de nos maquettes de démonstration.',
@@ -12,8 +12,8 @@ export const fr: Dictionary = {
     model: 'Maquette de démonstration',
     noEmail: 'Cette démonstration n’envoie aucun courriel.',
   },
-  home: { title: 'Fidèle au plan.', text: 'Nous concevons, construisons et entretenons des maisons. Faites défiler la page pour en voir une prendre forme.', request: 'Parlez-nous de votre maison', projects: 'Voir nos projets', scene: 'Maquette 3D d’une maison blanche avec un garage en bois. Au défilement, elle devient un dessin au trait, puis une charpente, puis des étages séparés. Une maison au bord d’un lac suit, d’abord de jour, puis éclairée de nuit.' },
-  about: { title: 'Tout part d’un trait.', text: 'Architectes, ingénieurs et chefs de chantier règlent ensemble chaque dimension avant le premier coup de pelle.' },
+  home: { title: 'Fidèle au plan.', text: 'Nous concevons, construisons et entretenons des maisons. Faites défiler la page pour en voir une prendre forme.', request: 'Parlez-nous de votre maison', projects: 'Voir nos projets', scene: 'Maquette 3D d’une maison blanche avec un garage en bois. Au défilement, elle devient un dessin au trait, puis une charpente.' },
+  about: { title: 'Tout part d’un trait.', text: 'Corbel conçoit et construit des maisons, rien d’autre. Architectes, ingénieurs et chefs de chantier règlent ensemble chaque dimension avant le premier coup de pelle.', more: 'En savoir plus sur nous' },
   company: {
     title: 'Une seule entreprise, de l’esquisse à l’entretien',
     intro: [
@@ -40,9 +40,8 @@ export const fr: Dictionary = {
     ],
     statsTitle: 'Expérience',
   },
-  structure: { title: 'Puis elle se dresse.', text: 'Fondations, murs, planchers et chevrons viennent en premier. Les clients suivent chaque étape depuis leur compte.' },
   services: {
-    title: 'Une équipe pour chaque couche.', hint: 'Choisissez un service pour voir ce qu’il comprend.', includes: 'Ce qui est compris', request: 'Demander ce service',
+    title: 'Une équipe pour chaque couche.', includes: 'Ce qui est compris', request: 'Demander ce service',
     items: {
       houses: { name: 'Maisons neuves', summary: 'Maisons familiales et maisons en rangée, du premier coup de pelle aux clés.', description: 'Nous construisons sur terrain libre ou entre des maisons existantes. Le prix est détaillé avant le début des travaux et vous approuvez chaque changement.', includes: ['Étude du terrain et plans de permis', 'Fondations, charpente et toiture', 'Travaux intérieurs et aménagement paysager', 'Dossier de remise avec garanties'] },
       extensions: { name: 'Agrandissements', summary: 'Plus d’espace, bien relié à la maison que vous avez déjà.', description: 'Un agrandissement doit rejoindre un vieux toit, un vieux mur et une vieille fondation. Nous les mesurons d’abord, puis nous dessinons la partie neuve autour d’eux.', includes: ['Agrandissement au sol ou à l’étage', 'Garages, studios et verrières', 'Aménagement du grenier ou du sous-sol', 'Finitions assorties ou contrastées'] },
@@ -55,7 +54,7 @@ export const fr: Dictionary = {
     },
   },
   projects: {
-    title: 'Projets', text: 'D’un bungalow de brique à un chalet dans les bois.', loading: 'Chargement des projets', failed: 'Les projets ne peuvent pas s’afficher pour l’instant.', retry: 'Réessayer', none: 'Aucun projet n’est encore publié.', filter: 'Filtrer par catégorie', all: 'Tous', view: 'Voir le projet',
+    title: 'Projets', loading: 'Chargement des projets', failed: 'Les projets ne peuvent pas s’afficher pour l’instant.', retry: 'Réessayer', none: 'Aucun projet n’est encore publié.', filter: 'Filtrer par catégorie', all: 'Tous',
     count: (n) => (n < 2 ? `${n} projet` : `${n} projets`),
     categories: { house: 'Maisons familiales', townhouse: 'Maisons en rangée', cottage: 'Chalets', renovation: 'Rénovations et agrandissements' },
     status: { IN_PROGRESS: 'En cours', COMPLETED: 'Terminé' },
@@ -72,16 +71,15 @@ export const fr: Dictionary = {
       summit: { title: 'Chalet du Sommet', summary: 'Un toit très pentu qui laisse glisser la neige et encadre la vue.', description: ['Le toit descend presque jusqu’au sol. Il y a donc peu de murs à chauffer et la neige glisse d’elle-même. La façade est vitrée du plancher au faîte.', 'L’étage des chambres s’arrête avant le vitrage et donne sur le séjour. Une cheminée de pierre monte à l’extérieur, le long du toit.'], scope: ['Conception', 'Charpente de bois', 'Vitrage', 'Terrasse'], alt: 'Chalet en forme de A avec façade vitrée, toit de métal foncé et cheminée de pierre parmi les épinettes' },
     },
   },
-  building: { title: 'Étage par étage.', text: 'Voici une maison de démonstration. Choisissez un étage pour retirer tout ce qui se trouve au-dessus. Dans l’explorateur 3D, vous pouvez aussi tourner la maison et regarder à l’intérieur.', choose: 'Choisir un étage', whole: 'Maison entière', levels: ['Rez-de-chaussée', 'Étage', 'Grenier', 'Toit'], uses: ['Séjour, cuisine et garage', 'Trois chambres et un studio', 'Pièce de lecture et d’amis', 'Chevrons et toiture de métal'], foundations: 'Fondations', open: 'Ouvrir l’explorateur 3D' },
   contact: {
-    title: 'À vous. Que bâtit‑on?', text: 'Parlez-nous de votre terrain ou de votre maison, et de vos besoins. Nous venons sur place, puis nous vous envoyons une soumission préliminaire.',
     email: 'Courriel', phone: 'Téléphone', address: 'Bureau', hours: 'Heures', daySpan: (a, b) => `Du ${a.toLowerCase()} au ${b.toLowerCase()}`,
     map: { show: 'Afficher la carte', note: 'La carte provient d’OpenStreetMap, qui verra votre adresse IP.', title: 'Carte du secteur du bureau', open: 'Ouvrir dans OpenStreetMap' },
-    form: { title: 'Demander une soumission', kind: 'Que voulez-vous envoyer?', quote: 'Une demande de soumission', question: 'Une question', name: 'Nom complet', email: 'Courriel', phone: 'Téléphone', optional: 'facultatif', service: 'Service', choose: 'Choisir un service', location: 'Lieu du projet', message: 'De quoi avez-vous besoin?', send: 'Envoyer la demande', sendQuestion: 'Envoyer la question', yourQuestion: 'Votre question', account: 'Votre session est ouverte. Depuis votre compte, vous pouvez aussi envoyer des plans et des photos.', accountLink: 'L’envoyer depuis votre compte',
+    form: { title: 'Demander une soumission', kind: 'Que voulez-vous envoyer?', quote: 'Une demande de soumission', question: 'Une question', name: 'Nom complet', email: 'Courriel', phone: 'Téléphone', optional: 'facultatif', service: 'Service', choose: 'Choisir un service', location: 'Lieu du projet', message: 'De quoi avez-vous besoin?', send: 'Envoyer la demande', sendQuestion: 'Envoyer la question', yourQuestion: 'Votre question',
       receivedTitle: 'Nous avons votre demande', received: (r) => `Votre référence est ${r}. Nous la lirons et vous répondrons par courriel.`, questionTitle: 'Nous avons votre question', questionText: 'Nous vous répondrons par courriel.', again: 'Écrire autre chose' },
   },
-  footer: { about: 'Conception, construction, rénovation et entretien de maisons.', services: 'Services', site: 'Site', contact: 'Contact', legal: 'Mentions', privacy: 'Politique de confidentialité', terms: 'Mentions légales' },
+  footer: { about: 'Conception, construction, rénovation et entretien de maisons.', privacy: 'Politique de confidentialité', terms: 'Mentions légales', office: 'Administration' },
   explorer: {
+    levels: ['Rez-de-chaussée', 'Étage', 'Grenier', 'Toit'],
     title: 'Explorateur 3D', back: 'Retour', loading: 'Chargement de la maquette', failed: 'La maquette n’a pas pu être chargée. Vérifiez votre connexion, puis réessayez.', retry: 'Réessayer', noWebgl: 'Ce navigateur ne peut pas afficher la 3D. La liste des éléments contient toutes les informations.',
     help: 'Glissez pour tourner, faites défiler pour zoomer, glissez avec le bouton droit pour déplacer. Cliquez sur un élément pour en savoir plus.',
     helpTouch: 'Glissez pour tourner, pincez pour zoomer, déplacez avec deux doigts. Touchez un élément pour en savoir plus.', details: 'Détails',
@@ -121,11 +119,10 @@ export const fr: Dictionary = {
     title: 'Politique de confidentialité', draft: 'Ébauche pour le site en préparation. Un juriste doit réviser la version finale avant le lancement.',
     sections: [
       { title: 'Ce que cette version recueille', text: 'Si vous ne faites que naviguer, rien. Le site n’a aucun outil de suivi et ne dépose aucun témoin.' },
-      { title: 'Comptes', text: 'Si vous créez un compte, nous conservons votre nom, votre adresse courriel et votre langue, ainsi que votre téléphone et votre entreprise si vous les donnez. Votre mot de passe est conservé sous une forme impossible à relire. Pour protéger le compte, nous notons l’adresse IP, le navigateur et l’heure de chaque connexion. La connexion dépose un seul témoin, qui vous garde connecté et ne sert à rien d’autre.' },
+      { title: 'Demandes et questions', text: 'Quand vous utilisez le formulaire de contact, nous conservons ce que vous écrivez afin d’y répondre : votre nom, votre adresse courriel, votre téléphone si vous le donnez, ainsi que le service, le lieu et la description de votre projet. Seuls nos administrateurs peuvent le lire. Pour empêcher les abus, nous comptons aussi, pendant un court moment, les messages qui viennent d’une même adresse Internet.' },
       { title: 'Cartes', text: 'La carte ne se charge que si vous le demandez. Elle provient d’OpenStreetMap, qui reçoit alors votre adresse IP.' },
-      { title: 'Demandes, rendez‑vous et messages', text: 'Nous conservons ce que vous nous envoyez afin d’y répondre : nom, coordonnées, description du projet, fichiers, rendez-vous, remarques et messages. Nos administrateurs et les responsables de votre projet peuvent les lire. Les autres clients ne le peuvent pas. Si vous évaluez votre projet, le site ne montre votre évaluation que si vous l’autorisez, avec le nom que vous choisissez, et vous pouvez la retirer à tout moment. Nous vous écrivons par courriel lorsque quelque chose change.' },
-      { title: 'L’assistant', text: 'Si vous écrivez à l’assistant dans votre compte, votre question et les parties de votre dossier nécessaires à la réponse sont envoyées à Anthropic, qui exploite le modèle de langage et les conserve jusqu’à 30 jours. Nous gardons la conversation pour que vous puissiez la relire, ainsi qu’un journal de chaque action préparée. Rien n’est envoyé à Anthropic si vous n’utilisez pas l’assistant.' },
-      { title: 'Reste à décider', text: 'La durée de conservation de ces dossiers et la façon de les faire corriger ou supprimer seront indiquées ici avant le lancement.' },
+      { title: 'Administrateurs', text: 'Les visiteurs n’ont pas de compte ici. Nos administrateurs en ont un. Leur mot de passe est conservé sous une forme impossible à relire, et nous notons l’adresse IP, le navigateur et l’heure de chaque connexion. La connexion dépose un seul témoin, qui ne sert à rien d’autre.' },
+      { title: 'Reste à décider', text: 'La durée de conservation de ce que vous envoyez et la façon de le faire corriger ou supprimer seront indiquées ici avant le lancement.' },
     ],
   },
   legal: {

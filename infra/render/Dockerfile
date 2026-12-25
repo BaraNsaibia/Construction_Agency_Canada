@@ -26,6 +26,6 @@ COPY backend/app ./app
 COPY infra/render/start.py ./start.py
 # Never inside /srv: the web server hands out everything in its folder.
 COPY --from=site /site/frontend/dist /site
-RUN python -m compileall -q app && useradd --system --uid 10001 --no-create-home corbel && mkdir /data && chown corbel /data
+RUN python -m compileall -q app && useradd --system --uid 10001 --no-create-home corbel
 USER corbel
 CMD ["python", "start.py"]

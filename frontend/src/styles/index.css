@@ -2,10 +2,7 @@
 @import "@fontsource-variable/archivo/wdth.css";
 @import "./stage.css";
 @import "./explorer.css";
-@import "./portal.css";
-@import "./workspace.css";
-@import "./model.css";
-@import "./assistant.css";
+@import "./office.css";
 @import "./phone.css";
 
 /* Tokens. Field colours match src/building/colour.ts, which a test verifies. */
@@ -83,18 +80,14 @@
   .input { width: 100%; min-height: 3rem; padding: .6rem .8rem; border: 1.5px solid color-mix(in srgb, var(--ink) 55%, transparent); border-radius: 3px; background: #fff; color: var(--color-ink); }
   /* A text box grows with its text. No corner to drag: drawing that corner made the page stutter as it came into view. */
   textarea.input { resize: none; }
-  textarea.input[rows]:not(.ask *) { --rows: 4; field-sizing: content; min-height: calc(var(--rows) * 1lh + 1.35rem); max-height: 70vh; }
-  textarea.input[rows="2"]:not(.ask *) { --rows: 2; }
-  textarea.input[rows="3"]:not(.ask *) { --rows: 3; }
-  textarea.input[rows="5"]:not(.ask *) { --rows: 5; }
+  textarea.input[rows] { --rows: 4; field-sizing: content; min-height: calc(var(--rows) * 1lh + 1.35rem); max-height: 70vh; }
+  textarea.input[rows="3"] { --rows: 3; }
   .input:disabled { background: color-mix(in srgb, var(--color-ink) 5%, #fff); cursor: not-allowed; opacity: 1; }
 
   .input[aria-invalid] { border: 2.5px solid var(--color-alert); }
   .field-problem { margin-top: .375rem; font-size: 1rem; font-weight: 600; color: var(--color-alert); }
   .form-message { padding: .8rem 1rem; border-radius: 3px; background: var(--color-mist); font-weight: 600; }
   .form-message[data-bad] { background: var(--color-alert); color: #fff; }
-  .progress { flex: 1; height: 10px; border: 1.5px solid var(--ink); }
-  .progress span { display: block; height: 100%; background: var(--ink); }
 
   /* Header takes its colours from whatever is beneath it. */
   .site-header { --ink: var(--color-ink); --on-ink: #fff; position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; gap: 24px; padding: calc(18px + env(safe-area-inset-top)) var(--gutter) 18px; font-size: 1rem; color: var(--ink); background: var(--head, transparent); }

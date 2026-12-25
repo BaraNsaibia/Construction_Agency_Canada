@@ -1,5 +1,5 @@
 import type { FieldName } from '../../building/colour.ts';
-import { FILM_ZOOM, FLOOR_CHAPTER } from '../../building/film.ts';
+import { FILM_ZOOM } from '../../building/film.ts';
 import type { Span, StageState } from '../../building/timeline.ts';
 import type { Placing } from './film-player.ts';
 import { shapeOf, type Shape } from './first-picture.ts';
@@ -26,16 +26,7 @@ export function measure(stage: HTMLElement, story: HTMLElement, header: HTMLElem
   const offset = story.getBoundingClientRect().top + scrollY;
   const box = (el: Element) => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, height: r.height }; };
   const chapters = [...story.querySelectorAll<HTMLElement>('[data-chapter]')];
-  const spans = chapters.map((el, i) => {
-    const { top, height } = box(el), span: Span = { top: top - offset, height };
-    const cover = el.nextElementSibling as HTMLElement | null, next = chapters[i + 1];
-    if (cover?.dataset.cover && next) {
-      const c = box(cover.firstElementChild ?? cover), end = c.top + c.height;
-      // "before": the building waits, then changes in the open. "during": it changes while out of sight.
-      span.gap = cover.dataset.cover === 'before' ? { from: end - view * 0.4, to: box(next).top } : { from: c.top, to: c.top + (c.height - view) * 0.6 };
-    }
-    return span;
-  });
+  const spans = chapters.map((el): Span => { const { top, height } = box(el); return { top: top - offset, height }; });
   const panels = [...story.querySelectorAll<HTMLElement>('.panel')].map((el) => { const { top, height } = box(el); return { top, bottom: top + height, field: el.dataset.field as FieldName | undefined }; });
   const texts = [...story.querySelectorAll<HTMLElement>('.copy')].map((copy) => {
     const top = copy.getBoundingClientRect().top;
@@ -50,8 +41,8 @@ export function measure(stage: HTMLElement, story: HTMLElement, header: HTMLElem
   } else if (shape === 'tall') {
     // The picture is wider than the screen, so the street runs out of sight on both sides.
     scale = view * Math.min(1, width / view / 1.25);
-    // The roofs begin a third of the picture above its middle, the trees by the lake at its very top. Both stay clear of the text.
-    y = Math.min(view - scale * 0.44, Math.max(view * 0.72, Math.max(...texts.map((t) => t.bottom)) + scale * 0.33, (texts[FLOOR_CHAPTER]?.bottom ?? 0) + scale * 0.5));
+    // The roofs begin a third of the picture above its middle. They stay clear of the text.
+    y = Math.min(view - scale * 0.44, Math.max(view * 0.72, Math.max(...texts.map((t) => t.bottom)) + scale * 0.33));
     soft = [0, 0, 0.12, 0.1];
   } else {
     scale = Math.min(view * 1.02, width * 0.46);

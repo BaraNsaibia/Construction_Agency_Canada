@@ -1,5 +1,5 @@
 #!/bin/sh
-# Writes one dated folder with the database and the uploaded files. "backup.sh nightly" does that every night.
+# Writes one dated folder with the database. "backup.sh nightly" does that every night.
 set -eu
 
 once() {
@@ -7,10 +7,8 @@ once() {
   part=/backups/.unfinished-$stamp
   mkdir -p "$part"
   pg_dump --format=custom --no-password --file="$part/database.dump"
-  # The rows are read first. A file that arrives meanwhile is only extra; a file that a row needs is never missing.
-  tar -C /data -cf "$part/files.tar" .
   pg_restore --list "$part/database.dump" > /dev/null
-  (cd "$part" && sha256sum database.dump files.tar > SHA256SUMS)
+  (cd "$part" && sha256sum database.dump > SHA256SUMS)
   # Only a finished backup gets its name.
   mv "$part" "/backups/$stamp"
   echo "Backup $stamp written: $(du -sh "/backups/$stamp" | cut -f1)"

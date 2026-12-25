@@ -14,10 +14,10 @@ export function AuthLayout({ title, text, children, needsEmail }: { title: strin
   return (
     <PageShell field="paper">
       <div className="field grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]" data-field="paper">
-        <section className="wrap flex min-h-[88vh] flex-col justify-center pt-32 pb-20 lg:pr-16">
+        <section className="wrap flex min-h-[74svh] flex-col justify-center pt-24 pb-12 max-lg:min-h-0 lg:pr-16">
           <h1 className="title-3">{title}</h1>
-          <p className="mt-4 mb-9 max-w-[44ch]">{closed ? t.errors.NO_EMAIL : text}</p>
-          <div className="w-full max-w-[30rem]">{closed ? <Link className="button" to={to('login')}>{t.register.login}</Link> : children}</div>
+          <p className="mt-3 mb-7 max-w-[44ch]">{closed ? t.errors.NO_EMAIL : text}</p>
+          <div className="w-full max-w-[30rem]">{closed ? <Link className="button" to={to('login')}>{t.forgot.back}</Link> : children}</div>
         </section>
         <div className="field relative overflow-hidden max-lg:hidden" data-field="blueprint">
           <img className="absolute inset-0 size-full object-cover" src={media('renders/orchard-drawing.webp')} alt={t.drawing} />

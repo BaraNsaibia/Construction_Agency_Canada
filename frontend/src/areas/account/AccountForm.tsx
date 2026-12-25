@@ -71,7 +71,7 @@ export function AccountForm({ fields, submit, send, done }: { fields: FormField[
   return (
     <form ref={form} onSubmit={onSubmit} noValidate className="grid gap-5">
       {fields.map((f) => <Input key={f.name} field={f} id={`${id}-${f.name}`} problem={problems[f.name]} />)}
-      <div role={message?.bad ? 'alert' : 'status'}>{message && <p className="form-message" data-bad={message.bad || undefined}>{message.text}</p>}</div>
+      <div role={message?.bad ? 'alert' : 'status'} className="empty:-mt-5">{message && <p className="form-message" data-bad={message.bad || undefined}>{message.text}</p>}</div>
       <button type="submit" className="button justify-self-start" aria-disabled={busy || undefined}>{submit}</button>
     </form>
   );

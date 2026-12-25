@@ -30,7 +30,7 @@ export function loadSite() {
 }
 const subscribe = (tell: () => void) => { readers.add(tell); if (!asked) loadSite(); return () => { readers.delete(tell); }; };
 
-export interface ShownProject { slug: string; title: string; summary: string; category: ProjectCategory; location: string; status: 'IN_PROGRESS' | 'COMPLETED'; start: string | null; end: string | null; field: FieldName; picture: boolean; isSample: boolean; /** By the client, with their consent. */ rating: Schemas['PublicRating'] | null; /** The demonstration house with renders and a 3D model of its own. */ model: ModelId | null }
+export interface ShownProject { slug: string; title: string; summary: string; category: ProjectCategory; location: string; status: 'IN_PROGRESS' | 'COMPLETED'; start: string | null; end: string | null; field: FieldName; isSample: boolean; /** By the client, with their consent. */ rating: Schemas['PublicRating'] | null; /** The demonstration house with renders and a 3D model of its own. */ model: ModelId | null }
 
 export function useSite() {
   const { site, failed } = useSyncExternalStore(subscribe, () => state), { lang, t } = useLocale();
@@ -39,7 +39,7 @@ export function useSite() {
     const projects = site?.projects.map((p, i): ShownProject => {
       const sample = p.is_demonstration ? SAMPLES.find((s) => s.slug === p.slug) : undefined;
       return {
-        slug: p.slug, title: sample?.title === p.title ? t.projects.items[sample.slug].title : p.title, summary: own(p.summary_en, p.summary_fr), category: p.category, status: p.status, start: p.start_date, end: p.end_date, picture: p.has_image, isSample: p.is_demonstration, rating: p.rating,
+        slug: p.slug, title: sample?.title === p.title ? t.projects.items[sample.slug].title : p.title, summary: own(p.summary_en, p.summary_fr), category: p.category, status: p.status, start: p.start_date, end: p.end_date, isSample: p.is_demonstration, rating: p.rating,
         location: sample?.location.en === p.location ? sample.location[lang] : p.location, field: sample?.field ?? (i % 2 ? 'stone' : 'mist'), model: sample?.slug ?? null,
       };
     });

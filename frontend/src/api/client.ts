@@ -36,21 +36,3 @@ export async function api<T = void>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | '
   if (!response.ok) throw await refusal(response);
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
-
-/** Sends something and hands over each event of the answer while it is being written. */
-export async function follow(path: string, body: unknown, onEvent: (name: string, data: unknown) => void): Promise<void> {
-  const response = await reach(path, sending('POST', body));
-  if (!response.ok) throw await refusal(response);
-  const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
-  let waiting = '';
-  for (;;) {
-    const { done, value } = await reader.read().catch(() => { throw new ApiError(0, 'UNREACHABLE'); });
-    if (done) return;
-    const parts = (waiting + value).split('\n\n');
-    waiting = parts.pop()!;
-    for (const part of parts) {
-      const name = part.match(/^event: (.+)$/m)?.[1], data = part.match(/^data: (.+)$/m)?.[1];
-      if (name && data) onEvent(name, JSON.parse(data));
-    }
-  }
-}

@@ -12,10 +12,7 @@ import test_access as access
 from app.main import create_app
 
 TARGET = Path(__file__).parents[2] / "docs" / "api-reference.md"
-AUDIENCES = (
-    ("Anyone", access.PUBLIC), ("Signed in", access.EVERYONE), ("Client", access.CLIENT),
-    ("Staff", access.STAFF), ("Manager, administrator", access.MANAGERS), ("Administrator", access.ADMIN),
-)  # fmt: skip
+AUDIENCES = (("Anyone", access.PUBLIC), ("Administrator", access.ADMIN))
 
 
 def text() -> str:
@@ -24,8 +21,7 @@ def text() -> str:
         "Made from the API by `backend/tests/reference.py`; do not edit it by hand. [11. API](11-api.md) explains the "
         "rules that all addresses share. With the development services running, http://localhost:8000/api/docs also "
         "shows every field.", "",
-        "All addresses begin with `/api/v1`. **Who** says which role may use an address at all. Which records they "
-        "then see is narrower: a client sees their own, an employee their projects.",
+        "All addresses begin with `/api/v1`. **Who** says who may use an address.",
     ]  # fmt: skip
     groups: dict[str, list[str]] = {}
     for path, methods in create_app().openapi()["paths"].items():

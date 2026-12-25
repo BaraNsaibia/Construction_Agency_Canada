@@ -7,12 +7,12 @@ import { useSite, type ShownProject } from '../../content/live-site.ts';
 import { useLocale } from '../../i18n/index.tsx';
 import { MessagePage } from './MessagePage.tsx';
 import { PageShell } from './PageShell.tsx';
-import { Photo } from './sections/Projects.tsx';
+import { Plain } from './sections/Projects.tsx';
 import { usePage } from './use-page.ts';
 
 export function ProjectPage() {
   const { slug } = useParams(), { projects, failed } = useSite(), { t } = useLocale(), index = projects?.findIndex((p) => p.slug === slug) ?? -1;
-  if (!projects && !failed) return <PageShell field="mist"><div className="wrap field min-h-[80vh] pt-40" data-field="mist"><p role="status">{t.projects.loading}…</p></div></PageShell>;
+  if (!projects && !failed) return <PageShell field="mist"><div className="wrap field min-h-[80vh] pt-24" data-field="mist"><p role="status">{t.projects.loading}…</p></div></PageShell>;
   return projects && index >= 0 ? <Detail key={slug} project={projects[index]} next={projects.length > 1 ? projects[(index + 1) % projects.length] : null} /> : <MessagePage />;
 }
 
@@ -40,11 +40,11 @@ function Owner({ rating: r, field }: { rating: NonNullable<ShownProject['rating'
   const { t, lang, month } = useLocale(), x = t.projects.rating, [open, close] = QUOTES[r.language];
   return (
     <figure className="field" data-field={field}>
-      <div className="wrap grid gap-x-20 gap-y-8 py-24 lg:grid-cols-[auto_1fr]">
+      <div className="wrap grid gap-x-20 gap-y-5 py-14 max-lg:py-9 lg:grid-cols-[auto_1fr]">
         <div><h2 className="text-xl">{x.title}</h2><Stars value={r.stars} label={x.outOf(r.stars)} className="mt-4 text-[2.25rem]" /></div>
         <div>
           {r.comment && <blockquote lang={r.language} className="title-3 max-w-[26ch] font-semibold leading-tight tracking-tight whitespace-pre-wrap [text-indent:-.45em]">{open}{r.comment}{close}</blockquote>}
-          <figcaption className={r.comment ? 'mt-8' : ''}><b className="font-semibold">{r.name}</b>, {month(r.rated_at.slice(0, 10))}{r.comment && r.language !== lang && `. ${x.written[r.language]}`}{r.is_demonstration && <span className="sample block">{x.sample}</span>}</figcaption>
+          <figcaption className={r.comment ? 'mt-5' : ''}><b className="font-semibold">{r.name}</b>, {month(r.rated_at.slice(0, 10))}{r.comment && r.language !== lang && `. ${x.written[r.language]}`}{r.is_demonstration && <span className="sample block">{x.sample}</span>}</figcaption>
         </div>
       </div>
     </figure>
@@ -61,20 +61,20 @@ function Detail({ project, next }: { project: ShownProject; next: ShownProject |
   return (
     <PageShell field={project.field}>
       <div className="field" data-field={project.field}>
-        <div className="wrap grid gap-x-10 gap-y-6 pt-32 pb-10 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div className="wrap grid gap-x-10 gap-y-5 pt-28 pb-8 max-lg:pt-24 max-lg:pb-6 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
             <Link className="text-link" to={{ pathname: to('home'), hash: '#projects' }} viewTransition>{p.back}</Link>
-            <h1 className="title-1 mt-6">{project.title}</h1>
-            <p className="mt-5 max-w-[40ch] text-2xl">{project.summary}</p>
+            <h1 className="title-1 mt-4">{project.title}</h1>
+            <p className="mt-4 max-w-[40ch] text-2xl max-lg:text-xl">{project.summary}</p>
           </div>
           {model && <Link className="button justify-self-start" to={to('explore', project.slug)} viewTransition>{p.explore}</Link>}
         </div>
-        {model ? <Overlay model={model} /> : project.picture && <div className="reveal mx-auto aspect-[10/7] max-h-[82vh] w-full" style={{ viewTransitionName: 'project' }}><Photo project={project} eager /></div>}
+        {model && <Overlay model={model} />}
       </div>
 
       <div className="field" data-field="white">
-        <div className={`wrap grid gap-x-20 gap-y-12 py-24 ${text ? 'lg:grid-cols-[1.2fr_1fr]' : ''}`}>
-          {text && <div className="grid content-start gap-6 text-[clamp(1.25rem,1.7vw,1.625rem)] leading-normal">{text.description.map((d) => <p key={d}>{d}</p>)}</div>}
+        <div className={`wrap grid gap-x-20 gap-y-8 py-14 max-lg:py-9 ${text ? 'lg:grid-cols-[1.2fr_1fr]' : ''}`}>
+          {text && <div className="grid content-start gap-4 text-[clamp(1.25rem,1.7vw,1.625rem)] leading-normal">{text.description.map((d) => <p key={d}>{d}</p>)}</div>}
           <div className={text ? '' : 'max-w-2xl'}><dl>{facts.map(([k, v]) => <div key={k} className="rule grid grid-cols-[minmax(8rem,1fr)_1.6fr] gap-4 py-3"><dt className="font-semibold">{k}</dt><dd>{v}</dd></div>)}</dl>{project.isSample && <p className="sample mt-3">{t.sample.projects}</p>}</div>
         </div>
         {project.rating && <Owner rating={project.rating} field={project.field} />}
@@ -88,9 +88,9 @@ function Detail({ project, next }: { project: ShownProject; next: ShownProject |
 
       {next && (
         <Link to={to('project', next.slug)} viewTransition className="field group block" data-field={next.field}>
-          <div className="wrap grid items-center gap-8 py-16 lg:grid-cols-2">
+          <div className="wrap grid items-center gap-6 py-10 max-lg:py-8 lg:grid-cols-2">
             <div><span className="font-semibold">{p.next}</span><span className="display title-2 mt-3 block decoration-[3px] underline-offset-8 group-hover:underline">{next.title}</span></div>
-            <div className="reveal field aspect-[10/7]" data-field={next.field}>{next.model ? <Render name={`${next.model}-main`} alt="" className="grow-in" /> : <Photo project={next} />}</div>
+            <div className="reveal field aspect-[10/7]" data-field={next.field}>{next.model ? <Render name={`${next.model}-main`} alt="" className="grow-in" /> : <Plain title={next.title} />}</div>
           </div>
         </Link>
       )}

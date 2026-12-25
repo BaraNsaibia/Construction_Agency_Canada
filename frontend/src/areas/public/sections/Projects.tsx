@@ -6,9 +6,6 @@ import { loadSite, useSite, type ShownProject } from '../../../content/live-site
 import { PROJECT_CATEGORIES, type ProjectCategory } from '../../../content/types.ts';
 import { useLocale } from '../../../i18n/index.tsx';
 
-// Columns out of twelve. Rows alternate, like sheets of different sizes pinned to a wall.
-const SPANS = ['lg:col-span-7', 'lg:col-span-5', 'lg:col-span-5', 'lg:col-span-7'];
-
 /** The drawing appears under a mouse pointer. A phone does not need to fetch it. */
 const HOVERS = matchMedia('(hover: hover)').matches;
 
@@ -16,55 +13,51 @@ const HOVERS = matchMedia('(hover: hover)').matches;
 function Picture({ project }: { project: ShownProject }) {
   const { t, to } = useLocale(), moving = useViewTransitionState(to('project', project.slug));
   return (
-    <div className="reveal field aspect-[4/3] lg:aspect-auto lg:h-[clamp(20rem,36vw,40rem)]" data-field={project.field} style={{ viewTransitionName: moving ? 'project' : undefined }}>
+    <div className="reveal field aspect-[4/3]" data-field={project.field} style={{ viewTransitionName: moving ? 'project' : undefined }}>
       {project.model ? <>
         <Render name={`${project.model}-main`} alt={t.projects.items[project.model].alt} className="grow-in" />
         {HOVERS && <div className="drawing" aria-hidden="true"><Render name={`${project.model}-drawing`} alt="" /></div>}
-      </> : <Photo project={project} />}
+      </> : <Plain title={project.title} />}
     </div>
   );
 }
 
-/** The photograph chosen by the administrator. A project without one shows its name on a plain field. */
-export const Photo = ({ project, eager }: { project: ShownProject; eager?: boolean }) => (project.picture
-  ? <img src={`/api/v1/public/projects/${project.slug}/image`} alt={project.title} loading={eager ? 'eager' : 'lazy'} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-  : <span className="display title-2 absolute inset-0 grid place-content-center p-6 text-center" aria-hidden="true">{project.title}</span>);
+/** A project without pictures shows its name on a plain field. */
+export const Plain = ({ title }: { title: string }) => <span className="display absolute inset-0 grid place-content-center p-4 text-center text-[clamp(1.25rem,3vw,3rem)]" aria-hidden="true">{title}</span>;
 
 export function Projects() {
   const { t, to, month } = useLocale(), p = t.projects, { projects, failed } = useSite();
   const [category, setCategory] = useState<ProjectCategory | null>(null);
   const all = projects ?? [], shown = all.filter((x) => !category || x.category === category), kinds = PROJECT_CATEGORIES.filter((c) => all.some((x) => x.category === c));
   return (
-    <section id="projects" className="panel field" data-field="paper">
-      <div className="wrap pt-32 pb-28 max-lg:pt-24 max-lg:pb-16">
-        <h2 className="title-2 rise">{p.title}</h2>
-        <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
-          {/* Said about the sample projects. */}
-          {all.length > 0 && all.every((x) => x.isSample) && <p className="text-xl">{p.text}</p>}
-          {kinds.length > 1 && <div className="choices" role="group" aria-label={p.filter}>
+    <section id="projects" className="panel field scroll-mt-[4.5rem]" data-field="paper">
+      <div className="wrap pt-12 pb-14 max-lg:pt-8 max-lg:pb-9">
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+          <h2 className="title-2 rise">{p.title}</h2>
+          {kinds.length > 1 && <div className="choices max-lg:hidden" role="group" aria-label={p.filter}>
             <button type="button" aria-pressed={!category} onClick={() => setCategory(null)}>{p.all}</button>
             {kinds.map((c) => <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)}>{p.categories[c]}</button>)}
           </div>}
         </div>
-        {failed ? <p className="mt-12 flex flex-wrap items-center gap-5" role="alert">{p.failed}<button type="button" className="button line" onClick={loadSite}>{p.retry}</button></p>
-          : <p className={all.length ? 'sr-only' : 'mt-12'} role="status">{!projects ? `${p.loading}…` : all.length ? p.count(shown.length) : p.none}</p>}
-        <ul className="mt-12 grid gap-x-6 gap-y-14 max-lg:mt-8 max-lg:gap-y-10 lg:grid-cols-12">
-          {shown.map((x, i) => (
-              <li key={x.slug} className={shown.length === 1 ? 'lg:col-span-9' : SPANS[i % 4]}>
+        {failed ? <p className="mt-6 flex flex-wrap items-center gap-5" role="alert">{p.failed}<button type="button" className="button line" onClick={loadSite}>{p.retry}</button></p>
+          : <p className={all.length ? 'sr-only' : 'mt-6'} role="status">{!projects ? `${p.loading}…` : all.length ? p.count(shown.length) : p.none}</p>}
+        <ul className="mt-9 grid grid-cols-2 gap-x-6 gap-y-9 max-lg:mt-5 max-lg:gap-x-3.5 max-lg:gap-y-6 lg:grid-cols-3">
+          {shown.map((x) => (
+              <li key={x.slug}>
                 <Link to={to('project', x.slug)} viewTransition className="project-card block">
                   <Picture project={x} />
-                  <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-8">
-                    <h3 className="text-[1.625rem]">{x.title}</h3>
-                    <span className="font-semibold">{p.status[x.status]}</span>
+                  <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-x-6">
+                    <h3 className="text-[1.375rem] max-lg:text-[1.0625rem]">{x.title}</h3>
+                    <span className="text-base font-semibold">{p.status[x.status]}</span>
                   </div>
-                  <p className="mt-1">{x.summary}</p>
-                  <p className="mt-1">{[p.categories[x.category], x.location, x.end && month(x.end)].filter(Boolean).join(', ')}</p>
-                  {x.rating && <p className="mt-2 flex flex-wrap items-center gap-x-3"><Stars value={x.rating.stars} label={p.rating.outOf(x.rating.stars)} /><span className="font-semibold">{x.rating.name}</span></p>}
+                  <p className="text-base max-lg:hidden">{x.summary}</p>
+                  <p className="text-base max-lg:leading-snug">{x.location}{x.end && <span className="max-lg:hidden">, {month(x.end)}</span>}</p>
+                  {x.rating && <p className="mt-1 flex flex-wrap items-center gap-x-3 text-base"><Stars value={x.rating.stars} label={p.rating.outOf(x.rating.stars)} className="max-lg:text-[1rem]" /><span className="font-semibold max-lg:hidden">{x.rating.name}</span></p>}
                 </Link>
               </li>
           ))}
         </ul>
-        {all.some((x) => x.isSample) && <p className="sample mt-12">{t.sample.projects}</p>}
+        {all.some((x) => x.isSample) && <p className="sample mt-8 max-lg:mt-5">{t.sample.projects}</p>}
       </div>
     </section>
   );

@@ -7,11 +7,8 @@ flowchart LR
   V[Visitors] -- HTTPS --> W[web: Caddy, the built website]
   W -- inside network --> A[api]
   A --> D[(db: PostgreSQL)]
-  K[worker: email, reminders, IFC files] --> D
+  K[worker: email] --> D
   B[backup: every night] --> D
-  A & K --> F[(files)]
-  B --> F
-  A --> C[Claude API]
   K --> M[Your mail service]
 ```
 
@@ -21,12 +18,11 @@ Only the web server can be reached from outside. The database has no open port.
 
 | Need | Detail |
 |---|---|
-| A server | Linux, 2 processors, 4 GB of memory, 40 GB of disk. The trial used about 350 MB of memory at rest; building the images and converting IFC files need more |
+| A server | Linux, 2 processors, 2 GB of memory, 20 GB of disk. Building the images needs the most |
 | Docker Engine 27 or later, with Compose | Older versions cannot give the outer network IPv6, and IPv6 visitors would then share one attempt limit |
 | A domain name | Its DNS entry must point to the server before the first start, because the certificate is requested then |
 | Ports 80 and 443 open | Port 80 only forwards to HTTPS |
-| A mail service | Any SMTP account with encryption. Without it nobody can confirm an address or open an invitation |
-| A Claude API key | Optional. Without one the assistants say they are not set up |
+| A mail service | Any SMTP account with encryption. Without it no administrator can be invited, and nobody hears of a new message |
 
 ## First installation
 
@@ -50,9 +46,9 @@ Run these on the server, in the project folder.
    docker compose -f compose.production.yaml --env-file production.env run --rm api python -m app.first_admin --name "Ada Roy" --email ada@example.com
    ```
 
-   Add `--language fr` for a French invitation. If the email does not arrive, correct the mail settings, repeat step 2, then repeat this command: it sends the invitation again. Once an administrator has opened the account, the command refuses, and further people are invited on the **Accounts** page.
+   Add `--language fr` for a French invitation. If the email does not arrive, correct the mail settings, repeat step 2, then repeat this command: it sends the invitation again. Invite further administrators with the same command and another address.
 
-4. Sign in and follow **Before you open** on the overview page. [The administrator guide](10-administrator-guide.md) takes it from there.
+4. Enter the company, its services, opening hours and projects in the database. There is no page for this any more. The tables are `company_settings`, `services`, `availability_rules` and `projects`; `backend/app/seed.py` shows how they are filled. Until then the website shows no contact details, and the form offers no service to choose.
 
 The demonstration records never reach production: the seed refuses to run there.
 
@@ -64,7 +60,7 @@ The demonstration records never reach production: the seed refuses to run there.
 | Open `http://` and your address | You land on `https://` |
 | `https://` your address `/api/v1/health` | `{"status":"ok"}` |
 | Ask for a new password on the sign-in page | The email arrives, with links to your address |
-| Sign in, then open **Your account** | The list of sessions shows your own address, not `172.…` |
+| Sign in, then run `… exec db psql -U corbel_owner -d corbel -c "SELECT DISTINCT ip FROM activity_logs"` | It shows your own address, not `172.…` |
 
 The last one matters. Attempt limits count per address, so if everyone shows the same one, everyone shares one limit.
 
@@ -78,7 +74,7 @@ To go back, put the previous version in place **and restore the backup**. An old
 
 ## Backups
 
-One is made every night at the hour in `BACKUP_HOUR_UTC` and kept for `BACKUP_KEEP_DAYS`. Each is a dated folder with the database, the uploaded files and their checksums.
+One is made every night at the hour in `BACKUP_HOUR_UTC` and kept for `BACKUP_KEEP_DAYS`. Each is a dated folder with the database and its checksum.
 
 **Copy the folder to another place**, for example with your provider's storage tool. A backup on the same server is lost with the server. It contains personal data, so keep it as private as the database.
 
@@ -96,7 +92,7 @@ docker compose -f compose.production.yaml --env-file production.env logs --tail 
 
 ### Restore
 
-This **replaces the whole database and all files** with the ones in the backup. Name the folder.
+This **replaces the whole database** with the one in the backup. Name the folder.
 
 ```sh
 docker compose -f compose.production.yaml --env-file production.env stop api worker
@@ -110,7 +106,7 @@ docker compose -f compose.production.yaml --env-file production.env run --rm res
 docker compose -f compose.production.yaml --env-file production.env up -d --wait
 ```
 
-A damaged backup is refused before anything is touched. If the database part fails, the database stays as it was. Try a restore on a spare machine once before you rely on it.
+A damaged backup is refused before anything is touched. If the restore fails, the database stays as it was. Try a restore on a spare machine once before you rely on it.
 
 ## Search engines
 
@@ -123,7 +119,6 @@ The pages are drawn in the browser. Google reads such pages; some other search e
 - [ ] The legal page has the registered company name and licence number. The privacy page states how long records are kept. Both texts are drafts.
 - [ ] A French speaker has read the French texts.
 - [ ] The office is in the time zone of Toronto and Montréal. Elsewhere, change `time_zone` in the table `company_settings` and `timeZone` in `frontend/src/content/site.ts` together.
-- [ ] Uploaded files are checked by type, size and content, not for viruses. Add a scanner if clients you do not know will send files.
 - [ ] Two-step sign-in is not built. Until it is, administrators need long, unique passwords.
 - [ ] Someone reads the logs, or connects them to a monitoring service: `docker compose … logs api worker`.
 
@@ -136,4 +131,3 @@ The pages are drawn in the browser. Google reads such pages; some other search e
 | No email arrives | `logs worker` shows the answer of the mail server. Failed emails are tried again by themselves |
 | "This request did not come from our site" | The address in the browser differs from `SITE_ADDRESS`, for example with or without `www` |
 | "Too many attempts" for everybody | See the last check above |
-| The assistant says it is not set up | `ANTHROPIC_API_KEY` is empty or refused. Add it to `production.env`, repeat step 2 |

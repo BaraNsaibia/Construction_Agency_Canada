@@ -8,7 +8,6 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
 import { createGeometries, partMatrix } from '../src/building/geometry.ts';
 import { createMaterials, isPlant } from '../src/building/materials.ts';
 import { MODELS } from '../src/building/models/index.ts';
-import { hillcrestServices } from '../src/building/models/hillcrest-services.ts';
 import type { BuildingModel } from '../src/building/types.ts';
 
 // The exporter was written for browsers and reads blobs through FileReader.
@@ -57,7 +56,3 @@ async function save(file: string, id: string, model: BuildingModel) {
 const folder = (path: string) => { const at = fileURLToPath(new URL(path, import.meta.url)); mkdirSync(at, { recursive: true }); return at; };
 const site = folder('../public/models/');
 for (const [id, create] of Object.entries(MODELS)) await save(`${site}${id}.glb`, id, create());
-
-// The workspace also follows the work above the ceilings. The server keeps this file and sends it to the team only.
-const building = MODELS.hillcrest(), services = hillcrestServices();
-await save(`${folder('../../backend/app/seed_data/files/')}hillcrest.glb`, 'hillcrest', { ...building, parts: [...building.parts, ...services.parts], components: [...building.components, ...services.components] });

@@ -13,14 +13,12 @@
 	encode zstd gzip
 
 	handle /api/* {
-		# The largest upload is a building model. The API checks every size again.
+		# Nothing is uploaded here but short texts. The API checks every size again.
 		request_body {
-			max_size 101MB
+			max_size 1MB
 		}
 		reverse_proxy {$API_ADDRESS:api-inside:8000} {
 			header_up X-Forwarded-For {client_ip}
-			# Live updates and answers of the assistant must not wait in a buffer.
-			flush_interval -1
 		}
 	}
 

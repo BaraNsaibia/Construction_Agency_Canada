@@ -3,7 +3,7 @@ import type { Dictionary } from './types.ts';
 export const en: Dictionary = {
   meta: { title: 'Corbel | Design and construction', description: 'Corbel designs, builds, renovates and maintains houses.' },
   skip: 'Skip to content',
-  nav: { home: 'Home', about: 'About', structure: 'How we build', services: 'Services', projects: 'Projects', building: '3D house', contact: 'Contact', login: 'Client login', account: 'My account', quote: 'Request a quote', menu: 'Menu', close: 'Close', main: 'Main', switchTo: 'Français', switchLabel: 'Lire cette page en français' },
+  nav: { home: 'Home', about: 'About', services: 'Services', projects: 'Projects', contact: 'Contact', quote: 'Request a quote', menu: 'Menu', close: 'Close', main: 'Main', switchTo: 'Français', switchLabel: 'Lire cette page en français' },
   sample: {
     figures: 'Sample figures, to be replaced with the company’s own.',
     projects: 'Sample projects, shown with original renders of our demonstration models.',
@@ -12,8 +12,8 @@ export const en: Dictionary = {
     model: 'Demonstration model',
     noEmail: 'This demonstration sends no emails.',
   },
-  home: { title: 'Built to the drawing.', text: 'We design, build and look after houses. Scroll to watch one come together.', request: 'Tell us about your house', projects: 'Explore our projects', scene: 'Three-dimensional model of a white house with a wooden garage. As you scroll it becomes a line drawing, then a timber frame, then separated floors. A house by a lake follows, first by day and then lit at night.' },
-  about: { title: 'It starts as a line.', text: 'Architects, engineers and site managers settle every dimension together before anyone starts digging.' },
+  home: { title: 'Built to the drawing.', text: 'We design, build and look after houses. Scroll to watch one come together.', request: 'Tell us about your house', projects: 'See our projects', scene: 'Three-dimensional model of a white house with a wooden garage. As you scroll it becomes a line drawing, then a timber frame.' },
+  about: { title: 'It starts as a line.', text: 'Corbel designs and builds houses, and nothing else. Architects, engineers and site managers settle every dimension together before anyone starts digging.', more: 'More about us' },
   company: {
     title: 'One company, from first sketch to upkeep',
     intro: [
@@ -40,9 +40,8 @@ export const en: Dictionary = {
     ],
     statsTitle: 'Experience',
   },
-  structure: { title: 'Then it stands up.', text: 'Foundations, walls, floors and rafters go in first. Clients follow each step from their own account.' },
   services: {
-    title: 'One team for every layer.', hint: 'Choose a service to see what it includes.', includes: 'What it includes', request: 'Request this service',
+    title: 'One team for every layer.', includes: 'What it includes', request: 'Request this service',
     items: {
       houses: { name: 'New houses', summary: 'Family houses and townhouses, from the first shovel to the keys.', description: 'We build on open lots and between existing houses. The price is itemized before work starts, and you approve every change to it.', includes: ['Site study and permit drawings', 'Foundations, frame and roof', 'Interior work and landscaping', 'Handover file with warranties'] },
       extensions: { name: 'Extensions', summary: 'More room, joined properly to the house you already have.', description: 'An extension has to meet an old roof, an old wall and an old foundation. We measure those first, then draw the new part around them.', includes: ['Ground floor and upper floor extensions', 'Garages, studios and sunrooms', 'Attic and basement conversions', 'Matching or contrasting finishes'] },
@@ -55,7 +54,7 @@ export const en: Dictionary = {
     },
   },
   projects: {
-    title: 'Projects', text: 'From a brick bungalow to a chalet in the woods.', loading: 'Loading the projects', failed: 'We cannot load the projects right now.', retry: 'Try again', none: 'No project is published yet.', filter: 'Filter by category', all: 'All', view: 'View project',
+    title: 'Projects', loading: 'Loading the projects', failed: 'We cannot load the projects right now.', retry: 'Try again', none: 'No project is published yet.', filter: 'Filter by category', all: 'All',
     count: (n) => (n === 1 ? '1 project' : `${n} projects`),
     categories: { house: 'Family houses', townhouse: 'Townhouses', cottage: 'Cottages and chalets', renovation: 'Renovations and extensions' },
     status: { IN_PROGRESS: 'In progress', COMPLETED: 'Completed' },
@@ -72,16 +71,15 @@ export const en: Dictionary = {
       summit: { title: 'Summit Chalet', summary: 'A steep roof that sheds the snow and frames the view.', description: ['The roof comes down almost to the ground, so there is little wall to heat and snow slides off by itself. The front is glass from the floor to the ridge.', 'The bedroom floor stops short of the glass and looks down into the living room. A stone chimney stands outside, along the roof.'], scope: ['House design', 'Timber frame', 'Glazing', 'Terrace'], alt: 'A-shaped chalet with a glass front, a dark metal roof and a stone chimney among spruces' },
     },
   },
-  building: { title: 'Every floor, opened up.', text: 'This is a demonstration house. Pick a floor to lift off everything above it. In the 3D explorer you can also turn the house and look inside.', choose: 'Choose a floor', whole: 'Whole house', levels: ['Ground floor', 'Upper floor', 'Attic', 'Roof'], uses: ['Living room, kitchen and garage', 'Three bedrooms and a studio', 'Reading and guest room', 'Rafters and metal roofing'], foundations: 'Foundations', open: 'Open the full 3D explorer' },
   contact: {
-    title: 'Your turn. What shall we build?', text: 'Tell us about your land or your house, and what you need. We visit, then send you a preliminary quotation.',
     email: 'Email', phone: 'Phone', address: 'Office', hours: 'Hours', daySpan: (a, b) => `${a} to ${b}`,
     map: { show: 'Show the map', note: 'The map loads from OpenStreetMap, which will see your IP address.', title: 'Map of the office area', open: 'Open in OpenStreetMap' },
-    form: { title: 'Request a quote', kind: 'What would you like to send?', quote: 'A quote request', question: 'A question', name: 'Full name', email: 'Email', phone: 'Phone', optional: 'optional', service: 'Service', choose: 'Choose a service', location: 'Project location', message: 'What do you need?', send: 'Send request', sendQuestion: 'Send question', yourQuestion: 'Your question', account: 'You are signed in. From your account you can also send plans and photos.', accountLink: 'Send it from your account',
+    form: { title: 'Request a quote', kind: 'What would you like to send?', quote: 'A quote request', question: 'A question', name: 'Full name', email: 'Email', phone: 'Phone', optional: 'optional', service: 'Service', choose: 'Choose a service', location: 'Project location', message: 'What do you need?', send: 'Send request', sendQuestion: 'Send question', yourQuestion: 'Your question',
       receivedTitle: 'We have your request', received: (r) => `Your reference is ${r}. We will read it and answer you by email.`, questionTitle: 'We have your question', questionText: 'We will answer you by email.', again: 'Write something else' },
   },
-  footer: { about: 'Design, construction, renovation and maintenance of houses.', services: 'Services', site: 'Site', contact: 'Contact', legal: 'Legal', privacy: 'Privacy policy', terms: 'Legal information' },
+  footer: { about: 'Design, construction, renovation and maintenance of houses.', privacy: 'Privacy policy', terms: 'Legal information', office: 'Administration' },
   explorer: {
+    levels: ['Ground floor', 'Upper floor', 'Attic', 'Roof'],
     title: '3D explorer', back: 'Back', loading: 'Loading the model', failed: 'The model could not be loaded. Check your connection, then try again.', retry: 'Try again', noWebgl: 'This browser cannot show 3D. The parts list still has all the information.',
     help: 'Drag to turn, scroll to zoom, right-drag to move. Click a part to learn about it.',
     helpTouch: 'Drag to turn, pinch to zoom, move it with two fingers. Tap a part to learn about it.', details: 'Details',
@@ -121,11 +119,10 @@ export const en: Dictionary = {
     title: 'Privacy policy', draft: 'Draft for the preview site. A lawyer must review the final version before launch.',
     sections: [
       { title: 'What this preview collects', text: 'If you only browse, nothing. There are no tracking tools and no cookies.' },
-      { title: 'Accounts', text: 'If you create an account, we store your name, email address and language, and your phone number and company if you give them. Your password is stored only in a form that cannot be read back. To protect the account, we record the IP address, the browser and the time of each sign-in. Signing in sets one cookie, which keeps you signed in and does nothing else.' },
+      { title: 'Requests and questions', text: 'When you use the contact form we store what you write so that we can answer it: your name, your email address, your phone number if you give it, and the service, place and description of your project. Only our administrators can read it. To stop abuse we also count, for a short time, how many messages come from one internet address.' },
       { title: 'Maps', text: 'The map loads only when you ask for it. It comes from OpenStreetMap, which then receives your IP address.' },
-      { title: 'Requests, appointments and messages', text: 'We store what you send us so that we can answer it: your name, contact details, project description, files, appointments, remarks and messages. Our administrators and the people responsible for your project can read them. Other clients cannot. If you rate your project, the website shows your rating only if you allow it, with the name you choose, and you can take it back at any time. We email you when something changes.' },
-      { title: 'The assistant', text: 'If you write to the assistant in your account, your question and the parts of your own records needed to answer it are sent to Anthropic, which runs the language model and keeps them for up to 30 days. We keep the conversation so that you can read it again, and a log of every action it prepares. Nothing is sent to Anthropic if you do not use the assistant.' },
-      { title: 'Still to be decided', text: 'How long we keep these records, and how to have them corrected or deleted, will be stated here before launch.' },
+      { title: 'Administrators', text: 'Visitors have no accounts here. Our administrators do. Their password is stored only in a form that cannot be read back, and we record the IP address, the browser and the time of each sign-in. Signing in sets one cookie, which does nothing else.' },
+      { title: 'Still to be decided', text: 'How long we keep what you send, and how to have it corrected or deleted, will be stated here before launch.' },
     ],
   },
   legal: {

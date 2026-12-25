@@ -4,6 +4,8 @@ import { FIELD } from '../../src/building/colour.ts';
 import { MODELS } from '../../src/building/models/index.ts';
 import { en as accountEn } from '../../src/content/account/en.ts';
 import { fr as accountFr } from '../../src/content/account/fr.ts';
+import { en as officeEn } from '../../src/content/office/en.ts';
+import { fr as officeFr } from '../../src/content/office/fr.ts';
 import { en } from '../../src/content/en.ts';
 import { fr } from '../../src/content/fr.ts';
 import { SAMPLES } from '../../src/content/site.ts';
@@ -20,7 +22,7 @@ function texts(value: unknown, path = ''): [string, string][] {
 
 describe('both languages', () => {
   it('have the same entries, including list lengths, and none is empty', () => {
-    for (const [english, french] of [[en, fr], [accountEn, accountFr]]) {
+    for (const [english, french] of [[en, fr], [accountEn, accountFr], [officeEn, officeFr]]) {
       expect(texts(french).map(([k]) => k)).toEqual(texts(english).map(([k]) => k));
       for (const [path, text] of [...texts(english), ...texts(french)]) expect(text.trim(), path).not.toBe('');
     }
@@ -42,7 +44,7 @@ describe('both languages', () => {
 });
 
 describe('language switch', () => {
-  it.each([['/', '/fr'], ['/projects/orchard', '/fr/projets/orchard'], ['/explore/summit', '/fr/explorer/summit'], ['/privacy', '/fr/confidentialite'], ['/login', '/fr/connexion'], ['/account', '/fr/compte']])('%s and %s are the same page', (a, b) => {
+  it.each([['/', '/fr'], ['/projects/orchard', '/fr/projets/orchard'], ['/explore/summit', '/fr/explorer/summit'], ['/privacy', '/fr/confidentialite'], ['/login', '/fr/connexion'], ['/workspace', '/fr/bureau'], ['/workspace/messages/Q-12', '/fr/bureau/messages/Q-12'], ['/workspace/account', '/fr/bureau/compte']])('%s and %s are the same page', (a, b) => {
     expect(translatePath(a, 'fr')).toBe(b);
     expect(translatePath(b, 'en')).toBe(a);
   });
@@ -51,9 +53,10 @@ describe('language switch', () => {
 
 describe('what the server shares with the website', () => {
   it('emails link to pages that exist', () => {
-    const python = readFileSync('../backend/app/modules/auth/emails.py', 'utf8');
+    const python = readFileSync('../backend/app/modules/auth/emails.py', 'utf8'), inbox = readFileSync('../backend/app/modules/inbox/emails.py', 'utf8');
     for (const lang of ['en', 'fr'] as const) {
-      for (const [kind, page] of [['VERIFY_EMAIL', 'verify'], ['RESET_PASSWORD', 'reset'], ['INVITATION', 'reset'], ['ALREADY_REGISTERED', 'login'], ['PASSWORD_CHANGED', 'forgot']] as const) expect(python).toContain(`"${kind}": "${href(lang, page)}"`);
+      for (const [kind, page] of [['RESET_PASSWORD', 'reset'], ['INVITATION', 'reset'], ['PASSWORD_CHANGED', 'forgot']] as const) expect(python).toContain(`"${kind}": "${href(lang, page)}"`);
+      expect(inbox).toContain(`"${lang}": "${href(lang, 'message')}"`);
     }
   });
   it('the database starts with the content of the website (npm run assets:seed)', () => {

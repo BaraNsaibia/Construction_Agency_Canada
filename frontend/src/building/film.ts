@@ -1,6 +1,5 @@
 // The scroll story is rendered once, offline, and played back as you scroll. This file is what the
 // renderer (tools/film.ts) and the player (stage-loop.ts) have to agree on. It must not import three.js.
-import { LAKE_FLOORS, LAKE_ROOF, SLAB } from './measures.ts';
 import { CREST, FOOT, REST, TOP, smooth, type StageState } from './timeline.ts';
 
 export const FOV = 30;
@@ -8,31 +7,14 @@ export const FOV = 30;
 export const FILM_ZOOM = 1.08;
 /** Every eighth picture can be shown without the ones before it. */
 export const KEY = 8;
-const FRAMES = 128;
+/** Pictures in one change of the building. */
+export const FRAMES = 128;
 
-/** Stretches of the story in which the building changes. The change from chapter 3 to 4 happens behind the projects. */
-export const MOVES = [0, 1, 2, 4].map((from) => ({ from: from + REST, to: from + 1 }));
-/** The part of the film that lowers the cut through the building, floor by floor. */
-export const FLOORS = MOVES.length;
-export const FLOOR_CHAPTER = 4;
-
-const cutAt = (level: number) => (level >= LAKE_ROOF ? 9 : LAKE_FLOORS[level + 1] - SLAB - 0.55);
-/** Picture in the floor part at which this level is laid open. The roof stands for the whole building. */
-export const floorFrame = (level: number) => (level >= LAKE_ROOF ? 0 : 30 + (LAKE_ROOF - 1 - level) * 24);
-export const framesIn = (part: number) => (part === FLOORS ? floorFrame(0) + 1 : FRAMES);
-
-/** Height of the cut in one picture of the floor part. */
-export function cutIn(frame: number) {
-  for (let level = LAKE_ROOF; level > 0; level--) {
-    const a = floorFrame(level), b = floorFrame(level - 1);
-    if (frame <= b) return cutAt(level) + (cutAt(level - 1) - cutAt(level)) * smooth((frame - a) / (b - a));
-  }
-  return cutAt(0);
-}
+/** Stretches of the story in which the building changes. */
+export const MOVES = [0, 1].map((from) => ({ from: from + REST, to: from + 1 }));
 
 /** Story position of one picture. */
 export function positionOf(part: number, frame: number) {
-  if (part === FLOORS) return FLOOR_CHAPTER;
   const { from, to } = MOVES[part];
   return from + ((to - from) * frame) / (FRAMES - 1);
 }

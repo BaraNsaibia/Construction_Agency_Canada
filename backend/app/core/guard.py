@@ -5,11 +5,8 @@ from starlette.exceptions import HTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.core.errors import TOO_LARGE, reply
-from app.core.storage import MAX_FILE, MAX_MODEL
 
 MAX_BODY = 256 * 1024
-# The only routes that accept a file end like this. A building model may be larger than a document.
-UPLOADS = {"/model/files": MAX_MODEL, "/files": MAX_FILE}
 CSRF_HEADER = "x-corbel-request"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 HEADERS = {
@@ -30,8 +27,6 @@ class RequestGuard:
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
         headers, received = Headers(scope=scope), 0
-        path = scope["path"] if scope["method"] == "POST" else ""
-        most = next((size + 1 for ending, size in UPLOADS.items() if path.endswith(ending)), MAX_BODY)
 
         async def send_with_headers(message: Message) -> None:
             if message["type"] == "http.response.start" and scope["path"] != self.docs_path:
@@ -42,7 +37,7 @@ class RequestGuard:
             nonlocal received
             message = await receive()
             received += len(message.get("body", b""))
-            if received > most:
+            if received > MAX_BODY:
                 raise HTTPException(413)
             return message
 
@@ -54,6 +49,6 @@ class RequestGuard:
                 scope, receive, send_with_headers
             )
         length = headers.get("content-length", "0")
-        if not length.isdigit() or int(length) > most:
+        if not length.isdigit() or int(length) > MAX_BODY:
             return await reply(413, "TOO_LARGE", TOO_LARGE)(scope, receive, send_with_headers)
         await self.app(scope, receive_limited, send_with_headers)

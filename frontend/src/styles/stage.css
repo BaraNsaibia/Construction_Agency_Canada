@@ -1,19 +1,20 @@
 /* The scroll story: one fixed building behind the page, with text that steps aside while it moves. */
-/* As tall as the screen without the browser's bars, so that nothing moves when they slide away. */
-.stage { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; z-index: 0; background: linear-gradient(var(--above, #dfe6e9) var(--edge, 0px), var(--below, #dfe6e9) var(--edge, 0px)); }
+/* The scene stands still while the page scrolls past the marks, then leaves with it. As tall as the screen without the browser's bars, so that nothing moves when they slide away. */
+.reel { --step: 100vh; --scene: 100vh; position: relative; height: calc(2 * var(--step) + var(--scene)); }
+@supports (height: 1lvh) { .reel { --scene: 100lvh; } }
+.mark { position: absolute; top: calc(var(--at) * var(--step)); width: 1px; height: var(--step); pointer-events: none; }
+.scene { position: sticky; top: 0; height: var(--scene); overflow: hidden; }
+.stage { position: absolute; inset: 0; background: linear-gradient(var(--above, #dfe6e9) var(--edge, 0px), var(--below, #dfe6e9) var(--edge, 0px)); }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
 .stage[data-ready] canvas { opacity: 1; }
 .stage .still { position: absolute; right: 0; bottom: 0; width: min(62vw, 100vh); }
 
 .story { --ink: var(--color-ink); --on-ink: #fff; position: relative; z-index: 2; color: var(--ink); }
 .story.on-dark { --ink: #fff; --on-ink: var(--color-ink); }
-.chapter { height: 210vh; }
-.chapter.last { height: auto; min-height: 100vh; }
-.runway { height: 120vh; }
-.copy { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 92px 0 40px var(--gutter); width: calc(var(--gutter) + min(39vw, 41rem)); }
-/* The soft edge under the header trims whatever leaves this box, so it is wider than its text. */
-@media (min-width: 56.25rem) { .chapter.last .copy { width: min(100vw, calc(var(--gutter) + min(39vw, 41rem) + 9rem)); padding-right: 9rem; } }
-.copy.right { margin-left: auto; width: calc(var(--gutter) + min(32vw, 32rem)); padding-inline: 0 var(--gutter); }
+/* The texts stand in one place and take turns. */
+.copy { position: absolute; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 92px 0 40px var(--gutter); width: calc(var(--gutter) + min(39vw, 41rem)); }
+.copy.right { right: 0; width: calc(var(--gutter) + min(32vw, 32rem)); padding-inline: 0 var(--gutter); }
+.copy + .copy { opacity: 0; }
 .copy > p { margin-top: 1.5rem; max-width: 34ch; font-size: clamp(1.125rem, 1.4vw, 1.4375rem); line-height: 1.5; }
 .panel { position: relative; z-index: 3; }
 
@@ -22,30 +23,23 @@
 .story-lines button::after { content: "+"; font-weight: 400; font-size: 1.4em; line-height: 1; }
 .story-lines button:hover { padding-left: .6rem; border-color: var(--ink); }
 
-.floors { display: flex; flex-direction: column; margin: 1.8rem 0 1.4rem; width: 16rem; }
-.floors button { text-align: left; font-weight: 600; border-top: 2px solid var(--ink); padding: .6rem .85rem; min-height: 3rem; }
-.floors button:last-child { border-bottom: 2px solid var(--ink); }
-.floors button:hover { background: rgb(255 255 255 / .28); }
-.floors button[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
+/* The company in figures. Where there is no room, they are behind the link below the text. */
+.figures { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem 1.6rem; width: 100%; margin-top: 1.6rem; }
+.figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding-top: .55rem; border-top: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent); }
+.figures dt { font-size: 1rem; line-height: 1.25; }
+.figures dd { font-size: clamp(1.75rem, 2.5vw, 3rem); white-space: nowrap; }
+.figures-note, .copy > .figures-note { max-width: none; margin-top: .9rem; font-size: .9375rem; }
 
-.labels { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; opacity: 0; color: var(--ink); }
+.labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; opacity: 0; color: var(--ink); }
 .labels.on-dark { --ink: #fff; }
-.labels > div { position: absolute; left: 0; top: 0; padding-left: 30px; line-height: 1.2; white-space: nowrap; font-size: 1rem; }
+.labels > div { position: absolute; left: 0; top: 0; padding-left: 30px; line-height: 0; white-space: nowrap; font-size: 1rem; font-variant-numeric: tabular-nums; }
 .labels > div::before { content: ""; position: absolute; left: 0; top: 0; width: 22px; border-top: 1.5px solid currentColor; }
-.labels .height { display: none; line-height: 0; font-variant-numeric: tabular-nums; }
-.labels .use b, .labels .use span { display: block; transform: translateY(-9px); }
-.labels .use span { font-size: .9375rem; }
-.labels[data-mode=heights] .height { display: block; }
-.labels[data-mode=heights] .use, .labels[data-mode=heights] [data-level="-1"] { display: none; }
 
 /* The right-hand column stops growing here, so its titles do too. */
 @media (min-width: 100rem) { .copy:where(.right) .title-2 { font-size: 4.7rem; } }
 
-/* Beside the taken-apart house there is room for the names of the levels, and on wide screens for what is in them. */
-@media (max-width: 103.99rem) { .labels .use span { display: none; } }
 /* Too narrow for the text and the level labels side by side. */
-@media (max-width: 83.99rem), (max-aspect-ratio: 157/100) { .labels { display: none; } }
-@media (max-aspect-ratio: 166/100) { .labels[data-mode=heights] { display: none; } }
+@media (max-width: 83.99rem), (max-aspect-ratio: 166/100) { .labels { display: none; } }
 
 /* Short desktop windows: keep a whole chapter on screen. */
 @media (min-width: 56.25rem) and (max-height: 50rem) {
@@ -53,25 +47,23 @@
   .copy .title-1 { font-size: min(6.6vw, 14vh); }
   .copy .title-2 { font-size: min(4.7vw, 7.2vh); }
   .copy > p { margin-top: 1rem; font-size: 1.125rem; }
-  .floors { margin: 1.1rem 0 .8rem; }
-  .floors button { min-height: 2.6rem; padding-block: .35rem; }
+  .figures { gap: .6rem 1.4rem; margin-top: 1rem; }
+  .copy > .figures-note { margin-top: .6rem; font-size: .875rem; }
   .story-lines { margin-top: .9rem; }
   .story-lines button { min-height: 2.5rem; padding-block: .25rem; }
 }
 
 @media (max-width: 56.24rem) {
-  .copy, .copy.right { width: 100%; margin: 0; justify-content: flex-start; padding: 92px var(--gutter) 0; }
+  .copy, .copy.right { width: 100%; justify-content: flex-start; padding: 92px var(--gutter) 0; }
   .copy .title-1 { font-size: clamp(2.375rem, min(12.4vw, 8.2vh), 4.75rem); }
   .copy .title-2 { font-size: clamp(2rem, min(9.6vw, 7vh), 3.875rem); }
   .copy > p { margin-top: 1rem; font-size: 1.125rem; }
-  .chapter { height: 175vh; }
-  .runway { height: 90vh; }
+  .reel { --step: 85vh; }
   .story-lines { width: 100%; display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; margin-top: 1rem; }
   .story-lines button { font-size: 1rem; line-height: 1.2; min-height: 3rem; }
-  /* One row, so that the house keeps its place on small phones. */
-  .floors { flex-direction: row; width: 100%; max-width: 30rem; margin: 1rem 0 .4rem; }
-  .floors button, .floors button:last-child { flex: 1 1 auto; border: 1.5px solid var(--ink); font-size: 1rem; line-height: 1.15; min-height: 3rem; padding: .3rem .4rem; text-align: center; }
-  .floors button:not(:first-child) { border-left: 0; }
+  .figures { gap: .7rem 1.1rem; margin-top: 1rem; }
+  .figures > div { padding-top: .4rem; }
+  .copy > .figures-note { margin-top: .6rem; font-size: .875rem; }
   .copy .text-link { padding-block: .55rem; }
   .stage .still { width: 100%; }
 }
@@ -79,24 +71,21 @@
 /* Small phones: shorter text, so that the last line stays clear of the trees. */
 @media (max-width: 56.24rem) and (max-height: 43rem) and (max-aspect-ratio: 115/100) {
   .copy { padding-top: 84px; }
+  /* The foot of the page says the same. */
+  .copy > .figures-note { display: none; }
   .copy > p { margin-top: .6rem; font-size: 1rem; line-height: 1.4; }
-  .floors { margin: .7rem 0 0; }
-  .floors button, .floors button:last-child { min-height: 2.75rem; }
 }
 
 /* A phone held sideways: text on the left, the house on the right. stage-layout.ts uses the same limits. */
 @media (max-width: 56.24rem) and (min-aspect-ratio: 115/100), (max-height: 31.24rem) and (min-aspect-ratio: 115/100) {
   .site-header { padding-block: 10px; }
-  .copy, .copy.right, .chapter.last .copy { width: 52%; margin: 0; justify-content: flex-start; padding: 68px 0 0 max(var(--gutter), env(safe-area-inset-left)); }
+  .copy, .copy.right { right: auto; width: 52%; justify-content: flex-start; padding: 68px 0 0 max(var(--gutter), env(safe-area-inset-left)); }
   .copy .title-1 { font-size: clamp(1.75rem, 9.4vh, 3.5rem); }
   .copy .title-2 { font-size: clamp(1.5rem, 8vh, 3rem); }
   .copy > p { margin-top: .6rem; font-size: 1rem; line-height: 1.4; }
   .copy .button { min-height: 2.75rem; }
+  .copy :is(.figures, .figures-note) { display: none; }
   .story-lines { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; width: 100%; margin-top: .6rem; }
   .story-lines button { min-height: 2.75rem; padding-block: .2rem; font-size: 1rem; line-height: 1.15; }
-  .floors { flex-direction: row; width: 100%; margin: .6rem 0 .1rem; }
-  .floors button, .floors button:last-child { flex: 1 1 auto; border: 1.5px solid var(--ink); font-size: 1rem; line-height: 1.15; min-height: 2.75rem; padding: .2rem .4rem; text-align: center; }
-  .floors button:not(:first-child) { border-left: 0; }
-  .floors button:not([aria-pressed=true]) { background: color-mix(in srgb, var(--color-haze) 80%, transparent); }
   .labels { display: none; }
 }

@@ -1,10 +1,11 @@
-import { KEY, framesIn, type Shown } from '../../building/film.ts';
+import { FRAMES, KEY, type Shown } from '../../building/film.ts';
+import { LAST } from '../../building/timeline.ts';
 import { media } from '../../media.ts';
 import { fetchPicture } from './first-picture.ts';
 
 /** Plays the scroll story picture by picture, forwards, backwards or in jumps. */
 export type Layout = 'wide' | 'tall';
-export type Pick = Shown | { floor: number };
+export type Pick = Shown;
 type Rgb = readonly [number, number, number];
 export interface Placing {
   /** The film picture on screen, in CSS pixels. */
@@ -25,15 +26,15 @@ const KEPT = 14, IN_FLIGHT = 10;
 const TOO_FAST = 4.5;
 /** Most pixels to paint on a phone. Below it every pixel of the screen gets its own colour. */
 const PIXELS = 5e6;
-/** Story position in the middle of each part, for fetching the nearest one first. The last is the floors. */
-const MIDDLE = [0.67, 1.67, 2.67, 4.67, 4.3];
+/** Story position in the middle of each part, for fetching the nearest one first. */
+const MIDDLE = [0.67, 1.67];
 /** Milliseconds without a sign of life after which a download, or a decoder with a full desk, is started again. */
 const SILENCE = { download: 8000, decoder: 1200 };
 /** Milliseconds everything has to stand still before a large picture is handed to the graphics chip, which holds the rest up. */
 const QUIET = 150;
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 const late = (ms: number) => wait(ms).then(() => { throw new Error('no answer'); });
-const name = (p: Pick) => ('rest' in p ? `rest-${p.rest}` : 'floor' in p ? `floor-${p.floor}` : `${p.part}/${p.frame}`);
+const name = (p: Pick) => ('rest' in p ? `rest-${p.rest}` : `${p.part}/${p.frame}`);
 
 const VERTEX = 'attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }';
 const FRAGMENT = `
@@ -271,7 +272,7 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
     // The list of pictures is small and travels beside the first picture.
     const found = findReel(gone);
     await fetchStill(`rest-${chapter}`);
-    const others = [chapter + 1, chapter - 1, chapter + 2, 0, 1, 2, 3, 4, 5].filter((c) => c >= 0 && c <= 5);
+    const others = [chapter + 1, chapter - 1, 0, 1, 2].filter((c) => c >= 0 && c <= LAST);
     const rest = async () => { for (const c of others) if (!gone()) await fetchStill(`rest-${c}`); };
     // The first move matters most: its film comes before the pictures of later chapters.
     if (crawled(`rest-${chapter}`)) void rest();
@@ -319,7 +320,7 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
     wantStill: (which: Pick, now = false) => { if (now) urgent.add(name(which)); void fetchStill(name(which)); },
     /** The picture closest to the wanted one. `step` is the number of pictures per sixtieth of a second, signed. */
     nearest(part: number, frame: number, step: number): { part: number; frame: number } | null {
-      aim = { part, frame: Math.min(framesIn(part) - 1, Math.max(0, frame)), step: Math.abs(step) < 0.01 ? Math.sign(aim.step) || 1 : step };
+      aim = { part, frame: Math.min(FRAMES - 1, Math.max(0, frame)), step: Math.abs(step) < 0.01 ? Math.sign(aim.step) || 1 : step };
       decode();
       let best: { part: number; frame: number } | null = null;
       for (const f of frames.values()) if (f.part === part && (!best || Math.abs(f.frame - frame) < Math.abs(best.frame - frame))) best = f;

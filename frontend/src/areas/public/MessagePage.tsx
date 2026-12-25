@@ -8,8 +8,8 @@ export function MessagePage() {
   usePage(text.title);
   return (
     <PageShell field="stone">
-      <section className="field flex min-h-[80vh] items-center" data-field="stone">
-        <div className="wrap w-full py-32">
+      <section className="field flex min-h-[70svh] items-center" data-field="stone">
+        <div className="wrap w-full pt-28 pb-14">
           <h1 className="title-2 max-w-[14ch]">{text.title}</h1>
           <p className="mt-7 max-w-[48ch] text-xl">{text.text}</p>
           <Link className="button mt-9" to={to('home')}>{text.back}</Link>

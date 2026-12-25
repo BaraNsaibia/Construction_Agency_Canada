@@ -1,5 +1,5 @@
 # The demonstration on Render, free of charge: docs/12-render.md
-# In Render: New > Blueprint > this repository > Apply. The passwords of the accounts are then under Environment.
+# In Render: New > Blueprint > this repository > Apply. The password of the administrator is then under Environment.
 services:
   - type: web
     name: construction-agency-canada-app
@@ -16,8 +16,6 @@ services:
       - key: APP_DATABASE_PASSWORD
         generateValue: true
       - key: SEED_ADMIN_PASSWORD
-        generateValue: true
-      - key: SEED_CLIENT_PASSWORD
         generateValue: true
       - key: SEED_ADMIN_EMAIL
         value: admin@corbel.example

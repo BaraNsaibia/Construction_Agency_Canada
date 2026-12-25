@@ -1,6 +1,6 @@
 # 12. Demonstration on Render
 
-This puts the whole platform online with sample records, so that somebody can sign in and try it. It costs nothing. It is not for real clients: use [Deployment](09-deployment.md) for them.
+This puts the website and its inbox online with sample content. It costs nothing. It is not for real clients: use [Deployment](09-deployment.md) for them.
 
 One container runs the website, the API and the worker. Render adds the address, the certificate and a PostgreSQL database. `render.yaml` describes both.
 
@@ -13,35 +13,24 @@ One container runs the website, the API and the worker. Render adds the address,
 
 ## Sign in
 
-The passwords are made up by Render. Open the service, then **Environment**, and show the value.
+Choose **Administration** at the foot of the website. The address is `admin@corbel.example`. Render made up the password: open the service, then **Environment**, and show the value of `SEED_ADMIN_PASSWORD`.
 
-| Person | Address | Password under **Environment** |
-|---|---|---|
-| Administrator | `admin@corbel.example` | `SEED_ADMIN_PASSWORD` |
-| Client | `client@corbel.example` | `SEED_CLIENT_PASSWORD` |
-| Project manager | `manager@corbel.example` | `SEED_CLIENT_PASSWORD` |
-| Site supervisor | `site@corbel.example` | `SEED_CLIENT_PASSWORD` |
-
-Give a visitor the client's password, not the administrator's. The accounts are made at the first start. To change a password later, sign in and use the account page: a new value under **Environment** changes nothing.
+The account is made at the first start. To change the password later, sign in and choose **Password**: a new value under **Environment** changes nothing. `SEED_CLIENT_PASSWORD` may still be listed there from an earlier version. It opens nothing, and can be deleted.
 
 ## What the free plan does
 
 | Limit | What you see |
 |---|---|
 | The service sleeps after 15 minutes without a visitor | The next visitor waits about a minute. Open the site before you show it |
-| Files are forgotten when it sleeps | Sample files come back by themselves. A file somebody uploaded is gone and cannot be opened again |
-| The mail ports are blocked | No emails. The pages say so, and signing up, password links and invitations are closed |
-| The database expires after 30 days | Render writes to you first. To start again, delete the database, then sync the Blueprint |
+| The mail ports are blocked | No emails, neither to visitors nor to you: look into the inbox. The pages say so, and password links are closed |
+| The database expires after 30 days | Every message in it is lost. Render writes to you first. To start again, delete the database, then sync the Blueprint |
 | One free database for each Render workspace | A second one is refused |
-| 512 MB of memory | Large IFC files may fail to convert. GLB files need no conversion |
-
-The assistants say that they are not set up, because there is no Claude API key. Add `ANTHROPIC_API_KEY` under **Environment** only if you accept that everybody with an account can spend from it.
 
 A mail service that offers port 2525 also works on the free plan. Set `SMTP_HOST`, `SMTP_PORT=2525`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_FROM` under **Environment**.
 
 ## The older static site
 
-A static site can only show the pages. To let people sign in there too, add this first in its **Redirects/Rewrites**, with the address of the new service:
+A static site can only show the pages. For the form and the sign-in to work there too, add this first in its **Redirects/Rewrites**, with the address of the new service:
 
 | Source | Destination | Action |
 |---|---|---|
@@ -52,4 +41,4 @@ A static site can only show the pages. To let people sign in there too, add this
 
 ## How it was tried
 
-The container ran on this computer with 512 MB of memory, a tenth of a processor and a database user without special rights, behind a server that stands in for Render's. The first start took 84 seconds, waking up 42 seconds, and it used about 200 MB. It has not run on Render itself yet.
+The container ran on this computer with 512 MB of memory, a tenth of a processor and a database user without special rights, behind a server that stands in for Render's. The first start took 84 seconds, waking up 42 seconds, and it used about 200 MB. Since then it runs on Render.

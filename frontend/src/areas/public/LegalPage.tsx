@@ -11,12 +11,12 @@ export function LegalPage({ page }: { page: 'privacy' | 'legal' }) {
   return (
     <PageShell field="paper">
       <article className="field" data-field="paper">
-        <div className="wrap pt-36 pb-28">
+        <div className="wrap pt-28 pb-14 max-lg:pt-24 max-lg:pb-9">
           <h1 className="title-2">{text.title}</h1>
           <p className="mt-6 max-w-[60ch] font-semibold">{text.draft}</p>
-          <div className="mt-14 max-w-[70rem]">
+          <div className="mt-8 max-w-[70rem]">
             {text.sections.map((s, i) => (
-              <section key={s.title} className="rule grid gap-x-12 gap-y-3 py-8 lg:grid-cols-[1fr_2fr]">
+              <section key={s.title} className="rule grid gap-x-12 gap-y-2 py-5 lg:grid-cols-[1fr_2fr]">
                 <h2 className="!text-[1.5rem] !leading-tight !tracking-normal">{s.title}</h2><p className="max-w-[64ch]">{i === 0 && own ? own : s.text}</p>
               </section>
             ))}

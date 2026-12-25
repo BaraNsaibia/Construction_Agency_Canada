@@ -8,10 +8,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.errors import AppError
 from app.core.security import hash_token, new_token
 from app.modules.auth.models import AuthToken
-from app.modules.users.models import User
+from app.modules.users.models import Role, User
 
 LIFETIME = {
-    "VERIFY_EMAIL": timedelta(hours=24),
     "RESET_PASSWORD": timedelta(hours=1),
     "INVITATION": timedelta(hours=72),
 }
@@ -39,12 +38,14 @@ async def find(db: AsyncSession, token: str, *purposes: str) -> User:
     user = await db.scalar(
         select(User)
         .join(AuthToken, AuthToken.user_id == User.id)
+        .join(Role, Role.id == User.role_id)
         .where(
             AuthToken.token_hash == hash_token(token),
             AuthToken.purpose.in_(purposes),
             AuthToken.used_at.is_(None),
             AuthToken.expires_at > datetime.now(UTC),
             User.is_active,
+            Role.code == "ADMIN",
         )
         .with_for_update(of=[User, AuthToken])
     )

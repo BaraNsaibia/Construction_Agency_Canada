@@ -1,5 +1,7 @@
 # 3. Database design
 
+> **Since 25 December 2026 the application uses only a part of these tables.** The client portal and the project workspace were removed; their tables and whatever is stored in them were left untouched. In use are `users`, `roles`, `employees`, `sessions`, `auth_tokens`, `rate_limit_counters`, `activity_logs`, `company_settings`, `services`, `availability_rules`, `projects`, `project_ratings`, `service_requests` and `contact_submissions`. Migration 0015 added `handled_at` and `handled_by` to `service_requests`; requests that had been decided before count as answered. The rest of this page describes the whole design.
+
 PostgreSQL 18. All 22 tables from the brief are present, plus 21 supporting tables the requirements imply (listed at the end). Diagrams show key columns only; every table also has `created_at`, and mutable ones have `updated_at`.
 
 ## People and client intake
@@ -216,7 +218,7 @@ erDiagram
 
 ## Rules enforced by the database
 
-Twelve migrations in `backend/migrations`. Rules marked **tested** have automated tests that run against PostgreSQL 18.
+Fifteen migrations in `backend/migrations`. Rules marked **tested** have automated tests that run against PostgreSQL 18.
 
 | Rule | Mechanism | Status |
 |---|---|---|
@@ -274,4 +276,4 @@ Twelve migrations in `backend/migrations`. Rules marked **tested** have automate
 
 ## Seed data
 
-Company details, services, one administrator, one client, a three-person team, a price list, and one house under construction with 24 tasks and the 102 parts of its 3D model. Five more houses stand for the website and have no team, to show that only administrators see them. Four of them carry a sample rating by a sample client. It also holds the five appointment types, weekday opening hours, three bookings, two remarks, a conversation, site news, four progress pictures and two PDF documents. The seed can be run again: it adds samples that are missing and changes nothing that exists. All demonstration records carry a visible label. The development administrator's password comes from your local `.env`, and the seed refuses to run in production.
+Company details, opening hours, eight services, six houses for the website, four of them with a sample rating, and one administrator. All of it carries a visible label on the website. The inbox starts empty. The seed leaves a database that already holds a company alone, and refuses to run in production.

@@ -13,8 +13,7 @@
     "api:types": "openapi-typescript http://127.0.0.1:8000/api/openapi.json -o src/api/schema.d.ts",
     "assets:model": "node scripts/export-model.ts",
     "assets:seed": "node scripts/export-seed.ts",
-    "assets:renders": "node scripts/render-images.ts && node scripts/small-images.ts",
-    "assets:samples": "node scripts/make-sample-files.ts"
+    "assets:renders": "node scripts/render-images.ts && node scripts/small-images.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
