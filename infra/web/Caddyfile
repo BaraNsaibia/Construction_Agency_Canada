@@ -1,0 +1,63 @@
+# Serves the built website and passes /api on to the API, so both have one address and one certificate.
+# Caddy gets and renews the certificate for SITE_ADDRESS by itself.
+{
+	admin off
+}
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	handle /api/* {
+		# The largest upload is a building model. The API checks every size again.
+		request_body {
+			max_size 101MB
+		}
+		reverse_proxy api-inside:8000 {
+			# Live updates and answers of the assistant must not wait in a buffer.
+			flush_interval -1
+		}
+	}
+
+	handle {
+		root * /srv
+
+		header {
+			# The browser tests run under this same policy: vite.config.ts reads it from this line.
+			Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob:; media-src 'self'; worker-src 'self' blob:; frame-src https://www.openstreetmap.org; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+			Strict-Transport-Security "max-age=31536000"
+			X-Content-Type-Options nosniff
+			X-Frame-Options DENY
+			Referrer-Policy strict-origin-when-cross-origin
+			Permissions-Policy "camera=(), microphone=(), geolocation=()"
+			Cross-Origin-Opener-Policy same-origin
+			# Search engines stay away until SEARCH_ENGINES is "all".
+			X-Robots-Tag {$SEARCH_ENGINES:noindex}
+			-Server
+		}
+
+		# Vite puts a fingerprint in the names of these files, so they never change.
+		# Only a file that exists may be kept for a year, never the answer that it is missing.
+		@built {
+			path /assets/*
+			file
+		}
+		header @built Cache-Control "public, max-age=31536000, immutable"
+		# The website asks for these with a version made from their content.
+		@media {
+			path /film/* /models/* /renders/* /textures/*
+			query v=*
+			file
+		}
+		header @media Cache-Control "public, max-age=31536000, immutable"
+		@page not path /assets/* /film/* /models/* /renders/* /textures/*
+		header @page Cache-Control "no-cache"
+
+		# Every address of the website is one page. A missing file stays missing.
+		@route {
+			not path *.*
+			not file
+		}
+		rewrite @route /index.html
+		file_server
+	}
+}

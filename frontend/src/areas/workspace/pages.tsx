@@ -1,0 +1,22 @@
+/** The pages of the workspace. They load together, only for staff. */
+export { AgentActionsPage } from './AgentActions.tsx';
+export { ReportPage } from './Report.tsx';
+export { AppointmentsPage } from './Appointments.tsx';
+export { ClientPage, ClientsPage } from './Clients.tsx';
+export { ModelPage, ModelsPage } from './CommandCentre.tsx';
+export { DocumentsPage } from './Documents.tsx';
+export { EmployeePage, EmployeesPage } from './Employees.tsx';
+export { HoursPage } from './Hours.tsx';
+export { Nowhere } from './kit.tsx';
+export { OverviewPage } from './Overview.tsx';
+export { ProjectPage } from './ProjectPage.tsx';
+export { ProjectsPage } from './Projects.tsx';
+export { QuotationPage, QuotationsPage } from './Quotations.tsx';
+export { ActivityPage, RecordsPage } from './Records.tsx';
+export { RatingsPage } from './Ratings.tsx';
+export { EnquiriesPage, RemarkPage, RemarksPage } from './Remarks.tsx';
+export { RequestPage, RequestsPage } from './Requests.tsx';
+export { AccountPage, PricesPage, ServicesPage, UsersPage, WebsitePage } from './Setup.tsx';
+export { Shell } from './Shell.tsx';
+export { TaskPage } from './TaskPage.tsx';
+export { TasksPage } from './Tasks.tsx';

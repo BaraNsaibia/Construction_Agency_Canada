@@ -1,0 +1,115 @@
+/* The 3D model of a building, in the workspace and in the client portal. Colour means the state of the work. */
+@layer components {
+  [data-state=COMPLETED] { --state: #3f9463; }
+  [data-state=IN_PROGRESS] { --state: #3b7dbf; }
+  [data-state=DELAYED] { --state: #e27a1c; }
+  [data-state=BLOCKED] { --state: #cb3a2f; }
+  [data-state=NOT_STARTED] { --state: #98a1a8; }
+  [data-state=NOT_LINKED] { --state: transparent; }
+  i[data-state] { display: inline-block; flex: none; width: 10px; height: 10px; background: var(--state); }
+  i[data-state=NOT_LINKED] { box-shadow: inset 0 0 0 1.5px #98a1a8; }
+  .state-bar { display: flex; gap: 1px; height: 8px; min-width: 2.5rem; }
+  .state-bar i { height: 100%; width: auto; min-width: 2px; flex: 1 1 0; }
+  .state { display: inline-flex; align-items: center; gap: .45em; }
+
+  .model-stage { --soft: color-mix(in srgb, var(--ink) 16%, transparent); --quiet: color-mix(in srgb, var(--ink) 74%, #fff); position: relative; display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); min-width: 0; min-height: 0; background: #f1f4f5; font-size: 1rem; }
+  .model-view { position: relative; min-height: 0; }
+  .model-view canvas { cursor: grab; }
+  .model-view canvas:active { cursor: grabbing; }
+  .model-note { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; }
+  .model-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 1rem; padding: .45rem .7rem; }
+  .state-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .35rem; }
+  .state-key button:not(.text-link) { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.25rem; padding: 0 .5rem; border-bottom: 3px solid transparent; }
+  .state-key button:not(.text-link):hover { border-color: var(--soft); }
+  .state-key button[aria-pressed=true] { border-color: var(--ink); font-weight: 680; }
+  .state-key b { font-weight: 680; }
+
+  .level-menu { display: none; }
+  .level-rail { position: absolute; left: .7rem; bottom: .6rem; display: grid; width: 11.25rem; font-size: .875rem; }
+  .level-rail > button { display: grid; grid-template-columns: 1fr 3.2rem; align-items: center; gap: .6rem; min-height: 1.85rem; padding: 0 .4rem 0 1.15rem; position: relative; text-align: left; border-top: 1px solid var(--soft); }
+  .level-rail > button:first-child { grid-template-columns: 1fr; }
+  .level-rail > button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .level-rail > button[aria-pressed=true] { font-weight: 700; }
+  .level-rail > button[aria-pressed=true]::before { content: ""; position: absolute; left: .1rem; top: calc(50% - 4px); width: 11px; height: 8px; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  .level-rail > label { padding: .45rem .4rem 0; border-top: 1px solid var(--soft); }
+
+  .model-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.3rem; padding: .5rem .7rem; border-top: 1px solid var(--soft); }
+  .switch { display: flex; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  .switch button { min-height: 2.25rem; padding: 0 .65rem; font-weight: 580; border-bottom: 3px solid transparent; }
+  .switch button:hover:not(:disabled) { border-color: var(--soft); }
+  .switch button[aria-pressed=true] { font-weight: 700; border-color: var(--ink); }
+  .switch button:disabled { color: color-mix(in srgb, var(--ink) 58%, #fff); cursor: default; }
+  .slide { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.25rem; font-weight: 580; }
+  .slide input { width: 7rem; accent-color: var(--ink); }
+  .slide .input { width: auto; min-height: 2rem !important; padding-block: .1rem; font-weight: 400; }
+  .model-help { display: flex; justify-content: space-between; gap: 1rem; min-height: 2.25rem; padding: 0 .7rem .3rem 1.35rem; }
+  .model-help p { font-size: .8125rem; color: var(--quiet); }
+  .model-help .slide { min-height: 0; }
+  .model-help .slide input { width: 14rem; }
+  .model-tip { position: absolute; z-index: 4; translate: 14px 14px; max-width: 18rem; padding: .35rem .6rem; background: var(--color-ink); color: #fff; font-size: .8125rem; line-height: 1.35; pointer-events: none; white-space: nowrap; }
+  .model-tip span { display: flex; align-items: center; gap: .4rem; }
+  .model-row { display: grid; gap: .2rem; max-width: 30rem; }
+
+  .tree { display: flex; flex-direction: column; min-height: 0; }
+  .tree-list { flex: 1; min-height: 0; margin-top: .5rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+  .tree summary { display: grid; grid-template-columns: 1fr 4.5rem 2.25rem; align-items: center; gap: .6rem; min-height: 2.125rem; padding-right: .3rem; cursor: pointer; list-style: none; border-top: 1px solid var(--soft); }
+  .tree summary::-webkit-details-marker { display: none; }
+  .tree summary > :first-child { position: relative; padding-left: 1.1rem; font-weight: 640; }
+  .tree summary > :first-child::before { content: ""; position: absolute; left: .15rem; top: calc(50% - 3px); width: 9px; height: 7px; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); rotate: -90deg; }
+  .tree details[open] > summary > :first-child::before { rotate: none; }
+  .tree summary > :last-child { text-align: right; }
+  .tree summary:hover, .tree li > button:not(.text-link):hover { background: var(--color-paper); }
+  .tree details details summary { padding-left: 1.1rem; }
+  .tree details details summary > :first-child { font-weight: 500; }
+  .tree li { padding-left: 2.2rem; }
+  .tree li > button:not(.text-link) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .55rem; width: 100%; min-height: 2rem; padding: .1rem .3rem; text-align: left; }
+  .tree li > button > :nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tree li > button[aria-pressed=true] { background: var(--color-ink) !important; color: #fff; }
+  .tree li > button[aria-pressed=true] .quiet { color: #fff; }
+
+  .command { --side: 23rem; margin: -1.25rem calc(var(--gutter) * -1) -5rem; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--side); grid-template-areas: "head head" "stage side"; height: calc(100dvh - 3.25rem - 2px); min-height: 38rem; }
+  .command-head { grid-area: head; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1.5rem; padding: .6rem var(--gutter) .65rem 1.35rem; border-bottom: 1px solid var(--soft); }
+  .command-head h1 { font-size: 1.375rem; }
+  .command-head .dot { width: 9px; height: 9px; margin-left: .5rem; background: var(--color-amber); }
+  .command .model-stage { grid-area: stage; font-size: inherit; }
+  .command-side { grid-area: side; display: flex; flex-direction: column; min-height: 0; border-left: 1.5px solid var(--ink); }
+  .command-side > section { padding: .85rem 1.1rem; }
+  .command-side > section + section { border-top: 1.5px solid var(--ink); }
+  .command-top > h2 { margin-bottom: .35rem; }
+  .command-side header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
+  .command-top { flex: 0 1 auto; max-height: 58%; overflow-y: auto; }
+  .command-list { flex: 1 1 0; min-height: 12rem; display: flex; flex-direction: column; }
+  .command-list .tree { flex: 1; }
+  .command ~ p { display: none; }
+  .command-empty { grid-column: 1 / -1; display: grid; gap: .9rem; align-content: start; max-width: 40rem; padding: 2rem var(--gutter); }
+  .command .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem 1rem; }
+  .client-model .model-stage { height: min(44rem, 82dvh); }
+  .client-model-said { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.5rem; min-height: 3rem; padding: .7rem 1.1rem; border-top: 2px solid var(--ink); background: var(--color-paper); }
+  .client-model .tree-list { max-height: 28rem; }
+  .task-line { display: grid !important; gap: .3rem !important; justify-items: start; }
+  .task-line .input { width: auto; min-height: 2rem; padding-block: .1rem; }
+  .draft-note { display: grid; gap: .55rem; background: color-mix(in srgb, var(--color-amber) 16%, #fff); max-height: 45%; overflow-y: auto; }
+  @media (width < 64rem) {
+    .command { display: block; height: auto; margin-bottom: 0; }
+    .command-list { flex: none; }
+    .command .model-stage { grid-template-rows: auto 58dvh auto auto; }
+    .command-side { border-left: 0; border-top: 1.5px solid var(--ink); }
+    .command-top { max-height: none; }
+    .tree-list { max-height: 60dvh; }
+  }
+  @media (width < 48rem) {
+    .model-stage { font-size: .9375rem; }
+    .model-top { display: flex; flex-wrap: wrap; }
+    .state-key button:not(.text-link) { min-height: 2.75rem; }
+    .level-rail { display: none; }
+    .level-menu { position: absolute; left: .7rem; bottom: .5rem; display: flex; align-items: center; gap: .9rem; }
+    .level-menu .input { width: auto; min-height: 2.75rem !important; padding-block: .3rem; }
+    .model-tools { gap: .3rem 1.1rem; }
+    .switch { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .switch button { flex: none; min-height: 2.75rem; }
+    .slide { min-height: 2.75rem; }
+    .model-help p { display: none; }
+    .model-help { min-height: 0; }
+    .client-model .model-stage { height: auto; grid-template-rows: auto 58dvh auto auto; }
+  }
+}

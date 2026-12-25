@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corbel home page prototype</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<canvas id="stage" role="img" aria-label="Three-dimensional model of a four-level building that changes from finished building to drawing, frame, separated layers and night view as you scroll"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<header>
+  <a class="logo" href="#home"><svg width="24" height="24" viewBox="0 0 22 22" aria-hidden="true"><path d="M0 0H22V6H14V12H7V22H0Z" fill="currentColor"/></svg>Corbel</a>
+  <nav aria-label="Main">
+    <a href="#home" data-chapter="0">Home</a><a href="#about" data-chapter="1">About</a><a href="#structure" data-chapter="2">How we build</a><a href="#services" data-chapter="3">Services</a><a href="#building" data-chapter="4">3D building</a><a href="#contact" data-chapter="5">Contact</a>
+  </nav>
+  <a class="button small" href="#contact">Request a quote</a>
+</header>
+<main>
+  <section id="home"><div class="copy">
+    <h1>Built to the drawing.</h1>
+    <p>We design, build and maintain homes and commercial buildings. Scroll to watch one come together.</p>
+    <div class="actions"><a class="button" href="#contact">Request a construction project</a><a class="button line" href="#building">Explore the building</a></div>
+  </div></section>
+  <section id="about"><div class="copy right">
+    <h2>It starts as a line.</h2>
+    <p>Architects, engineers and site managers settle every dimension together before anyone starts digging.</p>
+  </div></section>
+  <section id="structure"><div class="copy">
+    <h2>Then it stands up.</h2>
+    <p>Foundations, core, columns and slabs go in first. You can follow each one from your client account.</p>
+  </div></section>
+  <section id="services"><div class="copy">
+    <h2>One team for every layer.</h2>
+    <ul class="services"><li>Residential construction</li><li>Commercial construction</li><li>Building renovation</li><li>Architecture and design</li><li>Civil engineering</li><li>Interior and exterior finishing</li><li>Maintenance and repairs</li><li>Construction consulting</li></ul>
+  </div></section>
+  <section id="building"><div class="copy right">
+    <h2>Every floor, opened up.</h2>
+    <p>Pick a level to lift off everything above it. Drag sideways to turn the building.</p>
+    <div class="floors" role="group" aria-label="Choose a level">
+      <button type="button" data-floor="4" aria-pressed="true">Whole building</button><button type="button" data-floor="3" aria-pressed="false">Level 3</button><button type="button" data-floor="2" aria-pressed="false">Level 2</button><button type="button" data-floor="1" aria-pressed="false">Level 1</button><button type="button" data-floor="0" aria-pressed="false">Ground</button>
+    </div>
+  </div></section>
+  <section id="contact"><div class="copy">
+    <h2>Your turn. What shall we build?</h2>
+    <p>Tell us about the site and what you need. We will visit, then send you a preliminary quotation.</p>
+    <p class="note">Prototype: the request form opens here in the finished website. The building shown is a demonstration model.</p>
+  </div></section>
+</main>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "home-3d-prototype",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "5.3.1",
+    "esbuild": "^0.28.0",
+    "three": "0.188.0"
+  }
+}

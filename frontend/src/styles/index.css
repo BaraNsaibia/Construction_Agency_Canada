@@ -1,0 +1,142 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "./stage.css";
+@import "./explorer.css";
+@import "./portal.css";
+@import "./workspace.css";
+@import "./model.css";
+@import "./assistant.css";
+
+/* Tokens. Field colours match src/building/colour.ts, which a test verifies. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-mist: #dfe6e9;
+  --color-blueprint: #1c4260;
+  --color-amber: #f2b632;
+  --color-paper: #f5f6f5;
+  --color-stone: #dcd7cc;
+  --color-haze: #d3dcdf;
+  --color-ink: #111f2a;
+  --color-alert: #a32818;
+  --color-good: #2c6a49;
+  --font-sans: "Archivo Variable", "Segoe UI", sans-serif;
+  --radius-*: initial;
+  --radius-DEFAULT: 3px;
+  --breakpoint-lg: 56.25rem;
+  --breakpoint-xl: 82.5rem;
+}
+
+@layer base {
+  :root { --ink: var(--color-ink); --on-ink: #fff; --field: var(--color-paper); --gutter: max(clamp(20px, 4vw, 64px), (100vw - 120rem) / 2); }
+  html { -webkit-text-size-adjust: 100%; }
+  :root[data-smooth] { scroll-behavior: smooth; }
+  body { font: 400 1.125rem/1.55 var(--font-sans); color: var(--ink); background: var(--field); font-synthesis: none; }
+  h1, h2, .display { font-weight: 720; font-stretch: 122%; letter-spacing: -.028em; line-height: .98; text-wrap: balance; overflow-wrap: break-word; }
+  h3 { font-weight: 700; font-stretch: 112%; line-height: 1.2; }
+  p { text-wrap: pretty; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
+}
+
+@layer components {
+  /* A block of one flat colour. Everything inside reads its ink from here. */
+  .field { --ink: var(--color-ink); --on-ink: #fff; color: var(--ink); background: var(--field); }
+  .field[data-field=mist] { --field: var(--color-mist); }
+  .field[data-field=amber] { --field: var(--color-amber); }
+  .field[data-field=paper] { --field: var(--color-paper); }
+  .field[data-field=stone] { --field: var(--color-stone); }
+  .field[data-field=white] { --field: #fff; }
+  .field[data-field=blueprint] { --field: var(--color-blueprint); --ink: #fff; --on-ink: var(--color-blueprint); }
+  .field[data-field=ink] { --field: var(--color-ink); --ink: #fff; --on-ink: var(--color-ink); }
+
+  .title-1 { font-size: clamp(3rem, 6.6vw, 7.375rem); }
+  .title-2 { font-size: clamp(2.5rem, 4.7vw, 5.25rem); }
+  .title-3 { font-size: clamp(2rem, 3vw, 3.25rem); }
+  .rule { border-top: 1.5px solid color-mix(in srgb, var(--ink) 26%, transparent); }
+  .rule-strong { border-top: 2px solid var(--ink); }
+  .sample { font-size: .9375rem; }
+  .wrap { padding-inline: var(--gutter); }
+
+  .button { display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-height: 3rem; padding: .7em 1.25em; border-radius: 3px; background: var(--ink); color: var(--on-ink); font-weight: 650; line-height: 1.2; text-align: center; transition: transform .2s; }
+  .button:hover { transform: translateY(-2px); }
+  .button.line { background: none; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  /* The one accent: reserved for asking for a quotation. */
+  .button.accent { background: var(--color-amber); color: var(--color-ink); }
+  .button:disabled { cursor: not-allowed; transform: none; background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 45%, transparent); font-weight: 500; }
+  .text-link { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .22em; font-weight: 600; }
+  .text-link:hover { text-decoration-thickness: 3px; }
+
+  /* A rating by a client. */
+  .star { width: 1em; height: 1em; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+  .star[data-on] { fill: currentColor; }
+  .stars { display: inline-flex; gap: .14em; font-size: 1.25rem; vertical-align: -.15em; }
+
+  .choices { display: flex; flex-wrap: wrap; gap: 6px; }
+  .choices button { min-height: 2.75rem; padding: .45em .9em; border: 1.5px solid var(--ink); border-radius: 3px; font-weight: 600; font-size: 1rem; }
+  .choices button:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+  .choices button:disabled:not([aria-pressed=true]) { opacity: .45; pointer-events: none; }
+  .choices button[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
+
+  .input { width: 100%; min-height: 3rem; padding: .6rem .8rem; border: 1.5px solid color-mix(in srgb, var(--ink) 55%, transparent); border-radius: 3px; background: #fff; color: var(--color-ink); }
+  /* A text box grows with its text. No corner to drag: drawing that corner made the page stutter as it came into view. */
+  textarea.input { resize: none; }
+  textarea.input[rows]:not(.ask *) { --rows: 4; field-sizing: content; min-height: calc(var(--rows) * 1lh + 1.35rem); max-height: 70vh; }
+  textarea.input[rows="2"]:not(.ask *) { --rows: 2; }
+  textarea.input[rows="3"]:not(.ask *) { --rows: 3; }
+  textarea.input[rows="5"]:not(.ask *) { --rows: 5; }
+  .input:disabled { background: color-mix(in srgb, var(--color-ink) 5%, #fff); cursor: not-allowed; opacity: 1; }
+
+  .input[aria-invalid] { border: 2.5px solid var(--color-alert); }
+  .field-problem { margin-top: .375rem; font-size: 1rem; font-weight: 600; color: var(--color-alert); }
+  .form-message { padding: .8rem 1rem; border-radius: 3px; background: var(--color-mist); font-weight: 600; }
+  .form-message[data-bad] { background: var(--color-alert); color: #fff; }
+  .progress { flex: 1; height: 10px; border: 1.5px solid var(--ink); }
+  .progress span { display: block; height: 100%; background: var(--ink); }
+
+  /* Header takes its colours from whatever is beneath it. */
+  .site-header { --ink: var(--color-ink); --on-ink: #fff; position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; gap: 24px; padding: 18px var(--gutter); font-size: 1rem; color: var(--ink); background: var(--head, transparent); }
+  .site-header[data-tone=light] { --ink: #fff; --on-ink: var(--color-ink); }
+  .site-header .button { min-height: 2.75rem; padding: .5em 1.05em; }
+  .site-header nav a, .site-header .tool { padding: 6px 0; border-bottom: 2px solid transparent; font-weight: 550; white-space: nowrap; }
+  .site-header nav a:hover, .site-header nav a[aria-current], .site-header .tool:hover { border-color: currentColor; }
+
+  /* Project picture that turns into its own drawing. */
+  .reveal { position: relative; overflow: hidden; background: var(--field); }
+  .reveal img { width: 100%; height: 100%; object-fit: cover; }
+  .reveal .drawing { position: absolute; inset: 0; background: var(--color-blueprint); clip-path: inset(0 0 100% 0); transition: clip-path .8s cubic-bezier(.65, 0, .2, 1); }
+  .project-card:is(:hover, :focus-visible) .drawing { clip-path: inset(0); }
+  .project-card .reveal img { transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+  .project-card:hover .reveal img { transform: scale(1.03); }
+  .project-card:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; }
+
+  .sheet-overlay { position: fixed; inset: 0; z-index: 30; background: rgb(17 31 42 / .55); animation: fade .25s; }
+  .sheet { position: fixed; z-index: 31; inset: 0 0 0 auto; width: min(100%, 38rem); overflow-y: auto; overscroll-behavior: contain; animation: sheet-in .35s cubic-bezier(.2, .8, .2, 1); }
+  .sheet.full { width: 100%; animation: fade .2s; }
+}
+
+/* Pictures settle and headings rise as they scroll into view. Browsers without scroll timelines show them at rest. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal:has(> .grow-in) { animation: open linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    .grow-in { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes open { from { clip-path: inset(22% 7% 0); } to { clip-path: inset(0); } }
+@keyframes settle { from { scale: 1.16; } to { scale: 1; } }
+@keyframes rise { from { translate: 0 3.5rem; } to { translate: 0; } }
+
+/* Moving between pages: the project picture travels, the rest crossfades. */
+::view-transition-group(project) { animation-duration: .75s; animation-timing-function: cubic-bezier(.7, 0, .15, 1); z-index: 2; }
+::view-transition-old(project), ::view-transition-new(project) { width: 100%; height: 100%; object-fit: cover; overflow: clip; animation-duration: .5s; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .4s; }
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes sheet-in { from { transform: translateX(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  :root[data-smooth] { scroll-behavior: auto; }
+  *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

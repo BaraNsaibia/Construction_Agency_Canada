@@ -1,0 +1,682 @@
+{
+ "company": {
+  "name": "Corbel",
+  "email": "hello@corbel.example",
+  "phone": "+1 514-555-0142",
+  "address": "120 Example Street, Montréal, Quebec",
+  "latitude": 45.5017,
+  "longitude": -73.5673,
+  "currency": "CAD",
+  "time_zone": "America/Toronto",
+  "figures": [
+   {
+    "value_en": "18",
+    "label_en": "years in business",
+    "value_fr": "18",
+    "label_fr": "ans d’activité"
+   },
+   {
+    "value_en": "140",
+    "label_en": "homes handed over",
+    "value_fr": "140",
+    "label_fr": "maisons livrées"
+   },
+   {
+    "value_en": "65",
+    "label_en": "people on staff",
+    "value_fr": "65",
+    "label_fr": "personnes dans l’équipe"
+   },
+   {
+    "value_en": "9 in 10",
+    "label_en": "finished by the planned date",
+    "value_fr": "9 sur 10",
+    "label_fr": "terminés à la date prévue"
+   }
+  ]
+ },
+ "services": [
+  {
+   "code": "houses",
+   "name_en": "New houses",
+   "name_fr": "Maisons neuves",
+   "summary_en": "Family houses and townhouses, from the first shovel to the keys.",
+   "summary_fr": "Maisons familiales et maisons en rangée, du premier coup de pelle aux clés."
+  },
+  {
+   "code": "extensions",
+   "name_en": "Extensions",
+   "name_fr": "Agrandissements",
+   "summary_en": "More room, joined properly to the house you already have.",
+   "summary_fr": "Plus d’espace, bien relié à la maison que vous avez déjà."
+  },
+  {
+   "code": "renovation",
+   "name_en": "House renovation",
+   "name_fr": "Rénovation de maisons",
+   "summary_en": "Repairing and upgrading houses worth keeping.",
+   "summary_fr": "Réparer et améliorer les maisons qui le méritent."
+  },
+  {
+   "code": "architecture",
+   "name_en": "House design",
+   "name_fr": "Conception de maisons",
+   "summary_en": "From first sketch to permit and construction drawings.",
+   "summary_fr": "De la première esquisse aux plans de permis et d’exécution."
+  },
+  {
+   "code": "kitchens",
+   "name_en": "Kitchens and bathrooms",
+   "name_fr": "Cuisines et salles de bain",
+   "summary_en": "The two rooms with the most trades in the least space.",
+   "summary_fr": "Les deux pièces où le plus de métiers se croisent dans le moins d’espace."
+  },
+  {
+   "code": "finishing",
+   "name_en": "Interior and exterior finishing",
+   "name_fr": "Finition intérieure et extérieure",
+   "summary_en": "Joinery, plaster, floors, siding and paint.",
+   "summary_fr": "Menuiserie, plâtre, planchers, revêtement et peinture."
+  },
+  {
+   "code": "maintenance",
+   "name_en": "Maintenance and repairs",
+   "name_fr": "Entretien et réparations",
+   "summary_en": "Planned visits, and quick help when something fails.",
+   "summary_fr": "Des visites planifiées et une aide rapide en cas de panne."
+  },
+  {
+   "code": "consulting",
+   "name_en": "Advice before you buy or build",
+   "name_fr": "Conseil avant d’acheter ou de construire",
+   "summary_en": "An independent opinion on a house, a lot or a quotation.",
+   "summary_fr": "Un avis indépendant sur une maison, un terrain ou une soumission."
+  }
+ ],
+ "projects": [
+  {
+   "slug": "hillcrest",
+   "title": "Hillcrest House",
+   "location": "Hudson, Quebec",
+   "summary_en": "A white family house with a wooden garage and a studio above it.",
+   "summary_fr": "Une maison familiale blanche, avec un garage en bois et un studio au-dessus.",
+   "category": "house",
+   "status": "IN_PROGRESS",
+   "start": "2026-03-02",
+   "end": "2027-04-23",
+   "progress": 60
+  },
+  {
+   "slug": "lakeside",
+   "title": "Lakeside House",
+   "location": "Magog, Quebec",
+   "summary_en": "A cedar house that opens to the water.",
+   "summary_fr": "Une maison de cèdre ouverte sur l’eau.",
+   "category": "cottage",
+   "status": "COMPLETED",
+   "start": "2024-04-08",
+   "end": "2025-06-13",
+   "progress": 100
+  },
+  {
+   "slug": "fieldstone",
+   "title": "Fieldstone House",
+   "location": "Saint-Antoine-sur-Richelieu, Quebec",
+   "summary_en": "An old stone farmhouse, repaired and extended.",
+   "summary_fr": "Une vieille maison de ferme en pierre, réparée et agrandie.",
+   "category": "renovation",
+   "status": "COMPLETED",
+   "start": "2023-09-11",
+   "end": "2025-02-28",
+   "progress": 100
+  },
+  {
+   "slug": "maple-row",
+   "title": "Maple Row",
+   "location": "Ottawa, Ontario",
+   "summary_en": "Five townhouses on a narrow lot.",
+   "summary_fr": "Cinq maisons en rangée sur un terrain étroit.",
+   "category": "townhouse",
+   "status": "COMPLETED",
+   "start": "2023-04-03",
+   "end": "2024-08-23",
+   "progress": 100
+  },
+  {
+   "slug": "orchard",
+   "title": "Orchard Bungalow",
+   "location": "Rougemont, Quebec",
+   "summary_en": "A brick house on one floor, beside its apple trees.",
+   "summary_fr": "Une maison de brique sur un seul étage, à côté de ses pommiers.",
+   "category": "house",
+   "status": "COMPLETED",
+   "start": "2024-09-09",
+   "end": "2025-08-29",
+   "progress": 100
+  },
+  {
+   "slug": "summit",
+   "title": "Summit Chalet",
+   "location": "Mont-Tremblant, Quebec",
+   "summary_en": "A steep roof that sheds the snow and frames the view.",
+   "summary_fr": "Un toit très pentu qui laisse glisser la neige et encadre la vue.",
+   "category": "cottage",
+   "status": "IN_PROGRESS",
+   "start": "2026-04-13",
+   "end": "2027-05-28",
+   "progress": 55
+  }
+ ],
+ "hillcrest": [
+  {
+   "key": "F-HOUSE",
+   "category": "foundation",
+   "level": -1
+  },
+  {
+   "key": "F-HALL",
+   "category": "foundation",
+   "level": -1
+  },
+  {
+   "key": "F-GARAGE",
+   "category": "foundation",
+   "level": -1
+  },
+  {
+   "key": "PLINTH",
+   "category": "walls",
+   "level": 0
+  },
+  {
+   "key": "J-HOUSE-0",
+   "category": "slab",
+   "level": 0
+  },
+  {
+   "key": "FR-HOUSE-0-FRONT",
+   "category": "structure",
+   "level": 0
+  },
+  {
+   "key": "W-HOUSE-0-FRONT",
+   "category": "walls",
+   "level": 0
+  },
+  {
+   "key": "G-HOUSE-0-FRONT",
+   "category": "glazing",
+   "level": 0
+  },
+  {
+   "key": "FR-HOUSE-0-RIGHT",
+   "category": "structure",
+   "level": 0
+  },
+  {
+   "key": "W-HOUSE-0-RIGHT",
+   "category": "walls",
+   "level": 0
+  },
+  {
+   "key": "G-HOUSE-0-RIGHT",
+   "category": "glazing",
+   "level": 0
+  },
+  {
+   "key": "FR-HOUSE-0-BACK",
+   "category": "structure",
+   "level": 0
+  },
+  {
+   "key": "W-HOUSE-0-BACK",
+   "category": "walls",
+   "level": 0
+  },
+  {
+   "key": "D-HOUSE-0-BACK",
+   "category": "door",
+   "level": 0
+  },
+  {
+   "key": "FR-HOUSE-0-LEFT",
+   "category": "structure",
+   "level": 0
+  },
+  {
+   "key": "W-HOUSE-0-LEFT",
+   "category": "walls",
+   "level": 0
+  },
+  {
+   "key": "G-HOUSE-0-LEFT",
+   "category": "glazing",
+   "level": 0
+  },
+  {
+   "key": "J-HOUSE-1",
+   "category": "slab",
+   "level": 1
+  },
+  {
+   "key": "FR-HOUSE-1-FRONT",
+   "category": "structure",
+   "level": 1
+  },
+  {
+   "key": "W-HOUSE-1-FRONT",
+   "category": "walls",
+   "level": 1
+  },
+  {
+   "key": "G-HOUSE-1-FRONT",
+   "category": "glazing",
+   "level": 1
+  },
+  {
+   "key": "FR-HOUSE-1-RIGHT",
+   "category": "structure",
+   "level": 1
+  },
+  {
+   "key": "W-HOUSE-1-RIGHT",
+   "category": "walls",
+   "level": 1
+  },
+  {
+   "key": "G-HOUSE-1-RIGHT",
+   "category": "glazing",
+   "level": 1
+  },
+  {
+   "key": "FR-HOUSE-1-BACK",
+   "category": "structure",
+   "level": 1
+  },
+  {
+   "key": "W-HOUSE-1-BACK",
+   "category": "walls",
+   "level": 1
+  },
+  {
+   "key": "G-HOUSE-1-BACK",
+   "category": "glazing",
+   "level": 1
+  },
+  {
+   "key": "FR-HOUSE-1-LEFT",
+   "category": "structure",
+   "level": 1
+  },
+  {
+   "key": "W-HOUSE-1-LEFT",
+   "category": "walls",
+   "level": 1
+  },
+  {
+   "key": "D-HOUSE-1-LEFT",
+   "category": "door",
+   "level": 1
+  },
+  {
+   "key": "G-HOUSE-1-LEFT",
+   "category": "glazing",
+   "level": 1
+  },
+  {
+   "key": "J-HOUSE-2",
+   "category": "slab",
+   "level": 2
+  },
+  {
+   "key": "FR-HOUSE-2-FRONT",
+   "category": "structure",
+   "level": 2
+  },
+  {
+   "key": "W-HOUSE-2-FRONT",
+   "category": "walls",
+   "level": 2
+  },
+  {
+   "key": "G-HOUSE-2-FRONT",
+   "category": "glazing",
+   "level": 2
+  },
+  {
+   "key": "FR-HOUSE-2-BACK",
+   "category": "structure",
+   "level": 2
+  },
+  {
+   "key": "W-HOUSE-2-BACK",
+   "category": "walls",
+   "level": 2
+  },
+  {
+   "key": "G-HOUSE-2-BACK",
+   "category": "glazing",
+   "level": 2
+  },
+  {
+   "key": "FR-HOUSE-2-LEFT",
+   "category": "structure",
+   "level": 2
+  },
+  {
+   "key": "W-HOUSE-2-LEFT",
+   "category": "walls",
+   "level": 2
+  },
+  {
+   "key": "FR-HOUSE-2-RIGHT",
+   "category": "structure",
+   "level": 2
+  },
+  {
+   "key": "W-HOUSE-2-RIGHT",
+   "category": "walls",
+   "level": 2
+  },
+  {
+   "key": "B-HOUSE",
+   "category": "beam",
+   "level": 1
+  },
+  {
+   "key": "C-HOUSE",
+   "category": "column",
+   "level": 0
+  },
+  {
+   "key": "RF-HOUSE",
+   "category": "structure",
+   "level": 3
+  },
+  {
+   "key": "R-HOUSE",
+   "category": "roof",
+   "level": 3
+  },
+  {
+   "key": "CANOPY",
+   "category": "roof",
+   "level": 0
+  },
+  {
+   "key": "J-HALL-0",
+   "category": "slab",
+   "level": 0
+  },
+  {
+   "key": "FR-HALL-0-FRONT",
+   "category": "structure",
+   "level": 0
+  },
+  {
+   "key": "W-HALL-0-FRONT",
+   "category": "walls",
+   "level": 0
+  },
+  {
+   "key": "D-HALL-0-FRONT",
+   "category": "door",
+   "level": 0
+  },
+  {
+   "key": "D-ENTRANCE",
+   "category": "door",
+   "level": 0
+  },
+  {
+   "key": "FR-HALL-0-BACK",
+   "category": "structure",
+   "level": 0
+  },
+  {
+   "key": "W-HALL-0-BACK",
+   "category": "walls",
+   "level": 0
+  },
+  {
+   "key": "D-HALL-0-BACK",
+   "category": "door",
+   "level": 0
+  },
+  {
+   "key": "RF-HALL",
+   "category": "structure",
+   "level": 1
+  },
+  {
+   "key": "R-HALL",
+   "category": "roof",
+   "level": 1
+  },
+  {
+   "key": "B-HALL",
+   "category": "balustrade",
+   "level": 1
+  },
+  {
+   "key": "PORCH",
+   "category": "structure",
+   "level": 0
+  },
+  {
+   "key": "PORCH-FLOOR",
+   "category": "site",
+   "level": 0
+  },
+  {
+   "key": "S-GARAGE",
+   "category": "slab",
+   "level": 0
+  },
+  {
+   "key": "FR-GARAGE-0-FRONT",
+   "category": "structure",
+   "level": 0
+  },
+  {
+   "key": "W-GARAGE-0-FRONT",
+   "category": "walls",
+   "level": 0
+  },
+  {
+   "key": "D-GARAGE",
+   "category": "door",
+   "level": 0
+  },
+  {
+   "key": "FR-GARAGE-0-BACK",
+   "category": "structure",
+   "level": 0
+  },
+  {
+   "key": "W-GARAGE-0-BACK",
+   "category": "walls",
+   "level": 0
+  },
+  {
+   "key": "G-GARAGE-0-BACK",
+   "category": "glazing",
+   "level": 0
+  },
+  {
+   "key": "FR-GARAGE-0-LEFT",
+   "category": "structure",
+   "level": 0
+  },
+  {
+   "key": "W-GARAGE-0-LEFT",
+   "category": "walls",
+   "level": 0
+  },
+  {
+   "key": "G-GARAGE-0-LEFT",
+   "category": "glazing",
+   "level": 0
+  },
+  {
+   "key": "FR-GARAGE-0-RIGHT",
+   "category": "structure",
+   "level": 0
+  },
+  {
+   "key": "W-GARAGE-0-RIGHT",
+   "category": "walls",
+   "level": 0
+  },
+  {
+   "key": "J-STUDIO",
+   "category": "slab",
+   "level": 1
+  },
+  {
+   "key": "FR-STUDIO-FRONT",
+   "category": "structure",
+   "level": 1
+  },
+  {
+   "key": "W-STUDIO-FRONT",
+   "category": "walls",
+   "level": 1
+  },
+  {
+   "key": "G-STUDIO-FRONT",
+   "category": "glazing",
+   "level": 1
+  },
+  {
+   "key": "FR-STUDIO-BACK",
+   "category": "structure",
+   "level": 1
+  },
+  {
+   "key": "W-STUDIO-BACK",
+   "category": "walls",
+   "level": 1
+  },
+  {
+   "key": "G-STUDIO-BACK",
+   "category": "glazing",
+   "level": 1
+  },
+  {
+   "key": "FR-STUDIO-LEFT",
+   "category": "structure",
+   "level": 1
+  },
+  {
+   "key": "W-STUDIO-LEFT",
+   "category": "walls",
+   "level": 1
+  },
+  {
+   "key": "FR-STUDIO-RIGHT",
+   "category": "structure",
+   "level": 1
+  },
+  {
+   "key": "W-STUDIO-RIGHT",
+   "category": "walls",
+   "level": 1
+  },
+  {
+   "key": "RF-GARAGE",
+   "category": "structure",
+   "level": 2
+  },
+  {
+   "key": "R-GARAGE",
+   "category": "roof",
+   "level": 2
+  },
+  {
+   "key": "CHIMNEY",
+   "category": "structure",
+   "level": 0
+  },
+  {
+   "key": "ST-0",
+   "category": "stair",
+   "level": 0
+  },
+  {
+   "key": "ST-1",
+   "category": "stair",
+   "level": 1
+  },
+  {
+   "key": "FO-0",
+   "category": "fitout",
+   "level": 0
+  },
+  {
+   "key": "FO-1",
+   "category": "fitout",
+   "level": 1
+  },
+  {
+   "key": "FO-2",
+   "category": "fitout",
+   "level": 2
+  },
+  {
+   "key": "SITE",
+   "category": "site",
+   "level": 0
+  },
+  {
+   "key": "GARDEN",
+   "category": "planting",
+   "level": 0
+  },
+  {
+   "key": "PL-0",
+   "category": "plumbing",
+   "level": 0
+  },
+  {
+   "key": "PL-1",
+   "category": "plumbing",
+   "level": 1
+  },
+  {
+   "key": "PL-2",
+   "category": "plumbing",
+   "level": 2
+  },
+  {
+   "key": "EL-0",
+   "category": "electrical",
+   "level": 0
+  },
+  {
+   "key": "EL-1",
+   "category": "electrical",
+   "level": 1
+  },
+  {
+   "key": "EL-2",
+   "category": "electrical",
+   "level": 2
+  },
+  {
+   "key": "VE-0",
+   "category": "ventilation",
+   "level": 0
+  },
+  {
+   "key": "VE-1",
+   "category": "ventilation",
+   "level": 1
+  },
+  {
+   "key": "VE-2",
+   "category": "ventilation",
+   "level": 2
+  }
+ ]
+}

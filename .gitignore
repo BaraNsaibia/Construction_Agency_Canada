@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+__pycache__/
+.venv/
+test-results/
+playwright-report/
+*.log
+.ruflo/
+.claude-flow/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+.film/
+
+# Production settings and backups of this installation
+production.env
+backups/

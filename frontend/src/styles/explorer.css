@@ -1,0 +1,29 @@
+.explorer { position: fixed; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 23rem; grid-template-areas: "head side" "model side" "tools side"; }
+.explorer-head { grid-area: head; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; padding: 18px 28px; }
+.explorer-head h1 { font-size: 1.625rem; }
+.explorer-model { grid-area: model; position: relative; min-height: 0; }
+.explorer-model canvas { cursor: grab; }
+.explorer-model canvas:active { cursor: grabbing; }
+.explorer-note { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; font-size: 1.25rem; }
+.explorer-tools { grid-area: tools; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px; padding: 16px 28px 20px; border-top: 2px solid var(--ink); }
+.explorer-help { flex-basis: 100%; font-size: 1rem; }
+.explorer-side { grid-area: side; display: flex; flex-direction: column; min-height: 0; padding: 20px 24px 0; font-size: 1.0625rem; line-height: 1.45; }
+.explorer-side > section:first-child { min-height: 17.5rem; }
+.explorer-side h2 { font-size: 1.375rem; letter-spacing: -.01em; margin-bottom: .5rem; }
+.explorer-side dl > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 12px; padding: 7px 0; }
+.explorer-side dt { font-weight: 650; }
+.explorer-side small { font-size: .9375rem; }
+.explorer-side > div:last-child { flex: 1; }
+.parts { flex: 1; min-height: 0; overflow-y: auto; margin-inline: -24px; padding: 0 24px 24px; }
+.parts h3 { position: sticky; top: 0; background: #fff; padding: 10px 0 6px; font-size: 1.0625rem; }
+.parts button { display: flex; justify-content: space-between; width: 100%; min-height: 2.5rem; align-items: center; padding: 4px 10px; text-align: left; border-top: 1.5px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+.parts button:hover { background: var(--color-mist); }
+.parts button[aria-pressed=true] { background: var(--color-blueprint); color: #fff; }
+
+@media (max-width: 56.24rem) {
+  .explorer { position: static; min-height: 100dvh; grid-template: auto 56vh auto auto / minmax(0, 1fr); grid-template-areas: "head" "model" "tools" "side"; }
+  .explorer-head, .explorer-tools { padding-inline: 20px; }
+  .explorer-side { padding-inline: 20px; }
+  .explorer-side > section:first-child { min-height: 0; }
+  .parts { max-height: 60vh; margin-inline: -20px; padding-inline: 20px; }
+}
