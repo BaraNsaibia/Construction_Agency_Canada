@@ -1,0 +1,99 @@
+/* Phones and other touch screens. Fingers need more room than a mouse pointer, and an iPhone zooms the page when a field has small type. */
+@layer base {
+  html { -webkit-tap-highlight-color: rgb(17 31 42 / .12); }
+  button, a, summary, label, select { touch-action: manipulation; }
+}
+
+@layer components {
+  @media (pointer: coarse), (width < 48rem) {
+    .office { font-size: 1rem; }
+    .office :is(.small, .label, .count, .facts dt, .legend), .title-block dt, .filters > label, .office-nav h2, .grid-table th, .month-table :is(th, li), .weeks .limit span, .model-help p, .model-tip, .tip { font-size: .875rem; }
+    .office .text-base { font-size: 1rem; }
+
+    .office :is(.button, .input, .choices button), .filters > label > .input, .slide .input, .task-line .input { min-height: 2.75rem !important; font-size: 1rem; }
+    .office :is(.tool, .tabs a, .tabs button, .look-head, .look-head button), .switch button, .state-key button:not(.text-link), .slide, .level-rail > button { min-height: 2.75rem; }
+    .office :is(button.text-link, .actions a.text-link, .part > header a) { display: inline-flex; align-items: center; min-height: 2.75rem; }
+    .office :is(.lines, .grid-table td, .records, .task-card, .bars, .split-key) a:not(.button, .text-link), .grid-table .link { display: inline-block; padding-block: .45rem; }
+    .office input[type=checkbox] { width: 22px; height: 22px; }
+    .grid-table :is(th, td) { height: 3rem; }
+    .grid-table .meter i { width: 2.5rem; }
+    .grid-table th button { min-height: 2.75rem; }
+    .office-header > a { display: inline-flex; align-items: center; min-width: 2.75rem; min-height: 2.75rem; }
+    .ledger :is(a, p) { align-items: center; min-height: 2.75rem; }
+    .tree summary, .tree li > button:not(.text-link) { min-height: 2.75rem; }
+    .lookup li { padding-block: .7rem; }
+    .blank-talk li button { min-height: 2.75rem; }
+    .portal :is(.portal-row a:not(.text-link), .lines a) { padding-block: .4rem; }
+    .portal-header .tool { min-width: 2.75rem; justify-content: center; }
+    .parts button { min-height: 2.75rem; }
+    /* In a sentence this enlarges what can be touched, and moves nothing. */
+    .text-link { padding-block: .6rem; }
+  }
+
+  @media (width < 48rem) {
+    /* The menu stays in reach however long the page is. */
+    .office-header, .portal-header { position: sticky; top: 0; z-index: 10; background: #fff; }
+    .office-header { min-height: 3.5rem; gap: .75rem; }
+    .portal-header { padding-block: 10px; }
+    .portal-body { padding-top: 1.75rem; padding-bottom: 5rem; }
+    .portal-head { margin-bottom: 1.5rem; }
+    .portal-part { margin-top: 2.25rem; padding-top: 1.1rem; }
+
+    /* The search in one row with the button that opens the filters, then two filters beside each other. */
+    .filters > label { flex: 1 1 calc(50% - .4rem); min-width: 0; }
+    .filters > label > .input, .filters > label > input[type=search] { width: 100%; min-width: 0; max-width: none; }
+    .filters > label:has(> input[type=search]) { flex: 1 1 55%; }
+    .filters[data-folded] > label:not(:has(> input[type=search])) { display: none; }
+
+    /* Each line of a quotation becomes a small form of its own. */
+    .quote-lines :is(tbody, tr, td) { display: block; }
+    .quote-lines thead { display: none; }
+    .quote-lines tr { display: grid; grid-template-columns: 4.5rem 1fr 1.3fr; gap: .5rem .6rem; padding: .8rem 0; border-bottom: 1px solid var(--soft); }
+    .quote-lines tr:last-child { border-bottom: 0; }
+    .quote-lines td { width: auto !important; min-width: 0 !important; height: auto; padding: 0; border: 0; }
+    .quote-lines .wide-cell { grid-column: 1 / -1; }
+    .quote-lines .input { min-width: 0; }
+    .quote-lines td[data-label]::before { content: attr(data-label); display: block; font-size: .875rem; color: var(--quiet); }
+    .quote-lines td.end[data-label] { grid-column: 1 / 3; padding-right: 0; text-align: left; font-weight: 640; }
+    .quote-lines td.end:last-child { align-self: end; }
+    .pages .actions { flex-wrap: nowrap; }
+
+    /* Rows that go on sideways run to the edge of the screen, where the cut shows that there is more. */
+    .tabs, .board { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); scrollbar-width: none; overscroll-behavior-x: contain; }
+    .board { grid-auto-columns: min(82vw, 22rem); scroll-snap-type: x proximity; }
+    .board > section { scroll-snap-align: start; }
+
+    /* Their height must not follow the bars of the browser: every change draws the model again. */
+    .command .model-stage, .client-model .model-stage { grid-template-rows: auto 58svh auto auto; }
+    .command { min-height: 0; }
+    .command-head { padding-inline: var(--gutter); }
+    .command-head .actions, .state-key { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .command-head .actions { width: calc(100% + 2 * var(--gutter)); margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+    :is(.command-head .actions, .state-key) > * { flex: none; }
+  }
+  .fold { display: none; }
+  @media (width < 48rem) { .office .fold { display: inline-flex; } }
+  html:has(.office-header, .portal-header) { scroll-padding-top: 4.5rem; }
+
+  /* The week as a list of days, where the hours have no room beside each other. */
+  .agenda { border-top: 1.5px solid var(--ink); }
+  .agenda > section { padding: .7rem 0 .4rem; border-bottom: 1px solid var(--soft); }
+  .agenda h2 { font-size: 1rem; }
+  .agenda h2::first-letter { text-transform: uppercase; }
+  .agenda section[data-today] h2::after { content: ""; display: inline-block; width: 9px; height: 9px; margin-left: .5rem; background: var(--color-amber); }
+  .agenda li button { display: grid; grid-template-columns: 5.25rem minmax(0, 1fr); gap: 0 .75rem; width: 100%; min-height: 3.25rem; margin-top: .4rem; padding: .45rem .6rem; align-items: center; text-align: left; background: color-mix(in srgb, var(--tone) 14%, #fff); border-left: 4px solid var(--tone); }
+  .agenda li b { font-weight: 680; }
+  .agenda li span > span { display: block; font-size: .875rem; color: var(--quiet); }
+
+  /* Room for the notch and for the bar at the foot of the screen. */
+  .sheet { padding-bottom: env(safe-area-inset-bottom); }
+  .say { bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
+  .assistant.alone .ask { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
+}
+
+.explorer-picked { display: none; }
+@media (max-width: 56.24rem) {
+  /* Says what was touched where it was touched. The details are further down. */
+  .explorer-picked { position: absolute; left: 20px; right: 20px; bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; padding: .4rem 1rem; border-radius: 3px; background: var(--color-ink); color: #fff; font-weight: 650; text-align: left; }
+  .explorer-picked span:last-child { font-weight: 500; text-decoration: underline; text-underline-offset: .22em; white-space: nowrap; }
+}

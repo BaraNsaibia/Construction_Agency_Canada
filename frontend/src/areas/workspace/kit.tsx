@@ -70,6 +70,14 @@ export function Meter({ value, mark, label, tone }: { value: number; mark?: numb
   return <span className="meter"><i aria-hidden="true" style={color ? { ['--fill' as string]: color } : undefined}><b style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />{mark != null && <u style={{ left: `calc(${mark}% - 1px)` }} />}</i>{label ?? f.percent(value)}</span>;
 }
 
+/** On a narrow screen a row of tabs goes on sideways. This brings the open one into sight, without moving the page. */
+export function showTab(row: HTMLElement | null) {
+  const tab = row?.querySelector('[aria-current=page], [aria-pressed=true]');
+  if (!row || !tab) return;
+  const all = row.getBoundingClientRect(), one = tab.getBoundingClientRect();
+  row.scrollLeft += one.left - all.left - (all.width - one.width) / 2;
+}
+
 /** A panel at the side, for reading or for a form. */
 export const Panel = ({ title, open, onClose, broad, children }: { title: string; open: boolean; onClose: () => void; broad?: boolean; children: ReactNode }) => (
   <Sheet title={title} field="white" className={`office ${broad ? 'broad' : ''}`} open={open} onOpenChange={(o) => { if (!o) onClose(); }}><div className="sheet-body">{children}</div></Sheet>

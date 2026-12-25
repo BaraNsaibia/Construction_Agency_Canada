@@ -21,8 +21,8 @@ Do not run the server and browser tests at the same time. They share the port of
 | Check | Result |
 |---|---|
 | Server tests | 205 passed |
-| Unit tests of the website | 76 passed |
-| Browser tests | 88 passed, in 5.4 minutes |
+| Unit tests of the website | 79 passed |
+| Browser tests | 100 passed, in 5.4 minutes |
 | Types, linter and formatter | No remarks |
 | Packages with known weaknesses (`npm audit`, `pip-audit`) | 0 |
 
@@ -45,6 +45,7 @@ In one earlier run, the test in which a client registers failed because the brow
 | User | What is checked |
 |---|---|
 | Visitor | Every section, both languages, keyboard, phone menu, reduced motion, no WebGL, requests without an account |
+| Visitor on a phone | `phone.spec.ts`: size of buttons and type, filters, days, touching a part in 3D, held sideways, with and without the film |
 | Client | Registration to quotation; another client's records look as if they did not exist |
 | Employee | Own projects and tasks; neither budgets nor clients |
 | Project manager | Own projects only; proposes, does not decide |
@@ -80,6 +81,18 @@ In one earlier run, the test in which a client registers failed because the brow
 `test_speed.py` fills a separate database with years of work: 2,000 clients, 600 projects, 36,000 tasks, 60,000 model parts, 30,000 files and 250,000 log entries. It then opens every list and overview as each role. The slowest answer, a word search through all tasks, took 0.32 seconds. Most take about 0.03. The test fails above 0.8 seconds.
 
 The scroll story, on the weaker graphics chip of this computer (Intel UHD 630), from top to bottom in 15 seconds: median 8.3 ms per picture, 99% within 9 ms, none above 33 ms. Upwards, 99% within 17 ms, none above 25 ms.
+
+The same story as a phone sees it, at 390 × 844, flicked with a finger. The processor was slowed down six times to stand in for a modest phone. The film has 128 pictures for each change; a jump is the number of pictures passed over at once.
+
+| Movement | Before | Now |
+|---|---|---|
+| Normal flick | 15 pictures, jumps up to 13 | 53 pictures, jumps up to 14 |
+| Hard flick through several chapters | 6 pictures, jumps up to 90 | 29 pictures, jumps up to 5 |
+| Flick back | 17 pictures, jumps up to 38 | 48 pictures, jumps up to 16 |
+| Timber frame to open house | 11 pictures, jumps up to 13 | 56 pictures, jumps up to 12 |
+| Lake house to dusk | 10 pictures, jumps up to 23 | 53 pictures, jumps up to 11 |
+
+Without the slowdown, each shows about 100 pictures. These figures come from this computer, not from a phone.
 
 ## Not tested
 

@@ -6,6 +6,7 @@
 @import "./workspace.css";
 @import "./model.css";
 @import "./assistant.css";
+@import "./phone.css";
 
 /* Tokens. Field colours match src/building/colour.ts, which a test verifies. */
 @theme {
@@ -28,7 +29,7 @@
 }
 
 @layer base {
-  :root { --ink: var(--color-ink); --on-ink: #fff; --field: var(--color-paper); --gutter: max(clamp(20px, 4vw, 64px), (100vw - 120rem) / 2); }
+  :root { --ink: var(--color-ink); --on-ink: #fff; --field: var(--color-paper); --gutter: max(clamp(20px, 4vw, 64px), (100vw - 120rem) / 2, env(safe-area-inset-left), env(safe-area-inset-right)); }
   html { -webkit-text-size-adjust: 100%; }
   :root[data-smooth] { scroll-behavior: smooth; }
   body { font: 400 1.125rem/1.55 var(--font-sans); color: var(--ink); background: var(--field); font-synthesis: none; }
@@ -59,7 +60,8 @@
   .wrap { padding-inline: var(--gutter); }
 
   .button { display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-height: 3rem; padding: .7em 1.25em; border-radius: 3px; background: var(--ink); color: var(--on-ink); font-weight: 650; line-height: 1.2; text-align: center; transition: transform .2s; }
-  .button:hover { transform: translateY(-2px); }
+  @media (hover: hover) { .button:hover { transform: translateY(-2px); } }
+  @media (hover: none) { .button:active { transform: scale(.97); } }
   .button.line { background: none; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
   /* The one accent: reserved for asking for a quotation. */
   .button.accent { background: var(--color-amber); color: var(--color-ink); }
@@ -74,7 +76,7 @@
 
   .choices { display: flex; flex-wrap: wrap; gap: 6px; }
   .choices button { min-height: 2.75rem; padding: .45em .9em; border: 1.5px solid var(--ink); border-radius: 3px; font-weight: 600; font-size: 1rem; }
-  .choices button:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+  @media (hover: hover) { .choices button:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); } }
   .choices button:disabled:not([aria-pressed=true]) { opacity: .45; pointer-events: none; }
   .choices button[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
 
@@ -95,7 +97,7 @@
   .progress span { display: block; height: 100%; background: var(--ink); }
 
   /* Header takes its colours from whatever is beneath it. */
-  .site-header { --ink: var(--color-ink); --on-ink: #fff; position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; gap: 24px; padding: 18px var(--gutter); font-size: 1rem; color: var(--ink); background: var(--head, transparent); }
+  .site-header { --ink: var(--color-ink); --on-ink: #fff; position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; gap: 24px; padding: calc(18px + env(safe-area-inset-top)) var(--gutter) 18px; font-size: 1rem; color: var(--ink); background: var(--head, transparent); }
   .site-header[data-tone=light] { --ink: #fff; --on-ink: var(--color-ink); }
   .site-header .button { min-height: 2.75rem; padding: .5em 1.05em; }
   .site-header nav a, .site-header .tool { padding: 6px 0; border-bottom: 2px solid transparent; font-weight: 550; white-space: nowrap; }
@@ -105,9 +107,9 @@
   .reveal { position: relative; overflow: hidden; background: var(--field); }
   .reveal img { width: 100%; height: 100%; object-fit: cover; }
   .reveal .drawing { position: absolute; inset: 0; background: var(--color-blueprint); clip-path: inset(0 0 100% 0); transition: clip-path .8s cubic-bezier(.65, 0, .2, 1); }
-  .project-card:is(:hover, :focus-visible) .drawing { clip-path: inset(0); }
+  @media (hover: hover) { .project-card:is(:hover, :focus-visible) .drawing { clip-path: inset(0); } }
   .project-card .reveal img { transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
-  .project-card:hover .reveal img { transform: scale(1.03); }
+  @media (hover: hover) { .project-card:hover .reveal img { transform: scale(1.03); } }
   .project-card:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; }
 
   .sheet-overlay { position: fixed; inset: 0; z-index: 30; background: rgb(17 31 42 / .55); animation: fade .25s; }
@@ -117,7 +119,8 @@
 
 /* Pictures settle and headings rise as they scroll into view. Browsers without scroll timelines show them at rest. */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  /* Only on large screens: cutting pictures while a finger scrolls costs a phone its smoothness. */
+  @media (prefers-reduced-motion: no-preference) and (width >= 56.25rem) {
     .reveal:has(> .grow-in) { animation: open linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
     .grow-in { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
     .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }

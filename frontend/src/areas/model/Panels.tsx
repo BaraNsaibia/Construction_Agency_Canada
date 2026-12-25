@@ -85,7 +85,7 @@ export function Tools({ state, onState, selection }: { state: ViewState; onState
         </select>
       </label>
     </div>
-    <div className="model-help"><p>{t.help}</p>{cut && <label className="slide"><span className="sr-only">{t.cutAt}</span><input type="range" min={0.01} max={0.99} step={0.005} value={cut.at} onChange={(e) => onState({ ...state, cut: { ...cut, at: Number(e.target.value) } })} /></label>}</div>
+    <div className="model-help"><p>{matchMedia('(pointer: coarse)').matches ? t.helpTouch : t.help}</p>{cut && <label className="slide"><span className="sr-only">{t.cutAt}</span><input type="range" min={0.01} max={0.99} step={0.005} value={cut.at} onChange={(e) => onState({ ...state, cut: { ...cut, at: Number(e.target.value) } })} /></label>}</div>
     </>
   );
 }

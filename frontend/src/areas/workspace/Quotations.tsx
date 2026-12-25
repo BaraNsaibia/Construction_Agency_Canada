@@ -83,7 +83,7 @@ function Editor({ q }: { q: Detail }) {
               <table className="grid-table quote-lines">
                 <thead><tr><th scope="col">{x.item}</th><th scope="col">{x.quantity}</th><th scope="col">{x.unit}</th><th scope="col">{x.price}</th><th scope="col" className="end">{x.sum}</th><th><span className="sr-only">{t.common.remove}</span></th></tr></thead>
                 <tbody>{lines.map((l, i) => { const n = sum(l); return (
-                  <tr key={l.key}><td className="wide-cell">{cell(l, 'description', x.item, i)}</td><td>{cell(l, 'quantity', x.quantity, i, 'text-right')}</td><td>{cell(l, 'unit', x.unit, i)}</td><td>{cell(l, 'unit_price', x.price, i, 'text-right')}</td><td className="end nowrap">{n === undefined ? '–' : f.cents(n / 100)}</td><td className="end"><button type="button" className="text-link" aria-label={x.removeLine(i + 1)} onClick={() => { setLines((all) => all.filter((o) => o.key !== l.key)); setTouched(true); }}>{t.common.remove}</button></td></tr>
+                  <tr key={l.key}><td className="wide-cell">{cell(l, 'description', x.item, i)}</td><td data-label={x.quantity}>{cell(l, 'quantity', x.quantity, i, 'text-right')}</td><td data-label={x.unit}>{cell(l, 'unit', x.unit, i)}</td><td data-label={x.price}>{cell(l, 'unit_price', x.price, i, 'text-right')}</td><td className="end nowrap" data-label={x.sum}>{n === undefined ? '–' : f.cents(n / 100)}</td><td className="end"><button type="button" className="text-link" aria-label={x.removeLine(i + 1)} onClick={() => { setLines((all) => all.filter((o) => o.key !== l.key)); setTouched(true); }}>{t.common.remove}</button></td></tr>
                 ); })}</tbody>
               </table>
             </div>
@@ -131,8 +131,8 @@ function Sent({ q }: { q: Detail }) {
         <Part title={x.lines}>
           <div className="table-scroll">
             <table className="grid-table">
-              <thead><tr><th scope="col">{x.item}</th><th scope="col" className="end">{x.quantity}</th><th scope="col">{x.unit}</th><th scope="col" className="end">{x.price}</th><th scope="col" className="end">{x.sum}</th></tr></thead>
-              <tbody>{q.lines.map((l, i) => <tr key={i}><td>{l.description}</td><td className="end">{f.number(l.quantity)}</td><td>{l.unit}</td><td className="end nowrap">{f.cents(l.unit_price)}</td><td className="end nowrap">{f.cents(l.total)}</td></tr>)}</tbody>
+              <thead><tr><th scope="col">{x.item}</th><th scope="col" className="end far">{x.quantity}</th><th scope="col" className="far">{x.unit}</th><th scope="col" className="end far">{x.price}</th><th scope="col" className="end">{x.sum}</th></tr></thead>
+              <tbody>{q.lines.map((l, i) => <tr key={i}><td>{l.description}<span className="near quiet small">{f.number(l.quantity)} {l.unit} × {f.cents(l.unit_price)}</span></td><td className="end far">{f.number(l.quantity)}</td><td className="far">{l.unit}</td><td className="end nowrap far">{f.cents(l.unit_price)}</td><td className="end nowrap">{f.cents(l.total)}</td></tr>)}</tbody>
             </table>
           </div>
           <dl className="sums mt-4 ml-auto max-w-80"><div><dt>{x.subtotal}</dt><dd>{f.cents(q.subtotal)}</dd></div><div><dt>{x.tax} ({f.number(percentage(q.tax_rate))} %)</dt><dd>{f.cents(q.tax)}</dd></div><div><dt>{x.total}</dt><dd>{f.cents(q.total)}</dd></div></dl>

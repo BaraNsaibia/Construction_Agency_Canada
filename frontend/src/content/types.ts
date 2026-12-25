@@ -44,7 +44,7 @@ export interface Dictionary {
   };
   footer: { about: string; services: string; site: string; contact: string; legal: string; privacy: string; terms: string };
   explorer: {
-    title: string; back: string; loading: string; failed: string; retry: string; noWebgl: string; help: string;
+    title: string; back: string; loading: string; failed: string; retry: string; noWebgl: string; help: string; helpTouch: string; details: string;
     views: string; view: { axonometric: string; front: string; side: string; back: string; top: string };
     show: string; upTo: (level: string) => string; everything: string; separate: string;
     parts: string; search: string; none: string; selected: string; nothing: string; clear: string; below: string;

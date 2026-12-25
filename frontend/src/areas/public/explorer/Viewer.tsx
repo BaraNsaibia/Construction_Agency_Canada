@@ -1,6 +1,6 @@
 import { OrbitControls } from '@react-three/drei';
 import { Canvas, useFrame, useLoader, useThree, type ThreeEvent } from '@react-three/fiber';
-import { use, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, use, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { OrbitControls as Controls } from 'three-stdlib';
@@ -10,6 +10,8 @@ import { createMaterials, isClear, isLeafy, isPlant, setNight, type Textures } f
 import { DAYLIGHT, EXPLODE_GAP, FOV } from '../../../building/scene.ts';
 import { createSky } from '../../../building/sky.ts';
 import { createUniforms, setRooms, type SurfaceUniforms } from '../../../building/surface.ts';
+import { Restored } from '../../../building/Restored.tsx';
+import { sharpness } from '../../../building/sharpness.ts';
 import type { BuildingModel, MaterialName, View } from '../../../building/types.ts';
 
 export type ViewName = 'axonometric' | 'front' | 'side' | 'back' | 'top';
@@ -73,7 +75,7 @@ function CameraRig({ view, camera: request, separate }: { view: View; camera: Ca
 
   useEffect(() => {
     const [azimuth, elevation] = direction(request.name, view), height = view.height + (separate ? 4 : 0);
-    const distance = view.distance * 1.12 * Math.max(1, 1.45 / latest.current) * (separate ? 1.25 : 1) * (request.name === 'top' ? 1.1 : 1);
+    const distance = view.distance * (latest.current < 1 ? 0.94 : 1.12) * Math.max(1, 1.45 / latest.current) * (separate ? 1.25 : 1) * (request.name === 'top' ? 1.1 : 1);
     const target = new THREE.Vector3(0, height, 0);
     const position = new THREE.Vector3(Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), Math.cos(azimuth) * Math.cos(elevation)).multiplyScalar(distance).add(target);
     goal.current = { position, target };
@@ -168,10 +170,16 @@ function Building({ url, textures, uniforms, model, maxLevel, separate, selected
 }
 
 export function Viewer(props: Props) {
-  const [ratio] = useState(() => Math.min(devicePixelRatio, 1.75)), [uniforms] = useState(createUniforms);
+  const [round, setRound] = useState(0), renew = useCallback(() => setRound((n) => n + 1), []);
+  return <Drawn key={round} {...props} renew={renew} />;
+}
+
+function Drawn({ renew, ...props }: Props & { renew: () => void }) {
+  const [ratio] = useState(sharpness), [uniforms] = useState(createUniforms);
   return (
     <Canvas frameloop="demand" dpr={ratio} shadows={{ type: THREE.PCFShadowMap }} camera={{ fov: FOV, near: 0.6, far: 400 }}
       gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.92 }} aria-hidden="true">
+      <Restored renew={renew} />
       <Lighting uniforms={uniforms} />
       <CameraRig view={props.view} camera={props.camera} separate={props.separate} />
       <Building {...props} uniforms={uniforms} />

@@ -8,7 +8,7 @@ export const en = {
     officeServices: 'Services', officeWebsite: 'Website', officeHours: 'Availability', officePrices: 'Price list', officeUsers: 'Accounts',
   },
   common: {
-    demonstration: 'Demonstration account. Its records are samples.', sample: 'Sample', search: 'Search', all: 'All', none: 'None', nobody: 'Nobody yet', clear: 'Clear filters', previous: 'Previous', next: 'Next', loading: 'Loading',
+    demonstration: 'Demonstration account. Its records are samples.', sample: 'Sample', search: 'Search', all: 'All', none: 'None', nobody: 'Nobody yet', clear: 'Clear filters', filters: 'Filters', previous: 'Previous', next: 'Next', loading: 'Loading',
     range: (a: number, b: number, n: number) => (n === 0 ? 'No records' : `${a} to ${b} of ${n}`), nothing: 'Nothing matches these filters.', sortBy: (c: string) => `Sort by ${c}`, save: 'Save', cancel: 'Cancel', edit: 'Edit', add: 'Add', remove: 'Remove', delete: 'Delete', open: 'Open', close: 'Close', saved: 'Saved', done: 'Done',
     nowhere: 'There is no such page', nowhereText: 'The address may have changed. Choose a page from the menu.', forbiddenTitle: 'Your account does not open this page', forbidden: 'An administrator can change what your account may do.',
     optional: 'optional', yes: 'Yes', no: 'No', from: 'From', to: 'To', you: 'you', openIn: (x: string) => `Open ${x}`, choose: 'Choose', typeToFind: 'Type to search', noMatch: 'No match', actions: 'Actions', history: 'History', details: 'Details', files: 'Files', note: 'Note', message: 'Message to the client', messageHint: 'The client reads this in their account and by email.', notFoundTitle: 'We cannot find this record', notFound: 'It may have been deleted, or it is outside the projects you work on.',

@@ -248,7 +248,25 @@ Choices worth knowing:
 | Visitor | The page stuttered for about 0.1 seconds as the message box came into view | The box grows with its text and has no corner to drag, which caused it |
 | Visitor | After an update, a missing picture could have been remembered as missing for a year | Only files that exist are kept that long |
 
-The new film weighs about 25 MB for a computer and 9 MB for a phone. [8. Testing](08-testing.md#speed) has the measured speed.
+The film weighed about 25 MB for a computer and 9 MB for a phone. [8. Testing](08-testing.md#speed) has the measured speed.
+
+## Phones
+
+| Seen on a phone | Finding | Fix |
+|---|---|---|
+| Scroll story | A quick flick skipped most of the change: 6 pictures, in jumps of up to 90 | The change plays at a steady pace and catches up. See [8. Testing](08-testing.md#speed) |
+| Scroll story | The film was soft on sharp screens, and faded at the sides | A new film with 1.8 times the pixels, from edge to edge |
+| Scroll story | Nothing moved until a whole part of the film had arrived | It plays while it arrives. Two parts load at first, the rest after the visitor scrolls |
+| Scroll story | The picture jumped when the browser hid its address bar | The stage keeps one height |
+| Scroll story, 3D | After a visit to another app the house could stay blank: phones take graphics memory back | Both are made again as soon as the phone allows it |
+| Held sideways | Text lay on the house | Text on the left, house on the right |
+| Pictures | A phone loaded the pictures made for a desk | Smaller copies, about half the weight (`frontend/scripts/small-images.ts`) |
+| Forms | An iPhone zooms into fields with small type | All fields have type of 16 pixels |
+| Workspace and portal | Small buttons, small type, filters that filled the first screen | Larger ones. Filters wait behind a button that counts those in use |
+| Appointments | A week of seven narrow columns | A list of days |
+| 3D explorer | The help spoke of a mouse, and the details of a part were out of sight | Help for fingers, and a button with the name of the part that leads to its details |
+
+The film for phones weighs 9.7 MB. A visitor who does not scroll loads less than 4 MB of it.
 
 ## Still open
 
@@ -259,5 +277,5 @@ The new film weighs about 25 MB for a computer and 9 MB for a phone. [8. Testing
 | Virus scan of uploaded files | They are checked by type, size and content only |
 | Pages for search engines and link previews | See the risk table |
 | Native French read-through, lawyer for privacy and legal pages | Both texts are drafts |
-| Real phones, other browsers, screen readers | Everything was tried in Microsoft Edge |
+| Real phones, other browsers, screen readers | Everything was tried in Microsoft Edge, which can imitate the screen and touch of a phone but not its chip or Safari |
 | Company name, time zone, address | "Corbel" is not checked for trademarks; the time zone and address are my assumptions |

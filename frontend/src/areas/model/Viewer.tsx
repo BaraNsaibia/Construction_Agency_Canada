@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useLoader, useThree, type ThreeEvent } from '@react-three/fiber';
-import { use, useEffect, useMemo, useRef, useState } from 'react';
+import { use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
@@ -8,7 +8,9 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { createContact } from '../../building/contact.ts';
 import { loadTextures, type Textures } from '../../building/materials.ts';
 import { DAYLIGHT, EXPLODE_GAP } from '../../building/scene.ts';
+import { Restored } from '../../building/Restored.tsx';
 import { createSky } from '../../building/sky.ts';
+import { sharpness } from '../../building/sharpness.ts';
 import { createUniforms, setRooms, type SurfaceUniforms } from '../../building/surface.ts';
 import type { MaterialName } from '../../building/types.ts';
 import { CameraRig, calm, type CameraRequest } from './CameraRig.tsx';
@@ -188,10 +190,16 @@ function Scene({ url, camera, ...props }: Props) {
 }
 
 export function Viewer(props: Props) {
-  const [ratio] = useState(() => Math.min(devicePixelRatio, 1.75));
+  const [round, setRound] = useState(0), renew = useCallback(() => setRound((n) => n + 1), []);
+  return <Drawn key={round} {...props} renew={renew} />;
+}
+
+function Drawn({ renew, ...props }: Props & { renew: () => void }) {
+  const [ratio] = useState(sharpness);
   return (
     <Canvas frameloop="demand" dpr={ratio} shadows={{ type: THREE.PCFShadowMap }} camera={{ fov: 26, near: 1, far: 800, position: [40, 30, 60] }} onPointerMissed={(e) => { if (e.button === 0) props.onPick(null, false); }}
       gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.95 }} aria-hidden="true">
+      <Restored renew={renew} />
       <Scene {...props} />
     </Canvas>
   );

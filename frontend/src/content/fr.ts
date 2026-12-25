@@ -84,6 +84,7 @@ export const fr: Dictionary = {
   explorer: {
     title: 'Explorateur 3D', back: 'Retour', loading: 'Chargement de la maquette', failed: 'La maquette n’a pas pu être chargée. Vérifiez votre connexion, puis réessayez.', retry: 'Réessayer', noWebgl: 'Ce navigateur ne peut pas afficher la 3D. La liste des éléments contient toutes les informations.',
     help: 'Glissez pour tourner, faites défiler pour zoomer, glissez avec le bouton droit pour déplacer. Cliquez sur un élément pour en savoir plus.',
+    helpTouch: 'Glissez pour tourner, pincez pour zoomer, déplacez avec deux doigts. Touchez un élément pour en savoir plus.', details: 'Détails',
     views: 'Vue', view: { axonometric: 'Angle', front: 'Avant', side: 'Côté', back: 'Arrière', top: 'Dessus' },
     show: 'Afficher', upTo: (level) => `Jusqu’à : ${level}`, everything: 'Tout', separate: 'Séparer les niveaux',
     parts: 'Éléments', search: 'Rechercher un élément', none: 'Aucun élément ne correspond à cette recherche.', selected: 'Élément choisi', nothing: 'Choisissez un élément dans la maquette ou dans la liste.', clear: 'Effacer la sélection',

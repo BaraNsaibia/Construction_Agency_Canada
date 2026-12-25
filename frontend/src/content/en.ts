@@ -84,6 +84,7 @@ export const en: Dictionary = {
   explorer: {
     title: '3D explorer', back: 'Back', loading: 'Loading the model', failed: 'The model could not be loaded. Check your connection, then try again.', retry: 'Try again', noWebgl: 'This browser cannot show 3D. The parts list still has all the information.',
     help: 'Drag to turn, scroll to zoom, right-drag to move. Click a part to learn about it.',
+    helpTouch: 'Drag to turn, pinch to zoom, move it with two fingers. Tap a part to learn about it.', details: 'Details',
     views: 'View', view: { axonometric: 'Corner', front: 'Front', side: 'Side', back: 'Back', top: 'Above' },
     show: 'Show', upTo: (level) => `Up to ${level}`, everything: 'Everything', separate: 'Separate the levels',
     parts: 'Parts', search: 'Search parts', none: 'No part matches this search.', selected: 'Selected part', nothing: 'Choose a part in the model or in the list.', clear: 'Clear selection',

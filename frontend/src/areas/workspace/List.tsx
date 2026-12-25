@@ -48,15 +48,18 @@ function Search({ label, value, onValue }: { label: string; value: string; onVal
 }
 
 export function Filters({ filters, children }: { filters: Filter[]; children?: ReactNode }) {
-  const { t } = useOffice(), { get, set } = useFilters(), used = filters.some((x) => get(x.name));
+  const { t } = useOffice(), { get, set } = useFilters(), used = filters.some((x) => get(x.name)), [open, setOpen] = useState(false);
+  // On a phone more than two of them would push the list off the screen, so they wait behind a button that counts the ones in use.
+  const others = filters.filter((x) => x.kind !== 'search'), folds = others.length > 2, count = others.filter((x) => get(x.name)).length;
   return (
-    <div className="filters" role="search">
-      {filters.map((x) => {
+    <div className="filters" role="search" data-folded={(folds && !open) || undefined}>
+      {filters.map((x) => x.kind === 'search' && <Search key={x.name} label={x.label} value={get(x.name)} onValue={(v) => set({ [x.name]: v })} />)}
+      {folds && <button type="button" className="button line fold" aria-expanded={open} onClick={() => setOpen(!open)}>{t.common.filters}{count > 0 && <span className="count">{count}</span>}</button>}
+      {others.map((x) => {
         const value = get(x.name);
-        if (x.kind === 'search') return <Search key={x.name} label={x.label} value={value} onValue={(v) => set({ [x.name]: v })} />;
         if (x.kind === 'flag') return <label key={x.name} className="check"><input type="checkbox" checked={value === 'true'} onChange={(e) => set({ [x.name]: e.target.checked ? 'true' : '' })} />{x.label}</label>;
         if (x.kind === 'date') return <label key={x.name}>{x.label}<input type="date" className="input" value={value} onChange={(e) => set({ [x.name]: e.target.value })} /></label>;
-        return <label key={x.name}>{x.label}<select className="input" value={x.options.some(([v]) => v === value) ? value : ''} onChange={(e) => set({ [x.name]: e.target.value })}><option value="">{x.all ?? t.common.all}</option>{x.options.map(([v, name]) => <option key={v} value={v}>{name}</option>)}</select></label>;
+        return x.kind === 'choice' && <label key={x.name}>{x.label}<select className="input" value={x.options.some(([v]) => v === value) ? value : ''} onChange={(e) => set({ [x.name]: e.target.value })}><option value="">{x.all ?? t.common.all}</option>{x.options.map(([v, name]) => <option key={v} value={v}>{name}</option>)}</select></label>;
       })}
       {used && <button type="button" className="tool" onClick={() => set(Object.fromEntries(filters.map((x) => [x.name, ''])))}>{t.common.clear}</button>}
       {children}

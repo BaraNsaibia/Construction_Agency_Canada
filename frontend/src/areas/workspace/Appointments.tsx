@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, type Schemas } from '../../api/client.ts';
@@ -113,6 +113,7 @@ function Appointment({ reference, onOpen }: { reference: string; onOpen: (refere
   );
 }
 
+const toneNow = (r: Row) => (r.cancellation_requested || r.status === 'PENDING' ? 'wait' : r.status === 'CONFIRMED' ? 'good' : 'idle');
 const HOUR = 46;
 /** One week with the hours of the day. Appointments at the same time stand side by side. */
 function Week({ rows, monday, onOpen }: { rows: Row[]; monday: string; onOpen: (reference: string) => void }) {
@@ -130,7 +131,7 @@ function Week({ rows, monday, onOpen }: { rows: Row[]; monday: string; onOpen: (
           <ul style={{ height: hours.length * HOUR }}>
             {placed.map(({ r, a, b, lane }) => (
               <li key={r.reference} style={{ top: ((a - first * 60) / 60) * HOUR, height: Math.max(30, ((b - a) / 60) * HOUR - 2), left: `${(lane / count) * 100}%`, width: `${100 / count}%` }}>
-                <button type="button" data-tone={r.cancellation_requested || r.status === 'PENDING' ? 'wait' : r.status === 'CONFIRMED' ? 'good' : 'idle'} onClick={() => onOpen(r.reference)} aria-label={`${f.time(r.start)}, ${own(r.type)}, ${r.client_name}, ${r.host_name}, ${t.status.reservation[r.status]}`}><b>{f.time(r.start)}</b> {r.client_name}<span>{own(r.type)}</span></button>
+                <button type="button" data-tone={toneNow(r)} onClick={() => onOpen(r.reference)} aria-label={`${f.time(r.start)}, ${own(r.type)}, ${r.client_name}, ${r.host_name}, ${t.status.reservation[r.status]}`}><b>{f.time(r.start)}</b> {r.client_name}<span>{own(r.type)}</span></button>
               </li>
             ))}
           </ul>
@@ -140,11 +141,35 @@ function Week({ rows, monday, onOpen }: { rows: Row[]; monday: string; onOpen: (
   );
 }
 
+/** The same week on a phone: one day under the other. */
+function Agenda({ rows, monday, onOpen }: { rows: Row[]; monday: string; onOpen: (reference: string) => void }) {
+  const { t, f, own } = useOffice(), today = companyDay(new Date()), live = rows.filter((r) => r.status !== 'CANCELLED' && r.status !== 'REJECTED');
+  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i)).map((day) => ({ day, list: live.filter((r) => companyDay(r.start) === day) })).filter((d) => d.list.length);
+  return days.length > 0 && (
+    <div className="agenda" role="region" aria-label={t.appointment.week}>
+      {days.map(({ day, list }) => (
+        <section key={day} data-today={day === today || undefined}>
+          <h2>{f.fullDay(day)}</h2>
+          <ul>{list.map((r) => (
+            <li key={r.reference}><button type="button" data-tone={toneNow(r)} onClick={() => onOpen(r.reference)}>
+              <b>{f.time(r.start)}</b><span>{r.client_name}<span>{own(r.type)}, {(r.cancellation_requested ? t.appointment.cancelAsked : t.status.reservation[r.status]).toLowerCase()}</span></span>
+            </button></li>
+          ))}</ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+const narrow = () => matchMedia('(width < 48rem)');
+const watchNarrow = (tell: () => void) => { const m = narrow(); m.addEventListener('change', tell); return () => m.removeEventListener('change', tell); };
+
 export function AppointmentsPage() {
   const { t, f, own, admin, manager } = useOffice(), a = t.appointment, { get, set } = useFilters(), today = companyDay(new Date()), [booking, setBooking] = useState(false);
   const view = get('view') === 'list' ? 'list' : 'week', monday = mondayOf(/^\d{4}-\d{2}-\d{2}$/.test(get('week')) ? get('week') : today), host = get('host'), open = get('open');
   const people = useGet<PageOf<Schemas['EmployeeRow']>>(manager ? '/employees?page_size=100&sort=name' : null).data?.items.filter((p) => p.takes_appointments) ?? [];
   const week = useGet<PageOf<Row>>(view === 'week' ? `/reservations?from=${monday}&to=${addDays(monday, 6)}&page_size=100&sort=start${host ? `&host=${host}` : ''}` : null);
+  const Days = useSyncExternalStore(watchNarrow, () => narrow().matches) ? Agenda : Week;
   const byHost: Filter[] = people.length > 1 ? [{ kind: 'choice', name: 'host', label: a.host, all: a.everyone, options: people.map((p) => [String(p.id), p.name]) }] : [];
   const show = (reference: string) => set({ open: reference });
   const columns: Column<Row>[] = [
@@ -165,7 +190,7 @@ export function AppointmentsPage() {
             <div className="flex flex-wrap items-center gap-4"><h2 aria-live="polite">{f.brief(monday)} – {f.brief(addDays(monday, 6))}</h2><div className="actions"><button type="button" className="button line" onClick={() => set({ week: addDays(monday, -7) })}>{a.previousWeek}</button><button type="button" className="button line" onClick={() => set({ week: '' })}>{a.thisWeek}</button><button type="button" className="button line" onClick={() => set({ week: addDays(monday, 7) })}>{a.nextWeek}</button></div></div>
             {byHost.length > 0 && <Filters filters={byHost} />}
           </div>
-          <Loaded query={week}>{(page) => <Week rows={page.items} monday={monday} onOpen={show} />}</Loaded>
+          <Loaded query={week}>{(page) => <Days rows={page.items} monday={monday} onOpen={show} />}</Loaded>
           {week.data?.items.length === 0 && <p className="quiet mt-3">{a.noneThisWeek}</p>}
         </>
       )}

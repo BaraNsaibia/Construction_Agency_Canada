@@ -1,4 +1,4 @@
-import { useEffect, useState, type Ref } from 'react';
+import { useEffect, useRef, useState, type Ref, type RefObject } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Logo } from '../../components/Logo.tsx';
 import { Sheet } from '../../components/Sheet.tsx';
@@ -10,13 +10,15 @@ export const SECTIONS = ['home', 'about', 'structure', 'services', 'projects', '
 type SectionId = (typeof SECTIONS)[number];
 
 /** The section that fills most of the screen. Undefined away from the home page. */
-function useActiveSection(): SectionId | undefined {
+function useActiveSection(row: RefObject<HTMLElement | null>): SectionId | undefined {
   const [active, setActive] = useState<SectionId>();
   const { pathname } = useLocation();
   useEffect(() => {
     let queued = 0;
     const update = () => {
       queued = 0;
+      // On smaller screens the sections are in the menu, and measuring the page while it scrolls costs smoothness.
+      if (!row.current?.offsetParent) return;
       const line = innerHeight * 0.45;
       let found: SectionId | undefined;
       for (const id of SECTIONS) {
@@ -30,14 +32,14 @@ function useActiveSection(): SectionId | undefined {
     addEventListener('scroll', queue, { passive: true });
     addEventListener('resize', queue);
     return () => { cancelAnimationFrame(queued); removeEventListener('scroll', queue); removeEventListener('resize', queue); };
-  }, [pathname]);
+  }, [pathname, row]);
   return active;
 }
 
 export function SiteHeader({ ref }: { ref?: Ref<HTMLElement> }) {
   const { lang, t, to } = useLocale(), { pathname } = useLocation();
   const signedIn = useSignedIn(), login = { to: to(signedIn ? 'portal' : 'login'), children: signedIn ? t.nav.account : t.nav.login };
-  const active = useActiveSection(), [open, setOpen] = useState(false);
+  const row = useRef<HTMLElement>(null), active = useActiveSection(row), [open, setOpen] = useState(false);
   const other = lang === 'en' ? 'fr' : 'en';
   const section = (id: string) => ({ pathname: to('home'), hash: `#${id}` });
   const switchLink = (className: string) => <Link to={translatePath(pathname, other)} className={className} lang={other} hrefLang={other} title={t.nav.switchLabel}>{t.nav.switchTo}</Link>;
@@ -46,7 +48,7 @@ export function SiteHeader({ ref }: { ref?: Ref<HTMLElement> }) {
     <header className="site-header" ref={ref}>
       <a href="#content" className="button sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-30">{t.skip}</a>
       <Logo />
-      <nav aria-label={t.nav.main} className="mx-auto flex gap-[clamp(14px,1.5vw,26px)] max-xl:hidden">
+      <nav ref={row} aria-label={t.nav.main} className="mx-auto flex gap-[clamp(14px,1.5vw,26px)] max-xl:hidden">
         {SECTIONS.map((id) => <Link key={id} to={section(id)} aria-current={active === id ? 'true' : undefined}>{t.nav[id]}</Link>)}
       </nav>
       <div className="flex items-center gap-[18px] max-xl:ml-auto">

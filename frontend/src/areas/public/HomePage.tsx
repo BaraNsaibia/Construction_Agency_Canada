@@ -8,6 +8,7 @@ import { Company } from './sections/Company.tsx';
 import { Projects } from './sections/Projects.tsx';
 import { Request } from './sections/Request.tsx';
 import { ServiceSheet } from './sections/ServiceSheet.tsx';
+import { askFirstPicture } from './first-picture.ts';
 import { SiteFooter } from './SiteFooter.tsx';
 import { SiteHeader } from './SiteHeader.tsx';
 import type { StageControls } from './stage-loop.ts';
@@ -29,6 +30,7 @@ export function HomePage() {
 
   useEffect(() => {
     let stopped = false;
+    askFirstPicture();
     // The page is usable before the 3D code arrives.
     void import('./stage-loop.ts').then(({ startStage }) => {
       if (stopped) return;

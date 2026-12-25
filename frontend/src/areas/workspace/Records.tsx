@@ -5,7 +5,7 @@ import { api, type Schemas } from '../../api/client.ts';
 import type { PageKey } from '../../i18n/paths.ts';
 import { Loaded } from '../account/Loaded.tsx';
 import { Elsewhere } from '../account/Session.tsx';
-import { Facts, Found, Head, Panel } from './kit.tsx';
+import { Facts, Found, Head, Panel, showTab } from './kit.tsx';
 import { Filters, List, Table, toQuery, useFilters, type Column } from './List.tsx';
 import { useGet, useOffice, type PageOf } from './use-office.ts';
 
@@ -68,7 +68,7 @@ export function RecordsPage() {
   return (
     <>
       <Head title={r.title} intro={r.text} />
-      <nav className="tabs" aria-label={r.title}>{TABLES.map((x) => <Link key={x} to={to('officeTable', x)} aria-current={x === (table ?? 'users') ? 'page' : undefined}>{r.table[x]}</Link>)}</nav>
+      <nav ref={showTab} className="tabs" aria-label={r.title}>{TABLES.map((x) => <Link key={x} to={to('officeTable', x)} aria-current={x === (table ?? 'users') ? 'page' : undefined}>{r.table[x]}</Link>)}</nav>
       <Explorer key={table ?? 'users'} table={table ?? 'users'} />
     </>
   );

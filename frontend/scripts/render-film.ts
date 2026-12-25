@@ -1,6 +1,7 @@
 // Renders the scroll story of the home page into public/film.
 //   node scripts/render-film.ts            everything
 //   node scripts/render-film.ts encode     only compress again, from the master copies in .film
+//   node scripts/render-film.ts tall       only the film for phones (or: wide). Can be combined with encode.
 // A part whose master copy is already in .film is not rendered again, so a stopped run can go on.
 // Needs ffmpeg with VP9: set FFMPEG to its path if it is not on the PATH.
 import { spawn } from 'node:child_process';
@@ -14,8 +15,10 @@ import { openStudio } from './studio.ts';
 
 const LAYOUTS = {
   wide: { width: 2048, height: 1152, crf: 27, still: { width: 2560, height: 1440, webp: 0.88 } },
-  tall: { width: 960, height: 720, crf: 31, still: { width: 1440, height: 1080, webp: 0.84 } },
+  tall: { width: 1280, height: 960, crf: 36, still: { width: 1536, height: 1152, webp: 0.84 } },
 } as const;
+type LayoutName = keyof typeof LAYOUTS;
+const asked = (Object.keys(LAYOUTS) as LayoutName[]).filter((name) => process.argv.includes(name)), chosen = asked.length ? asked : (Object.keys(LAYOUTS) as LayoutName[]);
 const TAKES = 64, STILL_TAKES = 128;
 const folder = (path: string) => { const f = fileURLToPath(new URL(path, import.meta.url)); mkdirSync(f, { recursive: true }); return f; };
 const out = folder('../public/film/'), masters = folder('../.film/');
@@ -31,7 +34,8 @@ function ffmpeg(args: string[]) {
 async function render() {
   const studio = await openStudio();
   console.log(await studio.gpu());
-  for (const [layout, { width, height, still }] of Object.entries(LAYOUTS) as [keyof typeof LAYOUTS, (typeof LAYOUTS)[keyof typeof LAYOUTS]][]) {
+  for (const layout of chosen) {
+    const { width, height, still } = LAYOUTS[layout];
     for (const rest of CHAPTERS.keys()) writeFileSync(`${out}${layout}-rest-${rest}.webp`, await studio.shoot({ layout, takes: STILL_TAKES, rest, ...still }));
     for (let level = 0; level < LAKE_ROOF; level++) writeFileSync(`${out}${layout}-floor-${level}.webp`, await studio.shoot({ layout, takes: STILL_TAKES, part: FLOORS, frame: floorFrame(level), ...still }));
     for (const part of parts) {
@@ -50,8 +54,9 @@ async function render() {
 
 /** Compress, then store the pictures one after another with a list of their sizes. */
 async function encode() {
-  const index: Record<string, { width: number; height: number; parts: number[][] }> = {};
-  for (const [layout, { width, height, crf }] of Object.entries(LAYOUTS)) {
+  const list = `${out}film.json`, index: Record<string, { width: number; height: number; parts: number[][] }> = existsSync(list) ? JSON.parse(readFileSync(list, 'utf8')) : {};
+  for (const layout of chosen) {
+    const { width, height, crf } = LAYOUTS[layout];
     index[layout] = { width, height, parts: [] };
     for (const part of parts) {
       const source = `${masters}${layout}-${part}.mkv`, ivf = `${masters}${layout}-${part}.ivf`;
@@ -66,7 +71,7 @@ async function encode() {
       console.log(layout, part, `${(sizes.reduce((a, b) => a + b) / 1e6).toFixed(2)} MB`);
     }
   }
-  writeFileSync(`${out}film.json`, JSON.stringify(index));
+  writeFileSync(list, JSON.stringify(index));
 }
-if (process.argv[2] !== 'encode') await render();
+if (!process.argv.includes('encode')) await render();
 await encode();

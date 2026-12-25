@@ -62,9 +62,8 @@ function Room({ view, revision }: { view: View; revision: string | null }) {
   return (
     <div className="command">
       <header className="command-head">
-        <div><h1>{view.project_title}</h1><p className="quiet small"><Link className="text-link" to={to('officeModel')}>{x.title}</Link>{view.is_demonstration && <span className="ml-4">{m.sample}</span>}</p></div>
+        <div><h1>{view.project_title}</h1><p className="quiet small"><Link className="text-link" to={to('officeModel')}>{x.title}</Link>{view.is_demonstration && <span className="ml-4">{m.sample}</span>}{view.is_current && <span className="ml-4">{view.released ? x.shared : x.team}</span>}</p></div>
         <div className="actions items-center">
-          {view.is_current && <span className="quiet small">{view.released ? x.shared : x.team}</span>}
           {view.can_manage && view.is_current && share}
           {view.revisions.length > 0 && <button type="button" className="button line" aria-haspopup="dialog" onClick={() => setListing(true)}>{x.revisions} ({view.revisions.length}){pending && <i className="dot" aria-label={x.state.READY} />}</button>}
           <Link className="button line" to={to('officeProject', view.project_reference)}>{t.common.openIn(own({ name_en: 'the project', name_fr: 'le projet' }))}</Link>

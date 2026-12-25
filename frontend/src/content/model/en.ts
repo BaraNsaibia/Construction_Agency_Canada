@@ -6,6 +6,7 @@ export const en = {
   cut: 'Section', cuts: { none: 'None', level: 'Horizontal', across: 'Left to right', along: 'Front to back' }, cutAt: 'Position of the section',
   levels: 'Levels', whole: 'Whole house', only: 'Only this level', upTo: (name: string) => `Up to ${name.toLowerCase()}`, roof: 'Roof', level: (n: number) => (n < 0 ? 'Below ground' : n === 0 ? 'Ground' : `Level ${n}`),
   help: 'Drag to turn, scroll to zoom, drag with the right button to move.',
+  helpTouch: 'Drag to turn, pinch to zoom, move it with two fingers.',
   state: { NOT_LINKED: 'Not scheduled', NOT_STARTED: 'Not started', IN_PROGRESS: 'In progress', DELAYED: 'Delayed', BLOCKED: 'Blocked', COMPLETED: 'Completed' },
   filter: 'Show only', filterText: 'Other parts fade.', all: 'Show all',
   parts: 'Parts', search: 'Search parts', none: 'No part has that name.', several: 'Select several', count: (n: number) => `${n} ${n === 1 ? 'part' : 'parts'}`, selectAll: (n: number) => (n === 1 ? 'Select it' : `Select all ${n}`), clear: 'Clear the selection',

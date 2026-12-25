@@ -8,9 +8,9 @@ import { useLocale } from '../../i18n/index.tsx';
 import { SECTIONS } from './SiteHeader.tsx';
 
 const Group = ({ title, children }: { title: string; children: ReactNode }) => (
-  <div className="rule-strong pt-4"><h2 className="mb-3 !text-[1.125rem] !tracking-normal">{title}</h2><ul className="grid gap-1">{children}</ul></div>
+  <div className="rule-strong pt-4"><h2 className="mb-3 !text-[1.125rem] !tracking-normal">{title}</h2><ul className="grid gap-1 pointer-coarse:gap-0">{children}</ul></div>
 );
-const item = 'inline-block py-1 hover:underline underline-offset-4 decoration-2';
+const item = 'inline-block py-1 pointer-coarse:py-2.5 hover:underline underline-offset-4 decoration-2';
 
 export function SiteFooter() {
   const { t, to } = useLocale(), { company, services } = useSite(), signedIn = useSignedIn();
@@ -34,8 +34,8 @@ export function SiteFooter() {
         </Group>
         <div className="rule flex flex-wrap gap-x-8 gap-y-2 pt-5 text-base sm:col-span-full sm:justify-end">
           {company?.is_demonstration && <div className="w-full sm:mr-auto sm:w-auto"><p>{t.sample.site}</p><NoEmail /></div>}
-          <Link className="text-link" to={to('privacy')}>{t.footer.privacy}</Link>
-          <Link className="text-link" to={to('legal')}>{t.footer.terms}</Link>
+          <Link className="text-link pointer-coarse:py-2" to={to('privacy')}>{t.footer.privacy}</Link>
+          <Link className="text-link pointer-coarse:py-2" to={to('legal')}>{t.footer.terms}</Link>
         </div>
       </div>
     </footer>

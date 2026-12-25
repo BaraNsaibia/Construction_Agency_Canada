@@ -90,6 +90,15 @@ export function copyOpacity(p: number, chapter: number) {
  * Page extent of one chapter. Where ordinary content covers the building before the next chapter,
  * `gap` says over which scroll distance the building changes.
  */
+/** Chapters per second. A flick of the finger plays the change at this speed instead of skipping most of it. */
+export const PACE = 0.95;
+/** One step of the story towards where the page has been scrolled. The further behind, the faster it catches up; `waiting` for the film, it slows down. */
+export function advance(p: number, target: number, dt: number, waiting = false) {
+  const far = target - p, most = dt * Math.max(PACE, Math.abs(far) * 1.4) * (waiting ? 0.4 : 1);
+  const next = p + Math.sign(far) * Math.min(Math.abs(far) * (1 - Math.exp(-dt * 8)), most);
+  return Math.abs(target - next) < 0.0008 ? target : next;
+}
+
 export interface Span { top: number; height: number; gap?: { from: number; to: number } }
 
 /** Scroll position in chapters: 0 is the top of the first section, 1 the top of the second. */

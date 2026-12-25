@@ -1,5 +1,6 @@
 /* The scroll story: one fixed building behind the page, with text that steps aside while it moves. */
-.stage { position: fixed; inset: 0; z-index: 0; background: linear-gradient(var(--above, #dfe6e9) var(--edge, 0px), var(--below, #dfe6e9) var(--edge, 0px)); }
+/* As tall as the screen without the browser's bars, so that nothing moves when they slide away. */
+.stage { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; z-index: 0; background: linear-gradient(var(--above, #dfe6e9) var(--edge, 0px), var(--below, #dfe6e9) var(--edge, 0px)); }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
 .stage[data-ready] canvas { opacity: 1; }
 .stage .still { position: absolute; right: 0; bottom: 0; width: min(62vw, 100vh); }
@@ -63,9 +64,39 @@
   .copy .title-1 { font-size: clamp(2.375rem, min(12.4vw, 8.2vh), 4.75rem); }
   .copy .title-2 { font-size: clamp(2rem, min(9.6vw, 7vh), 3.875rem); }
   .copy > p { margin-top: 1rem; font-size: 1.125rem; }
+  .chapter { height: 175vh; }
+  .runway { height: 90vh; }
   .story-lines { width: 100%; display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; margin-top: 1rem; }
-  .story-lines button { font-size: 1rem; line-height: 1.2; }
-  .floors { flex-direction: row; flex-wrap: wrap; width: 100%; gap: 6px; margin: 1rem 0; }
-  .floors button, .floors button:last-child { border: 1.5px solid var(--ink); font-size: 1rem; min-height: 2.75rem; padding: .4rem .75rem; }
+  .story-lines button { font-size: 1rem; line-height: 1.2; min-height: 3rem; }
+  /* One row, so that the house keeps its place on small phones. */
+  .floors { flex-direction: row; width: 100%; max-width: 30rem; margin: 1rem 0 .4rem; }
+  .floors button, .floors button:last-child { flex: 1 1 auto; border: 1.5px solid var(--ink); font-size: 1rem; line-height: 1.15; min-height: 3rem; padding: .3rem .4rem; text-align: center; }
+  .floors button:not(:first-child) { border-left: 0; }
+  .copy .text-link { padding-block: .55rem; }
   .stage .still { width: 100%; }
+}
+
+/* Small phones: shorter text, so that the last line stays clear of the trees. */
+@media (max-width: 56.24rem) and (max-height: 43rem) and (max-aspect-ratio: 115/100) {
+  .copy { padding-top: 84px; }
+  .copy > p { margin-top: .6rem; font-size: 1rem; line-height: 1.4; }
+  .floors { margin: .7rem 0 0; }
+  .floors button, .floors button:last-child { min-height: 2.75rem; }
+}
+
+/* A phone held sideways: text on the left, the house on the right. stage-layout.ts uses the same limits. */
+@media (max-width: 56.24rem) and (min-aspect-ratio: 115/100), (max-height: 31.24rem) and (min-aspect-ratio: 115/100) {
+  .site-header { padding-block: 10px; }
+  .copy, .copy.right, .chapter.last .copy { width: 52%; margin: 0; justify-content: flex-start; padding: 68px 0 0 max(var(--gutter), env(safe-area-inset-left)); }
+  .copy .title-1 { font-size: clamp(1.75rem, 9.4vh, 3.5rem); }
+  .copy .title-2 { font-size: clamp(1.5rem, 8vh, 3rem); }
+  .copy > p { margin-top: .6rem; font-size: 1rem; line-height: 1.4; }
+  .copy .button { min-height: 2.75rem; }
+  .story-lines { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; width: 100%; margin-top: .6rem; }
+  .story-lines button { min-height: 2.75rem; padding-block: .2rem; font-size: 1rem; line-height: 1.15; }
+  .floors { flex-direction: row; width: 100%; margin: .6rem 0 .1rem; }
+  .floors button, .floors button:last-child { flex: 1 1 auto; border: 1.5px solid var(--ink); font-size: 1rem; line-height: 1.15; min-height: 2.75rem; padding: .2rem .4rem; text-align: center; }
+  .floors button:not(:first-child) { border-left: 0; }
+  .floors button:not([aria-pressed=true]) { background: color-mix(in srgb, var(--color-haze) 80%, transparent); }
+  .labels { display: none; }
 }

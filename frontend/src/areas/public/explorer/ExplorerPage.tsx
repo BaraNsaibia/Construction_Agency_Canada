@@ -1,4 +1,4 @@
-import { Component, Suspense, useCallback, useMemo, useState, type ReactNode } from 'react';
+import { Component, Suspense, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { useLoader } from '@react-three/fiber';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -15,6 +15,7 @@ import { usePage } from '../use-page.ts';
 import { PartsList } from './PartsList.tsx';
 import { Viewer, type CameraRequest, type ViewName } from './Viewer.tsx';
 
+const TOUCH = matchMedia('(pointer: coarse)').matches;
 const VIEWS: ViewName[] = ['axonometric', 'front', 'side', 'back', 'top'];
 const hasWebGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
 
@@ -44,7 +45,7 @@ function Explorer({ slug, back }: { slug: ModelId; back: 'project' | 'home' }) {
   const [camera, setCamera] = useState<CameraRequest>({ name: 'axonometric', id: 0 }), [webgl] = useState(hasWebGL);
   const url = media(`models/${slug}.glb`), part = parts.find((p) => p.key === selected);
   const metres = new Intl.NumberFormat(`${lang}-CA`, { maximumFractionDigits: 2, minimumFractionDigits: 1 });
-  const other = lang === 'en' ? 'fr' : 'en';
+  const other = lang === 'en' ? 'fr' : 'en', about = useRef<HTMLElement>(null);
 
   const select = (key: string | null) => {
     setSelected(key);
@@ -70,6 +71,7 @@ function Explorer({ slug, back }: { slug: ModelId; back: 'project' | 'home' }) {
             </Suspense>
           </Guard>
         ) : <div className="explorer-note"><p>{e.noWebgl}</p></div>}
+        {part && webgl && <button type="button" className="explorer-picked" onClick={() => about.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })}><span>{e.categories[part.category].name}</span><span>{e.details}</span></button>}
       </div>
 
       <section className="explorer-tools" aria-label={e.views}>
@@ -84,11 +86,11 @@ function Explorer({ slug, back }: { slug: ModelId; back: 'project' | 'home' }) {
           </label>
           <label className="flex min-h-11 items-center gap-2.5 font-semibold"><input type="checkbox" className="size-5 accent-ink" checked={separate} onChange={(ev) => setSeparate(ev.target.checked)} />{e.separate}</label>
         </div>
-        <p className="explorer-help">{e.help}</p>
+        <p className="explorer-help">{TOUCH ? e.helpTouch : e.help}</p>
       </section>
 
       <aside className="explorer-side field" data-field="white">
-        <section aria-live="polite">
+        <section aria-live="polite" ref={about}>
           <h2>{part ? e.categories[part.category].name : e.selected}</h2>
           {part ? (
             <>

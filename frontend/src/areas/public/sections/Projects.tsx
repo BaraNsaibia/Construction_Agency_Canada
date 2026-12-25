@@ -9,6 +9,9 @@ import { useLocale } from '../../../i18n/index.tsx';
 // Columns out of twelve. Rows alternate, like sheets of different sizes pinned to a wall.
 const SPANS = ['lg:col-span-7', 'lg:col-span-5', 'lg:col-span-5', 'lg:col-span-7'];
 
+/** The drawing appears under a mouse pointer. A phone does not need to fetch it. */
+const HOVERS = matchMedia('(hover: hover)').matches;
+
 /** The picture that grows into the project page, and shrinks back into its card on return. */
 function Picture({ project }: { project: ShownProject }) {
   const { t, to } = useLocale(), moving = useViewTransitionState(to('project', project.slug));
@@ -16,7 +19,7 @@ function Picture({ project }: { project: ShownProject }) {
     <div className="reveal field aspect-[4/3] lg:aspect-auto lg:h-[clamp(20rem,36vw,40rem)]" data-field={project.field} style={{ viewTransitionName: moving ? 'project' : undefined }}>
       {project.model ? <>
         <Render name={`${project.model}-main`} alt={t.projects.items[project.model].alt} className="grow-in" />
-        <div className="drawing" aria-hidden="true"><Render name={`${project.model}-drawing`} alt="" /></div>
+        {HOVERS && <div className="drawing" aria-hidden="true"><Render name={`${project.model}-drawing`} alt="" /></div>}
       </> : <Photo project={project} />}
     </div>
   );
@@ -33,7 +36,7 @@ export function Projects() {
   const all = projects ?? [], shown = all.filter((x) => !category || x.category === category), kinds = PROJECT_CATEGORIES.filter((c) => all.some((x) => x.category === c));
   return (
     <section id="projects" className="panel field" data-field="paper">
-      <div className="wrap pt-32 pb-28">
+      <div className="wrap pt-32 pb-28 max-lg:pt-24 max-lg:pb-16">
         <h2 className="title-2 rise">{p.title}</h2>
         <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
           {/* Said about the sample projects. */}
@@ -45,7 +48,7 @@ export function Projects() {
         </div>
         {failed ? <p className="mt-12 flex flex-wrap items-center gap-5" role="alert">{p.failed}<button type="button" className="button line" onClick={loadSite}>{p.retry}</button></p>
           : <p className={all.length ? 'sr-only' : 'mt-12'} role="status">{!projects ? `${p.loading}…` : all.length ? p.count(shown.length) : p.none}</p>}
-        <ul className="mt-12 grid gap-x-6 gap-y-14 lg:grid-cols-12">
+        <ul className="mt-12 grid gap-x-6 gap-y-14 max-lg:mt-8 max-lg:gap-y-10 lg:grid-cols-12">
           {shown.map((x, i) => (
               <li key={x.slug} className={shown.length === 1 ? 'lg:col-span-9' : SPANS[i % 4]}>
                 <Link to={to('project', x.slug)} viewTransition className="project-card block">

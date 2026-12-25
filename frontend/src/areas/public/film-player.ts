@@ -1,5 +1,6 @@
-import { FLOORS, KEY, framesIn, type Shown } from '../../building/film.ts';
+import { KEY, framesIn, type Shown } from '../../building/film.ts';
 import { media } from '../../media.ts';
+import { fetchPicture } from './first-picture.ts';
 
 /** Plays the scroll story picture by picture, forwards, backwards or in jumps. */
 export type Layout = 'wide' | 'tall';
@@ -10,49 +11,67 @@ export interface Placing {
   left: number; top: number; width: number; height: number;
   /** Height of the line between the two background colours. */
   line: number; above: Rgb; below: Rgb;
+  /** Over which share of the picture each side dissolves into the background: left, right, top, bottom. */
+  soft: readonly [number, number, number, number];
 }
-interface Reel { width: number; height: number; parts: { sizes: number[]; offsets: number[]; data?: Uint8Array; asked?: boolean }[] }
+/** One stretch of the film. `ready` counts the pictures that have arrived: playing starts before the rest is here. */
+interface Part { sizes: number[]; offsets: number[]; data?: Uint8Array; ready: number; asked?: boolean; again: number }
+interface Reel { width: number; height: number; parts: Part[] }
 type Sheet = { width: number; height: number; parts: number[][] };
 
 /** Decoded pictures kept ready. */
 const KEPT = 14, IN_FLIGHT = 10;
+/** Pictures per sixtieth of a second beyond which only the ones that stand alone are decoded. */
+const TOO_FAST = 4.5;
+/** Most pixels to paint on a phone. Below it every pixel of the screen gets its own colour. */
+const PIXELS = 5e6;
+/** Story position in the middle of each part, for fetching the nearest one first. The last is the floors. */
+const MIDDLE = [0.67, 1.67, 2.67, 4.67, 4.3];
 const name = (p: Pick) => ('rest' in p ? `rest-${p.rest}` : 'floor' in p ? `floor-${p.floor}` : `${p.part}/${p.frame}`);
 
 const VERTEX = 'attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }';
 const FRAGMENT = `
   precision highp float;
-  uniform sampler2D film, still; uniform float blend, line, ratio, tall; uniform vec4 box; uniform vec3 above, below;
+  uniform sampler2D film, still; uniform float blend, line, ratio, tall; uniform vec4 box, soft; uniform vec3 above, below;
+  float open(float at, float over) { return over > 0.0 ? smoothstep(0.0, over, at) : 1.0; }
   void main() {
-    vec2 at = vec2(gl_FragCoord.x, tall - gl_FragCoord.y) / ratio, uv = (at - box.xy) / box.zw, edge = min(uv, 1.0 - uv);
+    vec2 at = vec2(gl_FragCoord.x, tall - gl_FragCoord.y) / ratio, uv = (at - box.xy) / box.zw;
     vec3 ground = mix(above, below, clamp((at.y - line) * ratio + 0.5, 0.0, 1.0));
+    if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { gl_FragColor = vec4(ground, 1.0); return; }
     vec3 c = mix(texture2D(film, uv).rgb, texture2D(still, uv).rgb, blend), far = abs(c - ground);
     // What is nearly the background becomes exactly the background: flat fields stay flat, whatever the compression did.
-    // The street dissolves over a quarter of the picture, so no edge shows behind the text. It also clears under the menu.
-    float side = smoothstep(0.0, 0.26, edge.x);
-    float k = smoothstep(0.010, 0.034, max(far.r, max(far.g, far.b))) * side * side * smoothstep(0.0, 0.06, edge.y) * smoothstep(24.0, 120.0, at.y);
+    // Beside text the street dissolves over a quarter of the picture, so no edge shows behind it. It also clears under the menu.
+    float side = open(uv.x, soft.x) * open(1.0 - uv.x, soft.y);
+    float k = smoothstep(0.010, 0.034, max(far.r, max(far.g, far.b))) * side * side * open(uv.y, soft.z) * open(1.0 - uv.y, soft.w) * smoothstep(24.0, 120.0, at.y);
     gl_FragColor = vec4(mix(ground, c, k), 1.0);
   }`;
 
 export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
   const context = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
   if (!context) return null;
-  const gl = context, program = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source); gl.compileShader(shader); gl.attachShader(program, shader);
+  const gl = context;
+  let at: Record<string, WebGLUniformLocation | null> = {};
+  function prepare() {
+    const program = gl.createProgram();
+    for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
+      const shader = gl.createShader(type)!;
+      gl.shaderSource(shader, source); gl.compileShader(shader); gl.attachShader(program, shader);
+    }
+    gl.bindAttribLocation(program, 0, 'a');
+    gl.linkProgram(program); gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    at = Object.fromEntries(['film', 'still', 'blend', 'line', 'ratio', 'tall', 'box', 'soft', 'above', 'below'].map((n) => [n, gl.getUniformLocation(program, n)]));
+    gl.uniform1i(at.still, 1);
+    gl.viewport(0, 0, canvas.width, canvas.height);
   }
-  gl.bindAttribLocation(program, 0, 'a');
-  gl.linkProgram(program); gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const at = Object.fromEntries(['film', 'still', 'blend', 'line', 'ratio', 'tall', 'box', 'above', 'below'].map((n) => [n, gl.getUniformLocation(program, n)]));
-  gl.uniform1i(at.still, 1);
+  prepare();
 
   const stills = new Map<string, WebGLTexture>(), asked = new Set<string>();
   const frames = new Map<string, { texture: WebGLTexture; part: number; frame: number }>(), spare: WebGLTexture[] = [];
   let layout: Layout | null = null, reel: Reel | null = null, sheets: Promise<Record<Layout, Sheet>> | null = null, round = 0, stopped = false, ratio = 1;
-  let decoder: VideoDecoder | null = null, fed: { part: number; frame: number } | null = null, stamp = 0;
+  let decoder: VideoDecoder | null = null, fed: { part: number; frame: number } | null = null, stamp = 0, place = 0, moved = false, supplying = false, broken = 0;
   const flying = new Map<number, { part: number; frame: number }>();
   let aim = { part: -1, frame: 0, step: 1 };
 
@@ -74,7 +93,7 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
     asked.add(which);
     const mine = round;
     try {
-      const response = await fetch(media(`film/${layout}-${which}.webp`));
+      const response = await fetchPicture(media(`film/${layout}-${which}.webp`));
       if (!response.ok) throw new Error(response.statusText);
       const picture = await createImageBitmap(await response.blob());
       if (mine !== round || stopped) return;
@@ -86,10 +105,10 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
     } catch { if (mine === round) asked.delete(which); }
   }
 
-  /** Slow or metered connections get the chapter pictures only. */
+  /** Very slow or metered connections get the chapter pictures only. */
   function wantsFilm() {
     const link = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    return 'VideoDecoder' in window && !link?.saveData && !/2g|3g/.test(link?.effectiveType ?? '');
+    return 'VideoDecoder' in window && !link?.saveData && !/2g/.test(link?.effectiveType ?? '');
   }
 
   const near = (part: number, frame: number) => (part !== aim.part ? 1e6 : (frame - aim.frame) * aim.step >= 0 ? Math.abs(frame - aim.frame) : 2 * Math.abs(frame - aim.frame) + 1);
@@ -98,15 +117,29 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
     const which = flying.get(picture.timestamp);
     flying.delete(picture.timestamp);
     if (which && !stopped && !frames.has(name(which))) {
-      let place = spare.pop() ?? (frames.size < KEPT ? texture() : undefined);
-      if (!place) {
+      const wanted = near(which.part, which.frame);
+      // On the way to the wanted picture, one that is further off than what is already here is not worth copying.
+      const late = (which.frame - aim.frame) * aim.step < 0 && [...frames.values()].some((f) => near(f.part, f.frame) < wanted);
+      let to = late ? undefined : spare.pop() ?? (frames.size < KEPT ? texture() : undefined);
+      if (!to && !late) {
         const [key, last] = [...frames].reduce((a, b) => (near(b[1].part, b[1].frame) > near(a[1].part, a[1].frame) ? b : a));
-        if (near(last.part, last.frame) > near(which.part, which.frame)) { frames.delete(key); place = last.texture; }
+        if (near(last.part, last.frame) > wanted) { frames.delete(key); to = last.texture; }
       }
-      if (place) { load(picture, place); frames.set(name(which), { ...which, texture: place }); changed(); }
+      if (to) {
+        try { load(picture, to); } catch { picture.close(); giveUp(); return; }
+        frames.set(name(which), { ...which, texture: to });
+        changed();
+      }
     }
     picture.close();
     decode();
+  }
+
+  /** This browser cannot show film pictures after all. The chapters dissolve into each other instead. */
+  function giveUp() {
+    if (decoder && decoder.state !== 'closed') decoder.close();
+    decoder = null; reel = null;
+    changed();
   }
 
   function ready() {
@@ -114,7 +147,15 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
     if (!reel) return null;
     fed = null;
     flying.clear();
-    decoder = new VideoDecoder({ output: received, error: () => { decoder = null; reel = null; changed(); } });
+    decoder = new VideoDecoder({
+      output: received,
+      error: (e) => {
+        // A phone takes an idle decoder back. The next move starts another. Anything else three times over, and there is no film.
+        decoder = null; fed = null; flying.clear();
+        if (e.name !== 'QuotaExceededError' && ++broken > 2) reel = null;
+        changed();
+      },
+    });
     decoder.configure({ codec: 'vp09.00.50.08', codedWidth: reel.width, codedHeight: reel.height, optimizeForLatency: true });
     return decoder;
   }
@@ -122,11 +163,11 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
   /** Keep the decoder a few pictures ahead of the scroll, in the direction of travel. */
   function decode() {
     const part = reel?.parts[aim.part];
-    if (!part?.data || flying.size >= IN_FLIGHT) return;
-    const last = part.sizes.length - 1, way = Math.sign(aim.step) || 1, busy = new Set([...flying.values()].map(name));
+    if (!part?.data || !part.ready || flying.size >= IN_FLIGHT) return;
+    const last = part.ready - 1, way = Math.sign(aim.step) || 1, busy = new Set([...flying.values()].map(name));
     const has = (frame: number) => frames.has(`${aim.part}/${frame}`) || busy.has(`${aim.part}/${frame}`);
     let next = -1;
-    if (Math.abs(aim.step) > 3) {
+    if (Math.abs(aim.step) > TOO_FAST) {
       // Too fast to show every picture: the ones that stand alone are enough.
       const key = Math.min(last, Math.max(0, Math.round((aim.frame + aim.step * 2) / KEY) * KEY));
       if (key % KEY === 0 && !has(key)) next = key;
@@ -145,33 +186,55 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
 
   async function fetchPart(index: number) {
     const mine = round, part = reel?.parts[index];
-    if (!part || part.asked) return;
+    if (!part) return;
     part.asked = true;
     try {
       const response = await fetch(media(`film/${layout}-${index}.bin`));
-      if (!response.ok) throw new Error(response.statusText);
-      const data = new Uint8Array(await response.arrayBuffer());
-      if (mine === round && !stopped) { part.data = data; changed(); }
-    } catch { part.asked = false; }
+      if (!response.ok || !response.body) throw new Error(response.statusText);
+      const last = part.sizes.length - 1, data = new Uint8Array(part.offsets[last] + part.sizes[last]), reader = response.body.getReader();
+      for (let got = 0; ;) {
+        const { done, value } = await reader.read();
+        if (mine !== round || stopped) { void reader.cancel(); return; }
+        if (done) { if (part.ready <= last) throw new Error('cut short'); break; }
+        data.set(value, got);
+        got += value.length;
+        part.data = data;
+        while (part.ready <= last && part.offsets[part.ready] + part.sizes[part.ready] <= got) part.ready++;
+        if (index === aim.part || part.ready > last) changed();
+      }
+    } catch { Object.assign(part, { asked: false, ready: 0, data: undefined, again: performance.now() + 4000 }); }
+  }
+
+  /** Fetches one part after another, the nearest first. Only what comes next, until the visitor starts to scroll. */
+  async function supply() {
+    if (supplying) return;
+    supplying = true;
+    for (;;) {
+      const away = (i: number) => (MIDDLE[i] >= place ? MIDDLE[i] - place : 2.5 * (place - MIDDLE[i]));
+      const next = (reel?.parts ?? []).map((part, i) => ({ part, i })).filter(({ part, i }) => !part.asked && part.again < performance.now() && (moved || away(i) < 1.8)).sort((a, b) => away(a.i) - away(b.i))[0];
+      if (!next || stopped) break;
+      await fetchPart(next.i);
+    }
+    supplying = false;
   }
 
   async function open(chapter: number) {
-    const mine = round;
+    const mine = round, gone = () => mine !== round || stopped;
+    place = chapter;
+    // The list of pictures is small and travels beside the first picture.
+    if (wantsFilm()) sheets ??= fetch(media('film/film.json')).then((r) => r.json() as Promise<Record<Layout, Sheet>>);
+    sheets?.catch(() => { sheets = null; });
     await fetchStill(`rest-${chapter}`);
-    if (mine !== round || stopped) return;
+    if (gone()) return;
     const others = [chapter + 1, chapter - 1, chapter + 2, 0, 1, 2, 3, 4, 5].filter((c) => c >= 0 && c <= 5);
-    void (async () => { for (const c of others) if (mine === round) await fetchStill(`rest-${c}`); })();
-    if (!wantsFilm()) return;
+    void (async () => { for (const c of others) if (!gone()) await fetchStill(`rest-${c}`); })();
+    if (!wantsFilm() || !sheets) return;
     try {
-      const config = { codec: 'vp09.00.50.08', codedWidth: 2048, codedHeight: 1152 };
-      if (!(await VideoDecoder.isConfigSupported(config)).supported) return;
-      const sheet = (await (sheets ??= fetch(media('film/film.json')).then((r) => r.json() as Promise<Record<Layout, Sheet>>)))[layout!];
-      if (mine !== round || stopped) return;
-      reel = { width: sheet.width, height: sheet.height, parts: sheet.parts.map((sizes) => { let sum = 0; return { sizes, offsets: sizes.map((s) => (sum += s) - s) }; }) };
+      const sheet = (await sheets)[layout!];
+      if (gone() || !(await VideoDecoder.isConfigSupported({ codec: 'vp09.00.50.08', codedWidth: sheet.width, codedHeight: sheet.height })).supported || gone()) return;
+      reel = { width: sheet.width, height: sheet.height, parts: sheet.parts.map((sizes) => { let sum = 0; return { sizes, offsets: sizes.map((s) => (sum += s) - s), ready: 0, again: 0 }; }) };
     } catch { sheets = null; return; }
-    // The part that comes next on the way down goes first.
-    const start = chapter >= 4 ? 3 : Math.min(chapter, 2);
-    for (const index of [...new Set([start, 0, 1, 2, 3, FLOORS])].sort((a, b) => Number(a < start) - Number(b < start))) if (mine === round) await fetchPart(index);
+    void supply();
   }
 
   function forget() {
@@ -184,6 +247,12 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
     decoder = null; reel = null; fed = null;
   }
 
+  // A phone also takes the memory of the pictures back while another app is in front. Until they are here again, the flat colours show.
+  function lost(e: Event) { e.preventDefault(); canvas.style.visibility = 'hidden'; forget(); changed(); }
+  function back() { if (stopped) return; prepare(); forget(); if (layout) void open(Math.round(place - 0.2)); }
+  canvas.addEventListener('webglcontextlost', lost);
+  canvas.addEventListener('webglcontextrestored', back);
+
   return {
     use(next: Layout, chapter: number) {
       if (next === layout) return;
@@ -191,16 +260,21 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
       layout = next;
       void open(chapter);
     },
-    resize(width: number, height: number) {
-      ratio = Math.min(devicePixelRatio || 1, 2.5);
+    resize(width: number, height: number, phone: boolean) {
+      ratio = Math.min(devicePixelRatio || 1, phone ? Math.max(1, Math.sqrt(PIXELS / (width * height))) : 2.5);
       const w = Math.round(width * ratio), h = Math.round(height * ratio);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
     },
-    /** Is this part of the film here? */
-    has: (part: number) => !!reel?.parts[part]?.data,
+    /** Tells where in the story the visitor is, so that what comes next is fetched next. */
+    follow(position: number, scrolled: boolean) {
+      place = position; moved ||= scrolled;
+      if (reel) void supply();
+    },
+    /** Has this part of the film begun to arrive? */
+    has: (part: number) => !!reel?.parts[part]?.ready,
     stillReady: (which: Pick) => stills.has(name(which)),
     wantStill: (which: Pick) => { void fetchStill(name(which)); },
-    /** The picture closest to the wanted one. `step` is the number of pictures per screen refresh, signed. */
+    /** The picture closest to the wanted one. `step` is the number of pictures per sixtieth of a second, signed. */
     nearest(part: number, frame: number, step: number): { part: number; frame: number } | null {
       aim = { part, frame: Math.min(framesIn(part) - 1, Math.max(0, frame)), step: Math.abs(step) < 0.01 ? Math.sign(aim.step) || 1 : step };
       decode();
@@ -223,12 +297,18 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
       gl.uniform1f(at.ratio, ratio);
       gl.uniform1f(at.tall, canvas.height);
       gl.uniform4f(at.box, box.left, box.top, box.width, box.height);
+      gl.uniform4f(at.soft, ...box.soft);
       gl.uniform3f(at.above, ...box.above);
       gl.uniform3f(at.below, ...box.below);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (canvas.style.visibility) canvas.style.visibility = '';
       return true;
     },
-    stop() { stopped = true; forget(); },
+    stop() {
+      stopped = true; forget();
+      canvas.removeEventListener('webglcontextlost', lost);
+      canvas.removeEventListener('webglcontextrestored', back);
+    },
   };
 }
 export type Player = NonNullable<ReturnType<typeof createPlayer>>;

@@ -5,7 +5,7 @@ import { Elevation } from '../portal/Elevation.tsx';
 import { Split, TASK_TONES } from './charts.tsx';
 import { FileList } from './Files.tsx';
 import { FormButton } from './fields.tsx';
-import { Ask, Do, Facts, Found, Meter, Part, Sample, State, TitleBlock } from './kit.tsx';
+import { Ask, Do, Facts, Found, Meter, Part, Sample, State, TitleBlock, showTab } from './kit.tsx';
 import { Costs, Milestones, NewsFromSite, OnWebsite, Team } from './ProjectTabs.tsx';
 import { useProjectFields } from './Projects.tsx';
 import { ProjectRating } from './Ratings.tsx';
@@ -81,7 +81,7 @@ export function ProjectPage() {
           <TitleBlock title={x.title} line={<>{x.reference}, {x.location}<Sample on={x.is_demonstration} /></>} back={{ to: to('officeProjects'), label: p.title }} cells={[
             [p.status, x.is_archived ? p.archived : <State of="project" is={x.status} />], [p.progress, <Meter value={Number(x.progress_pct)} />], [p.client, x.client_name ?? p.noClient], [p.manager, x.manager_name ?? t.common.nobody], [p.start, x.start_date && f.brief(x.start_date)], [x.completed_on ? p.completed : p.deadline, (x.completed_on ?? x.deadline) && f.brief((x.completed_on ?? x.deadline)!)],
           ]} />
-          <nav className="tabs" aria-label={x.title}>{tabs.map((k) => <Link key={k} to={k === 'summary' ? '?' : `?tab=${k}`} replace preventScrollReset aria-current={k === tab ? 'page' : undefined}>{p.tabs[k]}</Link>)}</nav>
+          <nav ref={showTab} className="tabs" aria-label={x.title}>{tabs.map((k) => <Link key={k} to={k === 'summary' ? '?' : `?tab=${k}`} replace preventScrollReset aria-current={k === tab ? 'page' : undefined}>{p.tabs[k]}</Link>)}</nav>
           {tab === 'summary' && <Summary x={x} />}
           {tab === 'schedule' && <><div className="actions mb-4 justify-end">{x.can_manage && !x.is_archived && <NewTask project={x.reference} />}<Link className="button line" to={`${to('officeTasks')}?project=${x.reference}`}>{t.task.views.board}</Link></div><Timeline project={x.reference} /></>}
           {tab === 'team' && <Team x={x} />}

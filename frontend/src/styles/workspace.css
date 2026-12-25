@@ -1,6 +1,6 @@
 /* The staff workspace: a site office. Narrow type, tabular figures, dense rules on white. Colour is kept for status. */
 @layer components {
-  .office { --soft: color-mix(in srgb, var(--ink) 16%, transparent); --quiet: color-mix(in srgb, var(--ink) 74%, #fff); --gutter: clamp(16px, 2vw, 32px); }
+  .office { --soft: color-mix(in srgb, var(--ink) 16%, transparent); --quiet: color-mix(in srgb, var(--ink) 74%, #fff); --gutter: max(clamp(16px, 2vw, 32px), env(safe-area-inset-left), env(safe-area-inset-right)); }
   .office { --s-idle: #8a9299; --s-active: #3b7dbf; --s-late: #e27a1c; --s-good: #3f9463; --s-bad: #cb3a2f; }
   .office { font-size: .9375rem; line-height: 1.45; font-stretch: 92%; font-variant-numeric: tabular-nums; }
   .office-frame { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; background: #fff; }
@@ -28,7 +28,6 @@
   .office-nav a[aria-current=page] { font-weight: 730; }
   .office-nav a[aria-current=page]::before { content: ""; position: absolute; left: 0; top: calc(50% - 4px); width: 12px; height: 9px; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); }
   .office-main { min-width: 0; padding: 1.25rem var(--gutter) 5rem; outline: none; }
-  @media (pointer: coarse) { .office-nav a, .office .button, .office .input { min-height: 2.75rem; } }
 
   .office-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: 1rem; }
   .office .button { min-height: 2.375rem; padding: .4em .95em; font-weight: 640; }
