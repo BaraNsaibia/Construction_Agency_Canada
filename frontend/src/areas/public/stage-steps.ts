@@ -1,4 +1,4 @@
-import { LAST, chapterAt } from '../../building/timeline.ts';
+import { LAST, chapterAt, smooth } from '../../building/timeline.ts';
 import type { StageLayout } from './stage-layout.ts';
 import { createTurns } from './turns.ts';
 
@@ -8,6 +8,8 @@ interface Needs { layout: () => StageLayout; /** How far the building still is f
 const SWIPE = 24;
 /** What has to be scrolled by hand between the last chapter and the page below, in parts of the way, to be taken along. */
 const NUDGE = 0.12;
+/** Milliseconds for the way from the last chapter to the page below. A picture that comes late counts for no more than SLOW: then the page is late as well, but never leaps. */
+const GLIDE = 700, SLOW = 34;
 const KEYS: Record<string, 1 | -1> = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };
 /** The first section below the story, and the stretch in which the scene gives way to it. */
 const BELOW = LAST + 1, BETWEEN = LAST + 0.5;
@@ -21,7 +23,7 @@ export function createSteps({ layout, left, changed }: Needs) {
   /** Where the page is visibly being taken and how far that still is, its last position, and the direction of the last movement. */
   let target: number | null = null, far = 0, seen = scrollY, way = 0;
   /** The page may still roll on by itself. Coming from below, that ends at the last chapter. */
-  let thrown = false, touching = false, swipe: { x: number; y: number } | null = null, idle = 0;
+  let thrown = false, touching = false, swipe: { x: number; y: number } | null = null, idle = 0, gliding = 0;
   /** Since when the wheel has found the page at rest, and in which place. */
   let rested = 0, where = -1;
 
@@ -32,12 +34,23 @@ export function createSteps({ layout, left, changed }: Needs) {
   const wait = (ms: number) => { clearTimeout(idle); idle = window.setTimeout(settle, ms); };
 
   function take(y: number, visibly: boolean) {
-    const smooth = visibly && !calm.matches;
-    target = smooth ? y : null;
-    far = Math.abs(scrollY - y);
+    const from = scrollY, time = GLIDE * (0.4 + 0.6 * Math.min(1, Math.abs(from - y) / (below() - last())));
+    cancelAnimationFrame(gliding);
+    far = Math.abs(from - y);
     seen = y;
-    scrollTo({ top: y, behavior: smooth ? 'smooth' : 'instant' });
-    if (smooth) wait(1400);
+    if (!visibly || calm.matches) { target = null; scrollTo({ top: y, behavior: 'instant' }); return; }
+    target = y;
+    let gone = 0, before = performance.now();
+    const glide = (now: number) => {
+      if (target !== y) return;
+      gone = Math.min(1, gone + Math.max(0, Math.min(SLOW, now - before)) / time);
+      before = now;
+      scrollTo({ top: from + (y - from) * smooth(gone), behavior: 'instant' });
+      if (gone < 1) gliding = requestAnimationFrame(glide); else { target = null; wait(60); }
+    };
+    gliding = requestAnimationFrame(glide);
+    // In a hidden window no pictures are made.
+    wait(3000);
   }
 
   function step(by: number) {
@@ -68,7 +81,6 @@ export function createSteps({ layout, left, changed }: Needs) {
     const y = scrollY;
     if (target !== null) {
       const now = Math.abs(y - target);
-      if (now < 2) wait(tells ? 300 : 60);
       if (now <= far + 2) { far = now; return; }
       // Something else moves the page: it has the last word.
       target = null;
@@ -80,7 +92,7 @@ export function createSteps({ layout, left, changed }: Needs) {
     if (to !== goal) { goal = to; changed(); }
     wait(tells ? 1000 : 160);
   }, passive);
-  addEventListener('scrollend', () => { if (target === null || Math.abs(scrollY - target) < 2) settle(); else take(target, true); }, passive);
+  addEventListener('scrollend', () => { if (target === null) settle(); }, passive);
 
   addEventListener('wheel', (e) => {
     if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || panelOpen()) return;
@@ -110,7 +122,7 @@ export function createSteps({ layout, left, changed }: Needs) {
     // A finger is never mistaken for the end of an earlier movement, so it may hurry the story, or turn it back.
     if (!busy(0.3) || Math.sign(up) !== way) step(Math.sign(up));
   }, passive);
-  const lift = (left: number) => { touching = left > 0; if (!touching) wait(target !== null ? 1400 : tells ? 400 : 160); };
+  const lift = (left: number) => { touching = left > 0; if (!touching) wait(target !== null ? 3000 : tells ? 400 : 160); };
   addEventListener('touchend', (e) => lift(e.touches.length), passive);
   addEventListener('touchcancel', (e) => lift(e.touches.length), passive);
   // If what was touched is gone from the page, only this one still arrives.
@@ -135,11 +147,14 @@ export function createSteps({ layout, left, changed }: Needs) {
   wait(1000);
   return {
     goal: () => goal,
-    /** After the page has changed its size, the chapter on screen stays the same. */
+    /** After the page has changed its size, the section on screen stays the same. */
     resized(before: StageLayout) {
-      const { top } = layout().spans[goal];
-      if (target === null && scrollY <= before.spans[LAST].top + 2 && Math.abs(top - before.spans[goal].top) > 1) take(top, false);
+      if (target !== null) return;
+      const y = scrollY, { top } = layout().spans[goal];
+      if (y >= before.next - 2) { if (y < below()) take(below(), false); }
+      else if (y > before.spans[LAST].top + 2) wait(400);
+      else if (Math.abs(top - before.spans[goal].top) > 1) take(top, false);
     },
-    stop() { abort.abort(); clearTimeout(idle); document.documentElement.removeAttribute('data-enlarged'); },
+    stop() { abort.abort(); clearTimeout(idle); cancelAnimationFrame(gliding); document.documentElement.removeAttribute('data-enlarged'); },
   };
 }

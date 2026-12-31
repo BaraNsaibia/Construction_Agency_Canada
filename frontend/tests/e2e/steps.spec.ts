@@ -80,6 +80,15 @@ test.describe('at a desk', () => {
     }
   });
 
+  test('a window that changes its size keeps its section', async ({ page }) => {
+    await open(page);
+    for (const section of SECTIONS) {
+      if (section !== 'home') { await page.keyboard.press('ArrowDown'); await arrivesAt(page, section); }
+      for (const height of [700, 860]) { await page.setViewportSize({ width: 1440, height }); await page.waitForTimeout(300); }
+      await arrivesAt(page, section);
+    }
+  });
+
   test('coming up from the projects, the wheel stops at the services', async ({ page }) => {
     await open(page);
     await page.evaluate(() => scrollTo({ top: document.getElementById('projects')!.offsetTop + 400, behavior: 'instant' }));
@@ -87,6 +96,24 @@ test.describe('at a desk', () => {
     await page.mouse.move(700, 500);
     for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, -100); await page.waitForTimeout(30); }
     await arrivesAt(page, 'services');
+  });
+
+  test('when the computer is held up, the projects glide in late instead of leaping', async ({ page }) => {
+    await open(page);
+    for (const section of ['about', 'services']) { await page.keyboard.press('ArrowDown'); await arrivesAt(page, section); }
+    const steps = page.evaluate(() => new Promise<number[]>((done) => {
+      const seen = [scrollY], start = performance.now();
+      let held = false;
+      const look = () => {
+        seen.push(scrollY);
+        if (!held && scrollY > seen[0] + 20) { held = true; for (const until = performance.now() + 300; performance.now() < until;); }
+        if (performance.now() - start < 2500) requestAnimationFrame(look); else done(seen.slice(1).map((y, i) => y - seen[i]));
+      };
+      requestAnimationFrame(look);
+    }));
+    await page.keyboard.press('ArrowDown');
+    expect(Math.max(...await steps)).toBeLessThan(200);
+    await arrivesAt(page, 'projects');
   });
 
   test('with reduced motion the next section is there at once', async ({ page }) => {

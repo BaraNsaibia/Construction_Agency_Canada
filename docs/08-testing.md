@@ -18,7 +18,7 @@ Emails go to a test mailbox instead of the internet. Nothing else is a stand-in.
 |---|---|
 | Server tests | 57 passed |
 | Unit tests | 65 passed |
-| Browser tests | 86 passed |
+| Browser tests | 88 passed |
 | Types, linter and formatter | No remarks |
 
 ## What is proven where
@@ -39,7 +39,7 @@ Emails go to a test mailbox instead of the internet. Nothing else is a stand-in.
 
 `test_speed.py` fills the inbox with 20,000 messages. Every view, also a search through all of them, must answer within 0.8 seconds.
 
-Besides these tests, 1,121 random inputs were sent to the scroll story: wheel, touchpad, fingers, keys, links, scroll bar, panels and changes of the window's size, at random moments. The page was looked at 377 times, 4 seconds after the last one. It stood exactly at a section each time. The version before this change stood between two sections in 23 of 42 cases.
+Besides these tests, 1,114 random inputs were sent to the scroll story: wheel, touchpad, fingers, keys, links, scroll bar, panels and changes of the window's size, at random moments. The page was looked at 378 times, 4 seconds after the last one. It stood exactly at a section each time. The version before this change stood between two sections in 23 of 42 cases.
 
 ## Not tested
 
