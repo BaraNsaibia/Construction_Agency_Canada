@@ -15,7 +15,7 @@ function Picture({ project }: { project: ShownProject }) {
   return (
     <div className="reveal field aspect-[4/3]" data-field={project.field} style={{ viewTransitionName: moving ? 'project' : undefined }}>
       {project.model ? <>
-        <Render name={`${project.model}-main`} alt={t.projects.items[project.model].alt} className="grow-in" />
+        <Render name={`${project.model}-main`} alt={t.projects.items[project.model].alt} />
         {HOVERS && <div className="drawing" aria-hidden="true"><Render name={`${project.model}-drawing`} alt="" /></div>}
       </> : <Plain title={project.title} />}
     </div>
@@ -30,8 +30,8 @@ export function Projects() {
   const [category, setCategory] = useState<ProjectCategory | null>(null);
   const all = projects ?? [], shown = all.filter((x) => !category || x.category === category), kinds = PROJECT_CATEGORIES.filter((c) => all.some((x) => x.category === c));
   return (
-    <section id="projects" className="panel field scroll-mt-[4.5rem]" data-field="paper">
-      <div className="wrap pt-12 pb-14 max-lg:pt-8 max-lg:pb-9">
+    <section id="projects" className="panel field" data-field="paper">
+      <div className="wrap pt-[7.5rem] pb-14 max-lg:pt-[6.5rem] max-lg:pb-9">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
           <h2 className="title-2 rise">{p.title}</h2>
           {kinds.length > 1 && <div className="choices max-lg:hidden" role="group" aria-label={p.filter}>

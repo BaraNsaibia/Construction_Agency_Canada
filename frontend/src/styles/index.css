@@ -110,17 +110,12 @@
   .sheet.full { width: 100%; animation: fade .2s; }
 }
 
-/* Pictures settle and headings rise as they scroll into view. Browsers without scroll timelines show them at rest. */
+/* Headings rise as they scroll into view. Browsers without scroll timelines show them at rest. */
 @supports (animation-timeline: view()) {
-  /* Only on large screens: cutting pictures while a finger scrolls costs a phone its smoothness. */
   @media (prefers-reduced-motion: no-preference) and (width >= 56.25rem) {
-    .reveal:has(> .grow-in) { animation: open linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
-    .grow-in { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
     .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
   }
 }
-@keyframes open { from { clip-path: inset(22% 7% 0); } to { clip-path: inset(0); } }
-@keyframes settle { from { scale: 1.16; } to { scale: 1; } }
 @keyframes rise { from { translate: 0 3.5rem; } to { translate: 0; } }
 
 /* Moving between pages: the project picture travels, the rest crossfades. */

@@ -109,8 +109,9 @@ test('reduced motion snaps to a settled chapter', async ({ page }) => {
   await page.goto('/');
   await stageReady(page);
   await goTo(page, '#home', 1.5);
-  const field = await page.locator('.stage').evaluate((el) => [getComputedStyle(el).getPropertyValue('--above'), getComputedStyle(el).getPropertyValue('--below')]);
-  expect(new Set(field).size).toBe(1);
+  // One colour fills the screen: the line between the two is not on it.
+  const [line, height] = await page.locator('.stage').evaluate((el) => [parseFloat(getComputedStyle(el).getPropertyValue('--edge')), innerHeight]);
+  expect(line <= 0 || line >= height, `the line is at ${line}`).toBe(true);
 });
 
 test('without WebGL the page and the explorer still work', async ({ page }) => {

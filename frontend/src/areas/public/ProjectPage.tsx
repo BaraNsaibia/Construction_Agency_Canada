@@ -80,8 +80,8 @@ function Detail({ project, next }: { project: ShownProject; next: ShownProject |
         {project.rating && <Owner rating={project.rating} field={project.field} />}
         {model && (
           <div className="grid lg:grid-cols-[1.35fr_1fr]">
-            <figure className="field reveal aspect-[10/7]" data-field="mist"><Render name={`${model}-detail`} alt={`${project.title}. ${p.images.detail}`} className="grow-in" /></figure>
-            <figure className="field reveal max-lg:aspect-[10/7]" data-field="ink"><Render name={`${model}-night`} alt={`${project.title}. ${p.images.night}`} className="grow-in lg:absolute lg:inset-0" /></figure>
+            <figure className="field reveal aspect-[10/7]" data-field="mist"><Render name={`${model}-detail`} alt={`${project.title}. ${p.images.detail}`} /></figure>
+            <figure className="field reveal max-lg:aspect-[10/7]" data-field="ink"><Render name={`${model}-night`} alt={`${project.title}. ${p.images.night}`} className="lg:absolute lg:inset-0" /></figure>
           </div>
         )}
       </div>
@@ -90,7 +90,7 @@ function Detail({ project, next }: { project: ShownProject; next: ShownProject |
         <Link to={to('project', next.slug)} viewTransition className="field group block" data-field={next.field}>
           <div className="wrap grid items-center gap-6 py-10 max-lg:py-8 lg:grid-cols-2">
             <div><span className="font-semibold">{p.next}</span><span className="display title-2 mt-3 block decoration-[3px] underline-offset-8 group-hover:underline">{next.title}</span></div>
-            <div className="reveal field aspect-[10/7]" data-field={next.field}>{next.model ? <Render name={`${next.model}-main`} alt="" className="grow-in" /> : <Plain title={next.title} />}</div>
+            <div className="reveal field aspect-[10/7]" data-field={next.field}>{next.model ? <Render name={`${next.model}-main`} alt="" /> : <Plain title={next.title} />}</div>
           </div>
         </Link>
       )}

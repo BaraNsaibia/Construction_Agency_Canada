@@ -13,6 +13,8 @@ export interface StageLayout {
   header: number;
   spans: Span[];
   panels: { top: number; bottom: number; field?: FieldName }[];
+  /** Scroll position at which the first section below the story fills the screen. */
+  next: number;
   /** Where the text of each chapter begins and ends, from the top of the screen. */
   texts: { top: number; bottom: number }[];
   /** Height of the building's picture, and the point it is centred on. */
@@ -33,6 +35,10 @@ export function measure(stage: HTMLElement, story: HTMLElement, header: HTMLElem
     return { top: (copy.firstElementChild ?? copy).getBoundingClientRect().top - top, bottom: (copy.lastElementChild ?? copy).getBoundingClientRect().bottom - top };
   });
 
+  const next = Math.min(panels[0]?.top ?? Infinity, document.documentElement.scrollHeight - innerHeight);
+  /** What is left of the screen while a phone shows its bars, which it does as long as the story turns its pages. */
+  const seen = story.querySelector<HTMLElement>('.copy')?.offsetHeight || view;
+
   let scale: number, y: number, soft: StageLayout['soft'];
   if (shape === 'wide') {
     scale = view * Math.min(1, width / view / 1.62);
@@ -42,14 +48,14 @@ export function measure(stage: HTMLElement, story: HTMLElement, header: HTMLElem
     // The picture is wider than the screen, so the street runs out of sight on both sides.
     scale = view * Math.min(1, width / view / 1.25);
     // The roofs begin a third of the picture above its middle. They stay clear of the text.
-    y = Math.min(view - scale * 0.44, Math.max(view * 0.72, Math.max(...texts.map((t) => t.bottom)) + scale * 0.33));
+    y = Math.min(seen - scale * 0.44, Math.max(seen * 0.72, Math.max(...texts.map((t) => t.bottom)) + scale * 0.33));
     soft = [0, 0, 0.12, 0.1];
   } else {
-    scale = Math.min(view * 1.02, width * 0.46);
-    y = view * 0.56;
+    scale = Math.min(seen * 1.02, width * 0.46);
+    y = seen * 0.56;
     soft = [0.2, 0, 0.1, 0.06];
   }
-  return { shape, width, view, header: header?.offsetHeight ?? 0, spans, panels, texts, scale, y, soft };
+  return { shape, width, view, header: header?.offsetHeight ?? 0, spans, panels, next, texts, scale, y, soft };
 }
 
 /** Middle of the building on screen. On a wide one it changes sides with the text. */

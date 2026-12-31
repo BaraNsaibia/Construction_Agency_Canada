@@ -1,16 +1,19 @@
 import { FIELD, toRgb } from '../../building/colour.ts';
 import { REACH, lineAt, positionOf, project, shownAt } from '../../building/film.ts';
 import { SLAB, floorY } from '../../building/measures.ts';
-import { LAST, advance, chapterAt, copyOpacity, stateAt, type StageState } from '../../building/timeline.ts';
+import { LAST, copyOpacity, leftOf, stateAt, travel, type StageState } from '../../building/timeline.ts';
 import { createPlayer, type Pick, type Placing } from './film-player.ts';
 import { layoutOf } from './first-picture.ts';
 import { measure, middle, placing } from './stage-layout.ts';
+import { createSteps } from './stage-steps.ts';
 
 interface Elements { stage: HTMLElement; canvas: HTMLCanvasElement; labels: HTMLElement; story: HTMLElement; header: HTMLElement | null; onFallback: () => void }
 /** Seconds in which the sharper picture of a chapter at rest comes in over the film. */
 const SETTLE = 0.16;
 /** Seconds in which one chapter dissolves into the next where there is no film. */
 const DISSOLVE = 0.5;
+/** Seconds in which a text fades at the most. */
+const FADE = 0.2;
 /** So many pictures behind, and the story waits for the film. */
 const BEHIND = 6;
 
@@ -39,7 +42,10 @@ export function startStage({ stage, canvas, labels, story, header, onFallback }:
   const player = createPlayer(canvas, () => { dirty = true; });
   if (!player) { stage.dataset.fallback = ''; onFallback(); }
 
-  let l = measure(stage, story, header), goal = chapterAt(l.spans, scrollY), p = goal;
+  let l = measure(stage, story, header), p = 0;
+  const steps = createSteps({ layout: () => l, left: () => leftOf(p, steps.goal()), changed: () => { dirty = true; } });
+  let goal = p = steps.goal();
+  const shown = copies.map((_, i) => copyOpacity(p, i));
   /** The film picture shown last, its place on the reel, how far it is from the wanted one, and how far the still has come in over it. */
   let film: { part: number; frame: number } | null = null, spot = -1, lag = 0, settled = 1;
   /** The still shown last, the one before it, and how far the change between them has come. */
@@ -47,7 +53,9 @@ export function startStage({ stage, canvas, labels, story, header, onFallback }:
   const abort = new AbortController(), { signal } = abort;
 
   function resize() {
+    const before = l;
     l = measure(stage, story, header);
+    steps.resized(before);
     player?.resize(l.width, l.view, l.shape !== 'wide');
     player?.use(layoutOf(l.shape), Math.round(p - 0.2));
     dirty = true;
@@ -99,12 +107,12 @@ export function startStage({ stage, canvas, labels, story, header, onFallback }:
     dirty = false;
     if (!moving) { moving = true; stage.dataset.moving = ''; }
     const at = scrollY, { view } = l;
-    goal = chapterAt(l.spans, at);
+    goal = steps.goal();
     /** The scene has begun to scroll away with the page. */
     const leaving = at > l.spans[LAST].top + 2;
     const covered = l.panels.some((x) => x.top <= at && x.bottom >= at + view);
     // Out of sight there is nothing to watch.
-    p = calm.matches || covered ? goal : advance(p, goal, dt, lag > BEHIND);
+    p = calm.matches || covered ? goal : travel(p, goal, dt, lag > BEHIND);
     player?.follow(p, at > 40);
 
     const picked = choose(dt), s = picked?.state ?? stateAt(Math.round(p - 0.2)), reach = l.shape === 'wide' ? REACH.wide : REACH.tall;
@@ -118,8 +126,10 @@ export function startStage({ stage, canvas, labels, story, header, onFallback }:
       if (player.paint(picked.base, picked.over, picked.mix, { ...placing(l, s), line, above, below }) && !painted) { painted = true; stage.dataset.ready = ''; }
     }
     copies.forEach((copy, i) => {
-      // A text leaves with the finger and comes with the building. One that is only passed on the way stays away.
-      const o = Math.min(copyOpacity(goal, i), copyOpacity(p, i));
+      // A text leaves at once and comes with the building. One that is only passed on the way stays away.
+      const wanted = i === goal ? copyOpacity(p, i) : 0, most = calm.matches ? 1 : dt / FADE;
+      const far = wanted - shown[i], o = shown[i] = Math.abs(far) <= most ? wanted : shown[i] + Math.sign(far) * most;
+      if (o !== wanted) dirty = true;
       write(copy, 'opacity', o.toFixed(2));
       if (copy.inert !== o < 0.4) copy.inert = o < 0.4;
     });
@@ -165,7 +175,7 @@ export function startStage({ stage, canvas, labels, story, header, onFallback }:
   resize();
   running = requestAnimationFrame(frame);
   return () => {
-    cancelAnimationFrame(running); abort.abort(); observer.disconnect(); player?.stop();
+    cancelAnimationFrame(running); abort.abort(); steps.stop(); observer.disconnect(); player?.stop();
     document.body.style.backgroundColor = '';
     if (theme) theme.content = FIELD.mist;
   };

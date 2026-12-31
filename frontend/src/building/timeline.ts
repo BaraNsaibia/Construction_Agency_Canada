@@ -76,13 +76,25 @@ export function copyOpacity(p: number, chapter: number) {
   return chapter === LAST ? 1 : clamp(1 - (d - HOLD) / 0.12);
 }
 
-/** Chapters per second. A flick of the finger plays the change at this speed instead of skipping most of it. */
-export const PACE = 0.95;
+/** Chapters per second. */
+export const PACE = 0.8;
 /** One step of the story towards where the page has been scrolled. The further behind, the faster it catches up; `waiting` for the film, it slows down. */
 export function advance(p: number, target: number, dt: number, waiting = false) {
   const far = target - p, most = dt * Math.max(PACE, Math.abs(far) * 1.4) * (waiting ? 0.4 : 1);
   const next = p + Math.sign(far) * Math.min(Math.abs(far) * (1 - Math.exp(-dt * 8)), most);
   return Math.abs(target - next) < 0.0008 ? target : next;
+}
+
+/** Where the change that leads to a chapter ends. Coming back, that is where the chapter begins to move. */
+const endOf = (p: number, chapter: number) => (chapter < p ? Math.min(p, chapter + REST) : chapter);
+/** How much of the change towards a chapter is still to come. */
+export const leftOf = (p: number, chapter: number) => Math.abs(p - endOf(p, chapter));
+/** One step towards a chapter. What stands still on the way is left out: the building moves at once, and stops only at its goal. */
+export function travel(p: number, chapter: number, dt: number, waiting = false) {
+  if (p === chapter) return p;
+  const here = Math.floor(p + 1e-6), from = p - here > REST ? p : chapter > p ? here + REST : here, end = endOf(from, chapter);
+  const next = advance(from, end, dt, waiting);
+  return next === end ? chapter : next;
 }
 
 /** Page extent of one chapter. */

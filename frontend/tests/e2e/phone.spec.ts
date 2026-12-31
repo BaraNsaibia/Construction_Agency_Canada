@@ -117,7 +117,7 @@ test('a decoder that falls silent is replaced', async ({ page }) => {
   await stageReady(page);
   const pictures = () => page.evaluate(() => (window as unknown as { pictures: number[] }).pictures);
   await expect(async () => {
-    await page.evaluate(() => scrollBy(0, 90));
+    for (const key of ['ArrowDown', 'ArrowUp']) { await page.keyboard.press(key); await page.waitForTimeout(1500); }
     expect((await pictures())[1] ?? 0).toBeGreaterThan(5);
   }).toPass();
   expect(await pictures()).toHaveLength(2);

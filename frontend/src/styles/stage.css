@@ -1,9 +1,12 @@
-/* The scroll story: one fixed building behind the page, with text that steps aside while it moves. */
+/* The scroll story: one fixed building behind the page, with text that steps aside while it moves. stage-steps.ts turns its pages. */
 /* The scene stands still while the page scrolls past the marks, then leaves with it. As tall as the screen without the browser's bars, so that nothing moves when they slide away. */
 .reel { --step: 100vh; --scene: 100vh; position: relative; height: calc(2 * var(--step) + var(--scene)); }
 @supports (height: 1lvh) { .reel { --scene: 100lvh; } }
 .mark { position: absolute; top: calc(var(--at) * var(--step)); width: 1px; height: var(--step); pointer-events: none; }
 .scene { position: sticky; top: 0; height: var(--scene); overflow: hidden; }
+/* A finger turns the page here. Sideways, and with two fingers, the browser moves it as always. */
+.scene { touch-action: pan-x pinch-zoom; }
+:root[data-enlarged] .scene { touch-action: auto; }
 .stage { position: absolute; inset: 0; background: linear-gradient(var(--above, #dfe6e9) var(--edge, 0px), var(--below, #dfe6e9) var(--edge, 0px)); }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
 .stage[data-ready] canvas { opacity: 1; }
@@ -13,6 +16,7 @@
 .story.on-dark { --ink: #fff; --on-ink: var(--color-ink); }
 /* The texts stand in one place and take turns. */
 .copy { position: absolute; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 92px 0 40px var(--gutter); width: calc(var(--gutter) + min(39vw, 41rem)); }
+@supports (height: 1svh) { .copy { height: 100svh; } }
 .copy.right { right: 0; width: calc(var(--gutter) + min(32vw, 32rem)); padding-inline: 0 var(--gutter); }
 .copy + .copy { opacity: 0; }
 .copy > p { margin-top: 1.5rem; max-width: 34ch; font-size: clamp(1.125rem, 1.4vw, 1.4375rem); line-height: 1.5; }
