@@ -18,7 +18,7 @@ Emails go to a test mailbox instead of the internet. Nothing else is a stand-in.
 |---|---|
 | Server tests | 57 passed |
 | Unit tests | 65 passed |
-| Browser tests | 88 passed |
+| Browser tests | 91 passed |
 | Types, linter and formatter | No remarks |
 
 ## What is proven where
@@ -31,6 +31,7 @@ Emails go to a test mailbox instead of the internet. Nothing else is a stand-in.
 | Only administrators read messages. Accounts of the earlier client portal cannot sign in | `test_access.py`, `test_auth.py`, `account.spec.ts` |
 | Invitation, change and replacement of a password | `account.spec.ts`, `test_auth.py` |
 | The five sections, a service leading to the form, projects, language, no WebGL, reduced motion | `site.spec.ts` |
+| On a phone no swipe back up is lost, and a slow phone shows the way back as fully as the way there | `steps.spec.ts` |
 | One turn of the wheel, swipe or key leads to the next section, all the way. Wherever the page is let go, it comes to rest at a section | `steps.spec.ts`, `turns.test.ts` |
 | The page stays short | `site.spec.ts` |
 | Nothing is cut off from 360 to 2560 px, also held sideways; buttons fit a thumb | `quality.spec.ts`, `phone.spec.ts` |
@@ -39,7 +40,7 @@ Emails go to a test mailbox instead of the internet. Nothing else is a stand-in.
 
 `test_speed.py` fills the inbox with 20,000 messages. Every view, also a search through all of them, must answer within 0.8 seconds.
 
-Besides these tests, 1,114 random inputs were sent to the scroll story: wheel, touchpad, fingers, keys, links, scroll bar, panels and changes of the window's size, at random moments. The page was looked at 378 times, 4 seconds after the last one. It stood exactly at a section each time. The version before this change stood between two sections in 23 of 42 cases.
+Besides these tests, 1,517 random inputs were sent to the scroll story: wheel, touchpad, fingers, keys, links, scroll bar, panels and changes of the window's size, at random moments. The page was looked at 503 times, 4 seconds after the last one. It stood exactly at a section each time. The version before this change stood between two sections in 23 of 42 cases.
 
 ## Not tested
 

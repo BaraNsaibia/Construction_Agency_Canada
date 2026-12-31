@@ -20,8 +20,16 @@ interface Part { sizes: number[]; offsets: number[]; data?: Uint8Array; ready: n
 interface Reel { width: number; height: number; parts: Part[] }
 type Sheet = { width: number; height: number; parts: number[][] };
 
+/** A picture the film is on its way to, and how many of them pass in a sixtieth of a second. Below zero the film runs backwards. */
+interface Aim { part: number; frame: number; step: number }
+
 /** Decoded pictures kept ready. */
-const KEPT = 14, IN_FLIGHT = 10;
+const KEPT = 18, IN_FLIGHT = 10;
+/** A picture is decoded from the last one before it that stands alone. Backwards that means whole groups, the last picture first,
+    so they are asked for long before their turn: this many groups while the film runs, and at rest. */
+const GROUPS = { running: 3, resting: 2 };
+/** Backwards every other picture is enough, which is still more than most screens show. Only at the end, where the building comes to rest, all are. */
+const needed = (frame: number) => frame % 2 === 0 || frame < 12;
 /** Pictures per sixtieth of a second beyond which only the ones that stand alone are decoded. */
 const TOO_FAST = 4.5;
 /** Most pixels to paint on a phone. Below it every pixel of the screen gets its own colour. */
@@ -80,7 +88,8 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
   let layout: Layout | null = null, reel: Reel | null = null, sheets: Promise<Record<Layout, Sheet>> | null = null, round = 0, stopped = false, ratio = 1;
   let decoder: VideoDecoder | null = null, fed: { part: number; frame: number } | null = null, stamp = 0, place = 0, moved = false, supplying = false, broken = 0, silent = 0, software = false, heard = 0, moving = 0;
   const flying = new Map<number, { part: number; frame: number }>();
-  let aim = { part: -1, frame: 0, step: 1 };
+  /** Where the film is heading. At rest there may be two ways to go on: forwards and back. */
+  let aim: Aim = { part: -1, frame: 0, step: 1 }, other: Aim | null = null;
 
   function load(source: TexImageSource | VideoFrame, texture: WebGLTexture) {
     gl.activeTexture(gl.TEXTURE0);
@@ -124,7 +133,9 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
     return !!known?.transferSize && known.encodedBodySize / Math.max(1, known.responseEnd - known.responseStart) < 50;
   }
 
-  const near = (part: number, frame: number) => (part !== aim.part ? 1e6 : (frame - aim.frame) * aim.step >= 0 ? Math.abs(frame - aim.frame) : 2 * Math.abs(frame - aim.frame) + 1);
+  const startOf = (part: number, back: boolean): Aim => (back ? { part, frame: FRAMES - 2, step: -1 } : { part, frame: 1, step: 1 });
+  const from = (a: Aim | null, part: number, frame: number) => (part !== a?.part ? 1e6 : (frame - a.frame) * a.step >= 0 ? Math.abs(frame - a.frame) : 2 * Math.abs(frame - a.frame) + 1);
+  const near = (part: number, frame: number) => Math.min(from(aim, part, frame), from(other, part, frame));
 
   function received(picture: VideoFrame) {
     const which = flying.get(picture.timestamp);
@@ -132,9 +143,9 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
     heard = performance.now();
     silent = 0;
     if (which && !stopped && !frames.has(name(which))) {
-      const wanted = near(which.part, which.frame);
+      const wanted = near(which.part, which.frame), way = other?.part === which.part ? other : aim;
       // On the way to the wanted picture, one that is further off than what is already here is not worth copying.
-      const late = (which.frame - aim.frame) * aim.step < 0 && [...frames.values()].some((f) => near(f.part, f.frame) < wanted);
+      const late = (way.step < 0 && !needed(which.frame)) || ((which.frame - way.frame) * way.step < 0 && [...frames.values()].some((f) => near(f.part, f.frame) < wanted));
       let to = late ? undefined : spare.pop() ?? (frames.size < KEPT ? texture() : undefined);
       if (!to && !late) {
         const [key, last] = [...frames].reduce((a, b) => (near(b[1].part, b[1].frame) > near(a[1].part, a[1].frame) ? b : a));
@@ -175,7 +186,25 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
     return decoder;
   }
 
-  /** Keep the decoder a few pictures ahead of the scroll, in the direction of travel. */
+  /** The next picture to decode on the way to where the film is heading. -1: all are here or on their way. */
+  function missing({ part, frame, step }: Aim, last: number, has: (part: number, frame: number) => boolean) {
+    if (Math.abs(step) > TOO_FAST) {
+      // Too fast to show every picture: the ones that stand alone are enough.
+      const key = Math.min(last, Math.max(0, Math.round((frame + step * 2) / KEY) * KEY));
+      return key % KEY === 0 && !has(part, key) ? key : -1;
+    }
+    if (step >= 0) {
+      for (let next = frame; next <= Math.min(last, frame + KEY); next++) if (!has(part, next)) return next;
+      return -1;
+    }
+    const first = frame - (frame % KEY), groups = other ? GROUPS.resting : GROUPS.running;
+    for (let key = first; key >= 0 && key > first - groups * KEY; key -= KEY) {
+      for (let next = Math.min(frame, key + KEY - 1, last); next >= key; next--) if (needed(next) && !has(part, next)) return next;
+    }
+    return -1;
+  }
+
+  /** Keep the decoder a few pictures ahead of the story, in the direction of travel. */
   function decode() {
     // Some phones have decoders that fall silent without an error. A new one, in software, takes over.
     if (decoder && flying.size >= IN_FLIGHT && performance.now() - heard > SILENCE.decoder) {
@@ -184,27 +213,25 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
       software = true;
       if (++silent > 2) { giveUp(); return; }
     }
-    const part = reel?.parts[aim.part];
-    if (!part?.data || !part.ready || flying.size >= IN_FLIGHT) return;
-    const last = part.ready - 1, way = Math.sign(aim.step) || 1, busy = new Set([...flying.values()].map(name));
-    const has = (frame: number) => frames.has(`${aim.part}/${frame}`) || busy.has(`${aim.part}/${frame}`);
-    let next = -1;
-    if (Math.abs(aim.step) > TOO_FAST) {
-      // Too fast to show every picture: the ones that stand alone are enough.
-      const key = Math.min(last, Math.max(0, Math.round((aim.frame + aim.step * 2) / KEY) * KEY));
-      if (key % KEY === 0 && !has(key)) next = key;
-    } else for (let i = 0; i <= KEY && next < 0; i++) { const frame = aim.frame + i * way; if (frame >= 0 && frame <= last && !has(frame)) next = frame; }
-    if (next < 0) return;
-    const key = next - (next % KEY), from = fed?.part === aim.part && fed.frame < next && fed.frame >= key ? fed.frame + 1 : key, machine = ready();
-    if (!machine) return;
-    if (!flying.size) heard = performance.now();
-    for (let frame = from; frame <= next; frame++) {
-      const timestamp = (stamp += 1000);
-      flying.set(timestamp, { part: aim.part, frame });
-      machine.decode(new EncodedVideoChunk({ type: frame % KEY ? 'delta' : 'key', timestamp, data: part.data.subarray(part.offsets[frame], part.offsets[frame] + part.sizes[frame]) }));
-      fed = { part: aim.part, frame };
+    if (flying.size >= IN_FLIGHT) return;
+    const busy = new Set([...flying.values()].map(name)), has = (part: number, frame: number) => frames.has(`${part}/${frame}`) || busy.has(`${part}/${frame}`);
+    for (const a of other ? [aim, other] : [aim]) {
+      const part = reel?.parts[a.part];
+      if (!part?.data || !part.ready) continue;
+      const next = missing(a, part.ready - 1, has);
+      if (next < 0) continue;
+      const key = next - (next % KEY), first = fed?.part === a.part && fed.frame < next && fed.frame >= key ? fed.frame + 1 : key, machine = ready();
+      if (!machine) return;
+      if (!flying.size) heard = performance.now();
+      for (let frame = first; frame <= next; frame++) {
+        const timestamp = (stamp += 1000);
+        flying.set(timestamp, { part: a.part, frame });
+        machine.decode(new EncodedVideoChunk({ type: frame % KEY ? 'delta' : 'key', timestamp, data: part.data.subarray(part.offsets[frame], part.offsets[frame] + part.sizes[frame]) }));
+        fed = { part: a.part, frame };
+      }
+      if (flying.size < IN_FLIGHT) decode();
+      return;
     }
-    if (flying.size < IN_FLIGHT) decode();
   }
 
   async function fetchPart(index: number) {
@@ -318,13 +345,28 @@ export function createPlayer(canvas: HTMLCanvasElement, changed: () => void) {
     stillReady: (which: Pick) => stills.has(name(which)),
     /** `now`: there is no film to show meanwhile. */
     wantStill: (which: Pick, now = false) => { if (now) urgent.add(name(which)); void fetchStill(name(which)); },
-    /** The picture closest to the wanted one. `step` is the number of pictures per sixtieth of a second, signed. */
-    nearest(part: number, frame: number, step: number): { part: number; frame: number } | null {
+    /** The picture closest to the wanted one. `step` is the number of pictures per sixtieth of a second, signed; `on`: the film runs on into the next part. */
+    nearest(part: number, frame: number, step: number, on: boolean): { part: number; frame: number } | null {
       aim = { part, frame: Math.min(FRAMES - 1, Math.max(0, frame)), step: Math.abs(step) < 0.01 ? Math.sign(aim.step) || 1 : step };
+      other = !on ? null : aim.step < 0 ? startOf(part - 1, true) : startOf(part + 1, false);
       decode();
       let best: { part: number; frame: number } | null = null;
       for (const f of frames.values()) if (f.part === part && (!best || Math.abs(f.frame - frame) < Math.abs(best.frame - frame))) best = f;
       return best;
+    },
+    /** While a chapter rests: gets the beginning of both moves ready that may follow, first the one in the direction of the last. */
+    prepare(chapter: number) {
+      const on = startOf(chapter, false), back = startOf(chapter - 1, true);
+      if (chapter === LAST || (chapter > 0 && aim.step < 0)) { aim = back; other = chapter < LAST ? on : null; } else { aim = on; other = chapter > 0 ? back : null; }
+      decode();
+    },
+    /** How many pictures are ready from the wanted one on, where the film runs backwards. */
+    ahead() {
+      let { frame } = aim;
+      // What has not been downloaded yet is not worth waiting for.
+      if (frame >= (reel?.parts[aim.part]?.ready ?? 0)) return FRAMES;
+      while (frame >= 0 && (!needed(frame) || frames.has(`${aim.part}/${frame}`))) frame--;
+      return frame < 0 ? FRAMES : aim.frame - frame;
     },
     /** Paint one picture, with a still laid over it by `blend`. */
     paint(base: Pick, over: Pick | null, blend: number, box: Placing) {

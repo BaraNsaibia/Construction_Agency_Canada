@@ -16,6 +16,8 @@ const DISSOLVE = 0.5;
 const FADE = 0.2;
 /** So many pictures behind, and the story waits for the film. */
 const BEHIND = 6;
+/** Backwards the film arrives in groups. With fewer than so many pictures ready the story slows down, before anything is missing. */
+const AHEAD = 10;
 
 type Rgb = Placing['above'];
 interface Picked { base: Pick; over: Pick | null; mix: number; state: StageState; /** While dissolving: how much is left of this earlier state. */ before?: { state: StageState; mix: number } }
@@ -43,11 +45,11 @@ export function startStage({ stage, canvas, labels, story, header, onFallback }:
   if (!player) { stage.dataset.fallback = ''; onFallback(); }
 
   let l = measure(stage, story, header), p = 0;
-  const steps = createSteps({ layout: () => l, left: () => leftOf(p, steps.goal()), changed: () => { dirty = true; } });
+  const steps = createSteps({ layout: () => l, left: () => leftOf(p, steps.goal()), changed: () => { dirty = true; }, pages: [...story.querySelectorAll<HTMLElement>('.scene, .reel + .panel')] });
   let goal = p = steps.goal();
   const shown = copies.map((_, i) => copyOpacity(p, i));
   /** The film picture shown last, its place on the reel, how far it is from the wanted one, and how far the still has come in over it. */
-  let film: { part: number; frame: number } | null = null, spot = -1, lag = 0, settled = 1;
+  let film: { part: number; frame: number } | null = null, spot = -1, lag = 0, flow = 1, settled = 1;
   /** The still shown last, the one before it, and how far the change between them has come. */
   let still: { rest: number } | null = null, earlier: { rest: number } | null = null, dissolved = 1;
   const abort = new AbortController(), { signal } = abort;
@@ -71,17 +73,20 @@ export function startStage({ stage, canvas, labels, story, header, onFallback }:
     if (!player) return null;
     const chapter = Math.round(p - 0.2), want = shownAt(p), settle = 'rest' in want, rest = 'rest' in want ? want : { rest: chapter };
     if ('part' in want && !calm.matches && player.has(want.part)) {
-      const place = want.part * 1000 + want.frame, step = spot < 0 || Math.abs(place - spot) > 500 ? 1 : (place - spot) / (dt * 60);
+      const place = want.part * 1000 + want.frame, way = goal < p ? -1 : 1, step = spot < 0 || Math.abs(place - spot) > 500 ? way : (place - spot) / (dt * 60);
       spot = place;
-      const found = player.nearest(want.part, want.frame, step);
+      const found = player.nearest(want.part, want.frame, step, way < 0 ? goal < want.part : goal > want.part + 1);
       if (found) film = found;
       lag = found ? Math.abs(found.frame - want.frame) : 0;
       if (lag) dirty = true;
-    } else if ('part' in want) { film = null; lag = 0; } else {
-      // At rest, get the first pictures of the next move ready.
-      if (chapter < LAST && player.has(chapter) && Math.abs(goal - p) < 0.01) player.nearest(chapter, 1, 1);
+      // Passing a whole chapter, the film shows only some pictures, and those are quickly here.
+      const back = way < 0 && !!found && leftOf(p, goal) < 1, able = back ? Math.min(1, Math.max(0.1, player.ahead() / AHEAD)) : lag > BEHIND ? 0.4 : 1;
+      flow = back ? flow + (able - flow) * Math.min(1, dt * 12) : able;
+    } else if ('part' in want) { film = null; lag = 0; flow = 1; } else {
+      if (Math.abs(goal - p) < 0.01) player.prepare(chapter);
       spot = -1;
       lag = 0;
+      flow = 1;
     }
     const sharp = settle && player.stillReady(rest);
     settled = sharp && film ? Math.min(1, settled + dt / SETTLE) : sharp ? 1 : 0;
@@ -112,7 +117,7 @@ export function startStage({ stage, canvas, labels, story, header, onFallback }:
     const leaving = at > l.spans[LAST].top + 2;
     const covered = l.panels.some((x) => x.top <= at && x.bottom >= at + view);
     // Out of sight there is nothing to watch.
-    p = calm.matches || covered ? goal : travel(p, goal, dt, lag > BEHIND);
+    p = calm.matches || covered ? goal : travel(p, goal, dt, flow);
     player?.follow(p, at > 40);
 
     const picked = choose(dt), s = picked?.state ?? stateAt(Math.round(p - 0.2)), reach = l.shape === 'wide' ? REACH.wide : REACH.tall;

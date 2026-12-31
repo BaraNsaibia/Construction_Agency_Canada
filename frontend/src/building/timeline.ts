@@ -78,9 +78,9 @@ export function copyOpacity(p: number, chapter: number) {
 
 /** Chapters per second. */
 export const PACE = 0.8;
-/** One step of the story towards where the page has been scrolled. The further behind, the faster it catches up; `waiting` for the film, it slows down. */
-export function advance(p: number, target: number, dt: number, waiting = false) {
-  const far = target - p, most = dt * Math.max(PACE, Math.abs(far) * 1.4) * (waiting ? 0.4 : 1);
+/** One step of the story towards its goal. The further behind, the faster it catches up. `flow` below 1 slows it down to what the film can follow. */
+export function advance(p: number, target: number, dt: number, flow = 1) {
+  const far = target - p, most = dt * Math.max(PACE, Math.abs(far) * 1.4) * flow;
   const next = p + Math.sign(far) * Math.min(Math.abs(far) * (1 - Math.exp(-dt * 8)), most);
   return Math.abs(target - next) < 0.0008 ? target : next;
 }
@@ -90,10 +90,10 @@ const endOf = (p: number, chapter: number) => (chapter < p ? Math.min(p, chapter
 /** How much of the change towards a chapter is still to come. */
 export const leftOf = (p: number, chapter: number) => Math.abs(p - endOf(p, chapter));
 /** One step towards a chapter. What stands still on the way is left out: the building moves at once, and stops only at its goal. */
-export function travel(p: number, chapter: number, dt: number, waiting = false) {
+export function travel(p: number, chapter: number, dt: number, flow = 1) {
   if (p === chapter) return p;
   const here = Math.floor(p + 1e-6), from = p - here > REST ? p : chapter > p ? here + REST : here, end = endOf(from, chapter);
-  const next = advance(from, end, dt, waiting);
+  const next = advance(from, end, dt, flow);
   return next === end ? chapter : next;
 }
 

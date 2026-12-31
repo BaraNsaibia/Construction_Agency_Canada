@@ -44,7 +44,10 @@ test.describe('at a desk', () => {
     for (let i = 0; i < 5; i++) { await page.mouse.wheel(0, 100); await page.waitForTimeout(40); }
     await arrivesAt(page, 'about');
     await page.waitForTimeout(400);
-    for (let i = 0; i < 80; i++) await page.mouse.wheel(0, Math.max(1, Math.round(i < 8 ? 6 + i * 14 : 104 * 0.955 ** (i - 8))));
+    // At a steady pace, as a touchpad does, whatever else the computer has to do.
+    const steps: Promise<void>[] = [];
+    for (let i = 0; i < 80; i++) { steps.push(page.mouse.wheel(0, Math.max(1, Math.round(i < 8 ? 6 + i * 14 : 104 * 0.955 ** (i - 8))))); await page.waitForTimeout(12); }
+    await Promise.all(steps);
     await arrivesAt(page, 'services');
   });
 
@@ -78,6 +81,12 @@ test.describe('at a desk', () => {
       await page.evaluate((n) => scrollTo({ top: n * innerHeight, behavior: 'instant' }), screens);
       await arrivesAt(page, section);
     }
+  });
+
+  test('a link is not set back when the page tidies up its position in the same moment', async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => { document.getElementById('about')!.scrollIntoView({ behavior: 'instant' }); dispatchEvent(new Event('scrollend')); });
+    await arrivesAt(page, 'about');
   });
 
   test('a window that changes its size keeps its section', async ({ page }) => {
@@ -145,11 +154,60 @@ test.describe('on a phone', () => {
     await open(page);
     const finger = await fingerOn(page);
     for (const [distance, steps] of [[60, 12], [560, 5]]) for (const [way, section] of TOUR) {
-      // From the projects back up, a finger scrolls the page itself. That takes a real pull.
-      const from = way > 0 ? 700 : 150;
-      if (section === 'services' && way < 0) await finger.swipe(from, 560, 8); else await finger.swipe(from, -way * distance, steps);
+      await finger.swipe(way > 0 ? 700 : 150, -way * distance, steps);
       await arrivesAt(page, section);
     }
+  });
+
+  test('on the way back up no swipe is lost, not even during a change', async ({ page }) => {
+    await open(page);
+    const finger = await fingerOn(page), down = () => finger.swipe(700, -120, 6), up = () => finger.swipe(200, 120, 6);
+    for (const section of ['about', 'services', 'projects']) { await down(); await arrivesAt(page, section); }
+    await up();
+    await page.waitForTimeout(150);
+    await up();
+    await arrivesAt(page, 'about');
+    for (const section of ['services', 'projects']) { await down(); await arrivesAt(page, section); }
+    // From further down the page rolls by itself, and is taken along without stopping at the edge.
+    await page.evaluate(() => scrollBy({ top: 300, behavior: 'instant' }));
+    await page.waitForTimeout(500);
+    await finger.swipe(150, 560, 6);
+    await arrivesAt(page, 'services');
+  });
+
+  test('a phone that decodes slowly shows the way back as fully as the way there', async ({ page }) => {
+    // One picture after another, 8 ms each.
+    await page.addInitScript(() => {
+      const Real = window.VideoDecoder;
+      window.VideoDecoder = class extends Real {
+        constructor({ output, error }: VideoDecoderInit) {
+          let free = 0;
+          super({ error, output: (picture) => {
+            free = Math.max(performance.now(), free) + 8;
+            setTimeout(() => { if (this.state === 'closed') picture.close(); else output(picture); }, free - performance.now());
+          } });
+        }
+      };
+      // Counts the different film pictures that are painted.
+      const gl = WebGLRenderingContext.prototype, bind = gl.bindTexture, load = gl.texImage2D, paint = gl.drawArrays, seen = new Set<number>(), numbers = new WeakMap<WebGLTexture, number>();
+      let bound: WebGLTexture | null = null, count = 0;
+      gl.bindTexture = function (target, texture) { bound = texture; bind.call(this, target, texture); };
+      gl.texImage2D = function (this: WebGLRenderingContext, ...all: unknown[]) { if (bound) numbers.set(bound, ++count); (load as (...all: unknown[]) => void).apply(this, all); } as typeof load;
+      gl.drawArrays = function (...all) { if (bound) seen.add(numbers.get(bound) ?? 0); paint.apply(this, all); };
+      Object.assign(window, { seen });
+    });
+    await open(page);
+    const finger = await fingerOn(page), shown = async (distance: number, section: string) => {
+      await page.waitForTimeout(600);
+      await page.evaluate(() => (window as unknown as { seen: Set<number> }).seen.clear());
+      await finger.swipe(distance < 0 ? 700 : 200, distance, 6);
+      await arrivesAt(page, section);
+      return page.evaluate(() => (window as unknown as { seen: Set<number> }).seen.size);
+    };
+    await shown(-120, 'about');
+    const there = await shown(-120, 'services'), back = await shown(120, 'about');
+    expect(there).toBeGreaterThan(40);
+    expect(back / there).toBeGreaterThan(0.5);
   });
 
   test('a finger that stops half way does not stop the house', async ({ page }) => {

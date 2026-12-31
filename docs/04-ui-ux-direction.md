@@ -16,7 +16,7 @@ One typeface, **Archivo**, covers the website and the inbox because its width is
 | Projects | Paper | Six pictures in a grid, two beside each other on a phone |
 | Contact | Paper | The form for a quote request or a question, beside the contact details |
 
-The first three share one stage. **One turn of the wheel, one swipe or one key leads to the next section, all the way**: the change plays for about 1.3 seconds and never stops between two sections. A swipe on a touchpad counts once, however long it rolls out. A change can be turned back while it plays. The same holds for the step from Services to Projects. From Projects down the page scrolls freely, because it is there to be read. `frontend/src/areas/public/stage-steps.ts` holds these rules.
+The first three share one stage. **One turn of the wheel, one swipe or one key leads to the next section, all the way**: the change plays for about 1.3 seconds and never stops between two sections. A swipe on a touchpad counts once, however long it rolls out. A change can be turned back while it plays. The same holds for the step from Services to Projects and back. On a phone every swipe counts, also one made during a change, and the page leaves at the speed of the finger. From Projects down the page scrolls freely, because it is there to be read. `frontend/src/areas/public/stage-steps.ts` holds these rules. Backwards, `film-player.ts` decodes the film in groups ahead of time and the story keeps to what the phone can follow, so the way back is as even as the way there.
 
 The page is about 6 screens long on a phone (390 × 844) and 5 at a desk (1440 × 900); before, it was 22 and 19. A test keeps it below 7 and 6.
 

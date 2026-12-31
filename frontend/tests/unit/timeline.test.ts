@@ -6,9 +6,9 @@ import { CREST, HOLD, LAST, PACE, REST, chapterAt, copyOpacity, leftOf, stateAt,
 const spans: Span[] = [{ top: 0, height: 800 }, { top: 800, height: 800 }, { top: 1600, height: 400 }];
 
 describe('pace of the story', () => {
-  const play = (from: number, to: number, dt = 1 / 60, waiting = false) => {
+  const play = (from: number, to: number, dt = 1 / 60, flow = 1) => {
     const steps = [from];
-    while (steps.at(-1) !== to && steps.length < 2000) steps.push(travel(steps.at(-1)!, to, dt, waiting));
+    while (steps.at(-1) !== to && steps.length < 2000) steps.push(travel(steps.at(-1)!, to, dt, flow));
     return steps;
   };
   /** Pictures of the film between two steps. What stands still has none. */
@@ -40,7 +40,7 @@ describe('pace of the story', () => {
   });
   it('takes the same time on a slow screen, and waits for a film that lags', () => {
     expect(play(0, 1, 1 / 30).length / 30).toBeCloseTo(play(0, 1, 1 / 120).length / 120, 1);
-    expect(travel(0.5, 1, 1 / 60, true) - 0.5).toBeLessThan(PACE / 60);
+    expect(travel(0.5, 1, 1 / 60, 0.4) - 0.5).toBeLessThan(PACE / 60);
   });
   it('knows how much is left', () => {
     expect([leftOf(1, 1), leftOf(1.2, 1), leftOf(1 + REST, 1)]).toEqual([0, 0, 0]);
